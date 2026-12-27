@@ -28,6 +28,7 @@ extern "C" bool PAD_HLE_RumbleEnabled();
 namespace Wiimote {
 namespace VirtualInputDetail {
 
+constexpr float kDragSwing = 0.4f; // 1 is half the height of the picture
 constexpr float kDeadZone = 0.2f;
 constexpr float kFlick = 0.7f, kFlickRelease = 0.4f;
 constexpr uint64_t kPressUs = 200'000;
@@ -257,13 +258,28 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
                    (controls & kThrust) ? 1.0f : 0.0f,
                    ((controls & kSwingUp) ? 1.0f : 0.0f) - ((controls & kSwingDown) ? 1.0f : 0.0f)};
     const bool pressed = direction.x != 0 || direction.y != 0 || direction.z != 0;
-    const bool start = (pressed && !m_swingHeld) || (flick > kFlick && !m_flicked);
+    bool start = (pressed && !m_swingHeld) || (flick > kFlick && !m_flicked);
     if (flick > kFlick && !m_flicked) {
         m_flicked = true;
         direction.x += swingX / flick;
         direction.z += swingY / flick;
     }
     m_swingHeld = pressed;
+    // Pulling with the left button held is a swing in that direction, one for each stretch of the way.
+    if (!mouse.left || !mouse.seen) {
+        m_dragging = false;
+    } else if (!m_dragging) {
+        m_dragging = true;
+        m_dragX = mouse.x;
+        m_dragY = mouse.y;
+    } else if (const float dx = (mouse.x - m_dragX) * 16.0f / 9.0f, dy = m_dragY - mouse.y, way = std::hypot(dx, dy);
+               way > kDragSwing) {
+        start = true;
+        direction.x += dx / way;
+        direction.z += dy / way;
+        m_dragX = mouse.x;
+        m_dragY = mouse.y;
+    }
     const Vec3 swing = m_swing.Update(start, direction, nowUs);
     input.remote.x += swing.x;
     input.remote.y += swing.y;

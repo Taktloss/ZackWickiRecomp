@@ -163,8 +163,9 @@ void AudioBackend::RefillEmptyQueueLocked() {
     if (SDL_GetAudioStreamAvailable(m_stream) != 0) return;
     const std::vector<int16_t> silence(static_cast<size_t>(m_spec.freq * reserveMs / 1000 * m_spec.channels));
     SDL_PutAudioStreamData(m_stream, silence.data(), static_cast<int>(silence.size() * sizeof(int16_t)));
-    if (m_queueRefills++ > 0) { // the first one is the start
-        RT_LOG(RT_TAG_AUDIO) << "output ran dry, " << (m_queueRefills - 1) << " times so far" << std::endl;
+    const uint32_t times = m_queueRefills++; // the first one is the start
+    if (times == 1 || (times > 0 && times % 100 == 0)) {
+        RT_LOG(RT_TAG_AUDIO) << "output ran dry, " << times << " times so far" << std::endl;
     }
 }
 

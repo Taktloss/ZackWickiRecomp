@@ -34,6 +34,8 @@ private:
     std::vector<Aim> m_aims;
     float m_roll = 0;
     float m_pitch = 0;
+    bool m_dragging = false; // the left mouse button is held, last swing started at m_dragX, m_dragY
+    float m_dragX = 0, m_dragY = 0;
     uint64_t m_rollUs = 0;
     uint64_t m_startUs = 0, m_nextPadSearchUs = 0, m_shakeUs = 0, m_nextRumbleUs = 0;
     uint32_t m_pad = 0;
