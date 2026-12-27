@@ -1,4 +1,5 @@
 #include "settings_overlay.h"
+#include "virtual_mouse.h"
 #include "settings_scale.h"
 #include "gx_worker.h"
 #include "audio_backend.h"
@@ -2152,6 +2153,7 @@ void HandleEvents(const AuroraEvent* events) noexcept {
             }
             ApplyInputBlockState();
         }
+        Wiimote::Mouse::HandleEvent(ev->sdl);
         if (IsMouseActivity(ev->sdl)) {
             g_lastMouseActivity = Clock::now();
         }

@@ -6,6 +6,7 @@
 #include "guest_abi/guest_region.h"
 #include "input_bindings.h"
 #include "runtime_log.h"
+#include "virtual_mouse.h"
 
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_keyboard.h>
@@ -29,6 +30,7 @@ namespace VirtualInputDetail {
 constexpr float kDeadZone = 0.2f;
 constexpr float kFlick = 0.7f, kFlickRelease = 0.4f;
 constexpr uint64_t kPressUs = 200'000;
+constexpr float kRollGlideSeconds = 0.06f;
 
 // Extra controls beyond the remote's own buttons.
 enum : uint32_t {
@@ -87,6 +89,14 @@ VirtualInputSource::VirtualInputSource() {
         if (colon != std::string::npos && entry.compare(colon + 1, 5, "ROOM=") == 0) {
             const auto at = static_cast<uint64_t>(std::strtod(entry.c_str(), nullptr) * 1e6);
             m_script.push_back({at, UINT64_MAX, 0, static_cast<uint32_t>(std::strtoul(entry.c_str() + colon + 6, nullptr, 16))});
+            continue;
+        }
+        const bool pos = colon != std::string::npos && entry.compare(colon + 1, 4, "POS=") == 0;
+        if (pos || (colon != std::string::npos && entry.compare(colon + 1, 5, "TILT=") == 0)) {
+            char* rest = nullptr;
+            const float a = std::strtof(entry.c_str() + colon + (pos ? 5 : 6), &rest);
+            const float b = *rest == ',' ? std::strtof(rest + 1, nullptr) : 0.0f;
+            m_aims.push_back({static_cast<uint64_t>(std::strtod(entry.c_str(), nullptr) * 1e6), !pos, a, b});
             continue;
         }
         const auto name = colon == std::string::npos ? kNames.end()
@@ -172,6 +182,35 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     }
 
     controls |= LiveControls();
+
+    // The mouse points, the wheel turns the remote around its long axis. A script goes first.
+    const Mouse::State mouse = Mouse::Read();
+    float roll = mouse.tiltDegrees;
+    if (mouse.seen && !InputBindings::InputBlocked()) {
+        input.pointerX = mouse.x;
+        input.pointerY = mouse.y;
+        input.pointerVisible = mouse.inside;
+        if (mouse.left) controls |= RemoteButton::A;
+        if (mouse.right) controls |= RemoteButton::B;
+    }
+    for (const Aim& aim : m_aims) {
+        if (nowUs - m_startUs < aim.startUs) continue;
+        if (aim.tilt) {
+            roll = aim.a;
+        } else {
+            input.pointerX = aim.a;
+            input.pointerY = aim.b;
+            input.pointerVisible = true;
+        }
+    }
+    // Glide to the new angle, a real hand does not jump either.
+    const float seconds = static_cast<float>(std::min<uint64_t>(nowUs - m_rollUs, 100'000)) / 1e6f;
+    m_rollUs = nowUs;
+    m_roll += (roll - m_roll) * (1.0f - std::exp(-seconds / kRollGlideSeconds));
+    if (std::fabs(roll - m_roll) < 0.05f) m_roll = roll;
+    input.rollDegrees = m_roll;
+    const float radians = m_roll * 3.14159265f / 180.0f;
+    input.remote = {std::sin(radians), 0, std::cos(radians)};
 
     input.buttons = static_cast<uint16_t>(controls);
     input.c = (controls & kC) != 0;

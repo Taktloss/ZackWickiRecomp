@@ -23,9 +23,17 @@ private:
         uint32_t control;
         uint32_t room = 0; // "42:ROOM=302" jumps there once (debug_rooms.h)
     };
+    struct Aim { // "12:POS=-0.5,0.2" points there from then on, "15:TILT=30" turns the remote
+        uint64_t startUs;
+        bool tilt;
+        float a, b;
+    };
     SDL_Gamepad* Pad(uint64_t nowUs);
 
     std::vector<Press> m_script;
+    std::vector<Aim> m_aims;
+    float m_roll = 0;
+    uint64_t m_rollUs = 0;
     uint64_t m_startUs = 0, m_nextPadSearchUs = 0, m_shakeUs = 0, m_nextRumbleUs = 0;
     uint32_t m_pad = 0;
     SwingQueue m_swing;

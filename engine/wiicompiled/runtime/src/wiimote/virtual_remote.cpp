@@ -39,7 +39,8 @@ using namespace VirtualRemoteDetail;
 
 bool VirtualInput::operator==(const VirtualInput& o) const {
     return buttons == o.buttons && c == o.c && z == o.z && stickX == o.stickX && stickY == o.stickY &&
-           Same(remote, o.remote) && Same(nunchuk, o.nunchuk);
+           Same(remote, o.remote) && Same(nunchuk, o.nunchuk) && pointerX == o.pointerX &&
+           pointerY == o.pointerY && pointerVisible == o.pointerVisible && rollDegrees == o.rollDegrees;
 }
 
 VirtualRemote::VirtualRemote() {
@@ -210,26 +211,44 @@ void VirtualRemote::UpdateExtension(const VirtualInput& input) {
                                           (input.z ? 0 : 1));
 }
 
-// Both ends of the sensor bar, seen by a remote pointing at the middle of the screen.
-void VirtualRemote::AppendIr(std::vector<uint8_t>& report, bool extended) const {
-    constexpr uint16_t kX[2] = {412, 612}, kY = 384;
+// Both ends of the sensor bar as the camera sees them. KPAD turns the middle between them into the position:
+// pos = kPosScale * (kBarOffset - middle), in units of 512 camera pixels (read_kpad_dpd, KPADInit).
+void VirtualRemote::AppendIr(std::vector<uint8_t>& report, bool extended, const VirtualInput& input) const {
+    constexpr float kHalfBar = 100, kUnit = 512, kCentreX = 512, kCentreY = 384;
+    constexpr float kPosScale = 1.25f / 0.55f;
     const size_t size = extended ? 12 : 10;
     std::array<uint8_t, 12> ir;
     ir.fill(0xFF);
-    if (m_cameraOn) {
-        const auto high = [](uint16_t x) { return static_cast<uint8_t>((kY >> 8) << 2 | (x >> 8)); };
+    if (m_cameraOn && input.pointerVisible) {
+        const float middleX = -input.pointerX / kPosScale * kUnit;
+        const float middleY = -input.pointerY / kPosScale * kUnit;
+        const float roll = input.rollDegrees * 3.14159265f / 180.0f;
+        std::array<uint16_t, 2> x{}, y{};
+        std::array<bool, 2> seen{};
+        for (size_t i = 0; i < 2; ++i) {
+            const float barX = middleX + (i == 0 ? -kHalfBar : kHalfBar);
+            const float px = std::round(kCentreX + barX * std::cos(roll) - middleY * std::sin(roll));
+            const float py = std::round(kCentreY + barX * std::sin(roll) + middleY * std::cos(roll));
+            seen[i] = px >= 0 && px < 1024 && py >= 0 && py < 768;
+            if (!seen[i]) continue;
+            x[i] = static_cast<uint16_t>(px);
+            y[i] = static_cast<uint16_t>(py);
+        }
+        const auto high = [&](size_t i) { return static_cast<uint8_t>((y[i] >> 8) << 2 | (x[i] >> 8)); };
         if (extended) {
             for (size_t i = 0; i < 2; ++i) {
-                ir[i * 3] = static_cast<uint8_t>(kX[i]);
-                ir[i * 3 + 1] = static_cast<uint8_t>(kY);
-                ir[i * 3 + 2] = static_cast<uint8_t>(high(kX[i]) << 4 | 3);
+                if (!seen[i]) continue;
+                ir[i * 3] = static_cast<uint8_t>(x[i]);
+                ir[i * 3 + 1] = static_cast<uint8_t>(y[i]);
+                ir[i * 3 + 2] = static_cast<uint8_t>(high(i) << 4 | 3);
             }
         } else {
-            ir[0] = static_cast<uint8_t>(kX[0]);
-            ir[1] = static_cast<uint8_t>(kY);
-            ir[2] = static_cast<uint8_t>(high(kX[0]) << 4 | high(kX[1]));
-            ir[3] = static_cast<uint8_t>(kX[1]);
-            ir[4] = static_cast<uint8_t>(kY);
+            for (size_t i = 0; i < 2; ++i) {
+                if (!seen[i]) continue;
+                ir[i * 3] = static_cast<uint8_t>(x[i]);
+                ir[i * 3 + 1] = static_cast<uint8_t>(y[i]);
+            }
+            ir[2] = static_cast<uint8_t>((seen[0] ? high(0) : 0xF) << 4 | (seen[1] ? high(1) : 0xF));
         }
     }
     report.insert(report.end(), ir.begin(), ir.begin() + static_cast<std::ptrdiff_t>(size));
@@ -262,11 +281,11 @@ std::vector<uint8_t> VirtualRemote::DataReport(const VirtualInput& input) const 
     switch (m_mode) {
     case 0x31: motion(); break;
     case 0x32: extension(8); break;
-    case 0x33: motion(); AppendIr(report, true); break;
+    case 0x33: motion(); AppendIr(report, true, input); break;
     case 0x34: extension(19); break;
     case 0x35: motion(); extension(16); break;
-    case 0x36: AppendIr(report, false); extension(9); break;
-    case 0x37: motion(); AppendIr(report, false); extension(6); break;
+    case 0x36: AppendIr(report, false, input); extension(9); break;
+    case 0x37: motion(); AppendIr(report, false, input); extension(6); break;
     default: report[0] = 0x30; break; // 0x3E/0x3F (full camera data) are not supported
     }
     return report;
