@@ -17,12 +17,21 @@
 - **Erstes Level zu Ende gespielt** (1/1 und 1/2, deutsch): Kiste, Schirm (Taste 2), Schirm wegwerfen, freischütteln, Tausendfüßler, Säge,
   Baumbrücke, Geist, Truhe, „Abschnitt abgeschlossen!“, Barbaros, Unterschlupf, Karte mit „Abgeschlossen“ und „Neu“. Mit Testbefehlen und echten
   Tasten gemischt; auch das Scheitern (Zeit abgelaufen) führt richtig zum Neustart. Einstieg per Stufensprung nach 1/1
-- **Fortschritt übersteht den Neustart:** automatisch gespeichert beim Betreten des Unterschlupfs, danach neu gestartet: 3 Schätze, 00:24:02,
+- **Fortschritt übersteht den Neustart:** automatisch gespeichert beim Betreten des Unterschlupfs, danach neu gestartet: Spielzeit 00:24:02,
   Einstieg im Unterschlupf (Stand `work/run/nand_level1`)
 - **Gesten mit der Maus** (echte Ereignisse, nur Zeiger teils aus dem Testskript): links halten und hoch/runter ziehen = Hebel, Säge und Schütteln.
   Tasten: E schütteln, R bimmeln, 2 Schirm, F stoßen. Drehen ist für die Säge nicht nötig
-- **Gesten mit dem Gamepad** (Test-Gamepad im Programm, `WIICOMPILED_TEST_PAD=1`, echter Weg über SDL): linker Stick = Zeiger, A/Süd, Ost schütteln,
-  West bimmeln, LT sägen; in 1/2 bis zum gefällten Baum. Mit echtem Gerät ungeprüft, ebenso Säge und Hebel mit dem rechten Stick und der Schirm (RB)
+- **Gesten mit dem Gamepad** (Test-Gamepad im Programm, `WIICOMPILED_TEST_PAD=1`, echter Weg über SDL): linker Stick = Zeiger, A = Süd,
+  B = RT (umsehen), Ost schütteln, West bimmeln, LT sägen (bis zum gefällten Baum), RB = Taste 2 (Schirm auf), Schirm mit A und linkem Stick
+  aus dem Symbol ziehen („Ja! 500/500“), rechter Stick nach unten = Hebel (Luke auf). In 1/1 und 1/0 setzte teils das Testskript den Zeiger.
+  Das Ende von 1/2 (Brücke, Geist, Truhe) wurde nicht mit dem Pad gespielt, es kommt dort keine neue Geste dazu. Echtes Gerät: ungeprüft
+- **Bild gegen Dolphin** (2609b, beide 854×480, einfache Auflösung, Englisch, `tools/dolphin_lauf.sh`, `tools/bildvergleich.py`): Titel, Menüs,
+  Unterschlupf, Karte, Flugzeug, Dschungel mit Wasserfall, See mit Flugzeugwrack, Bild im Bild, Truhe nebeneinander, kein sichtbarer Unterschied.
+  Wasserfall im Mittel 108,4/130,3/110,1 gegen 108,4/130,4/110,5. Ähnlichste Bilder: Abweichung im Median 2,5 (Flugzeug) und 4,9 (Dschungel,
+  zufällige Gischt) von 255. Nicht verglichen: freier Fall (1/1), höhere Auflösungen, Ton
+- **Tempo gegen Dolphin:** harte Schnitte der Anfangsszene liegen in zwei Mitschnitten (50 und 55 s) immer 6,4 s auseinander, auf 0,4 s genau
+  (38,8→45,2, 20,8→27,2, 30,0→36,4, 38,0→44,4). Der feste Abstand entsteht beim Laden: wir 4 s, Dolphin 10 s (vermutlich Discgeschwindigkeit)
+- **Spielstand passt zu Dolphin:** Dolphin liest unsere Datei, gleiche Werte (00:24:02, 3)
 
 ## Wünsche des Nutzers für später
 - **Anleitungsbilder für Maus und Tastatur** (27.12.2026): Wo das Spiel die Wii-Fernbedienung zeigt („Halten der Wii-Fernbedienung“, Figur oben
@@ -80,7 +89,6 @@
 
 ## Offen aus M2
 - Bei 854 × 480 ist die rechte Pixelspalte schwarz
-- Kein Vergleich der Bilder mit Dolphin
 - Systemschrift fehlt. Ob das Spiel sie irgendwo sichtbar braucht, ist offen. Dolphins freie Ersatzschrift wäre möglich, Lizenz vorher prüfen
 - Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Zeigen, Drehen, Schütteln und echte Wiimote ungetestet
 - Zum Testen: kein fertiger Debug-Modus gefunden (Stufensprung selbst gebaut, siehe M3)

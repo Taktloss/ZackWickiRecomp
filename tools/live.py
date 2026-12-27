@@ -21,6 +21,8 @@ import os, re, subprocess, sys, time
 
 
 def environment(folder):
+    if os.path.exists(folder + "/umgebung"):  # tools/dolphin_lauf.sh: im Flatpak ist /proc/PID/environ nicht lesbar
+        return dict(e.split("=", 1) for e in open(folder + "/umgebung").read().split("\0") if "=" in e)
     pid = int(open(folder + "/pid").read())
     assert os.readlink(f"/proc/{pid}/exe").startswith(os.getcwd() + "/"), "fremder Prozess"
     return dict(e.split("=", 1) for e in open(f"/proc/{pid}/environ").read().split("\0") if "=" in e)
@@ -57,7 +59,7 @@ class Live:
         if self.size is None:
             env = {"PATH": os.environ["PATH"], "DISPLAY": self.env["DISPLAY"], "XAUTHORITY": self.env.get("XAUTHORITY", "")}
             get = lambda *a: subprocess.run(["xdotool", *a], env=env, capture_output=True, text=True, check=True).stdout
-            self.window = get("search", "--onlyvisible", "--name", "^WiiCompiled$").split()[0]
+            self.window = get("search", "--onlyvisible", "--name", self.env.get("FENSTER", "^WiiCompiled$")).split()[0]
             self.size = tuple(map(int, re.search(r"Geometry: (\d+)x(\d+)", get("getwindowgeometry", self.window)).groups()))
             # In gamescope traegt xdotool sonst die Fensterlage in die Koordinaten hinein (mit Xvfb geprueft: SDL rechnet richtig)
             self.xdo("windowmove", self.window, 0, 0); time.sleep(0.2)
@@ -65,6 +67,7 @@ class Live:
         self.xdo("mousemove", "--window", self.window, round(self.size[0] * (1 + x) / 2), round(self.size[1] * (1 + y) / 2))
 
     def do(self, word):
+        if word == "+FREI": self.pos = None
         button = {"ML": 1, "MR": 3}.get(word.lstrip("+-"))
         if button: self.xdo({"+": "mousedown", "-": "mouseup"}.get(word[0], "click"), *(["--delay", 100] if word[0] == "M" else []), button)
         elif word.startswith("M="): self.move(*map(float, word[2:].split(",")))
