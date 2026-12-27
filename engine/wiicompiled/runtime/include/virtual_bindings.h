@@ -22,6 +22,7 @@ enum : uint64_t {
     kRing = 1ull << 33,    // both at once, that is how Wiki is rung
     kSideways = 1ull << 34, // held at both ends, buttons towards the player: cranks, throws, pumps
     kTiltByHand = 1ull << 35, // the mouse tilts the remote instead of pointing, for as long as it is held
+    kPitchUp = 1ull << 36, kPitchDown = 1ull << 37, // tips up or down while held, lets go back to level
 };
 
 // A keyboard code is an SDL scancode, or one of these. The mouse buttons match PAD_KEY_MOUSE_*.
@@ -33,18 +34,26 @@ constexpr int kPadAxis = 64;
 struct Action {
     const char* id;    // name in Config.toml
     const char* label; // name in the menu
+    const char* german;
     uint64_t control;
-    int key, key2, pad; // as delivered
+    std::array<int, 3> pull, move; // key, second key and gamepad in the two layouts
     bool nunchuk;
 };
-constexpr int kActionCount = 31;
+constexpr int kActionCount = 33;
 const std::array<Action, kActionCount>& Actions();
 
 enum Slot { kKey1, kKey2, kPad, kSlotCount };
 int Get(int action, Slot slot);
 void Set(int action, Slot slot, int code); // takes the code away from any other action and saves
 bool IsBound(int key); // keyboard or mouse code
-void ResetAll();
+// Layouts to choose from. Pull: the mouse swings the remote while the button for A is held. Move: it does so with the
+// key for "Tilt by hand", slowly to tilt and quickly to swing. Own: what the player changed, kept when another is chosen.
+enum Layout { kPull, kMove, kOwn };
+Layout CurrentLayout();
+bool HasOwn();
+void Choose(Layout layout);
+bool SwingWithA();
+void SetSwingWithA(bool value);
 void Load();
 std::string Name(Slot slot, int code);  // as saved
 std::string Label(Slot slot, int code); // as shown

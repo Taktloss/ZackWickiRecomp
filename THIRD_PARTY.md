@@ -9,6 +9,8 @@ unverändert in `runtime/third_party/smaa`, Lizenztext in `engine/wiicompiled/li
 neu in WGSL geschrieben, Lizenztext in `engine/wiicompiled/licenses/FSR1.txt`.
 Schrift im Setup-Menü: Roboto 3.009 (The Roboto Project Authors, OFL-1.1), auf lateinische Zeichen verkleinert in
 `runtime/src/setup_menu_fonts.inc`, Lizenztext in `engine/wiicompiled/licenses/Roboto-OFL.txt`.
+Schriften im Piratenlook: Noto Serif 2.015, Condensed Black und SemiBold (The Noto Project Authors, OFL-1.1), ebenso verkleinert in derselben Datei,
+Lizenztext in `engine/wiicompiled/licenses/NotoSerif-OFL.txt`.
 
 | Projekt | Commit | Lizenz | Nutzung |
 |---|---|---|---|

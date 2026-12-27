@@ -11,43 +11,48 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdlib>
+#include <sstream>
+#include <string>
+#include <vector>
 
 namespace Wiimote::Bindings {
 namespace BindingsDetail {
 
 constexpr std::array<Action, kActionCount> kActions = {{
-    {"a", "A", RemoteButton::A, kMouseLeft, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_SOUTH, false},
-    {"b", "B", RemoteButton::B, kMouseRight, SDL_SCANCODE_LSHIFT, kPadAxis + SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false},
-    {"one", "1", RemoteButton::One, SDL_SCANCODE_1, kMouseSide1, SDL_GAMEPAD_BUTTON_NORTH, false},
-    {"two", "2", RemoteButton::Two, SDL_SCANCODE_2, kMouseSide2, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, false},
-    {"plus", "+", RemoteButton::Plus, SDL_SCANCODE_RETURN, kNone, SDL_GAMEPAD_BUTTON_START, false},
-    {"minus", "-", RemoteButton::Minus, SDL_SCANCODE_BACKSPACE, kNone, SDL_GAMEPAD_BUTTON_BACK, false},
-    {"home", "HOME", RemoteButton::Home, SDL_SCANCODE_HOME, kNone, SDL_GAMEPAD_BUTTON_GUIDE, false},
-    {"up", "D-pad up", RemoteButton::Up, SDL_SCANCODE_I, kNone, SDL_GAMEPAD_BUTTON_DPAD_UP, false},
-    {"down", "D-pad down", RemoteButton::Down, SDL_SCANCODE_K, kNone, SDL_GAMEPAD_BUTTON_DPAD_DOWN, false},
-    {"left", "D-pad left", RemoteButton::Left, SDL_SCANCODE_J, kNone, SDL_GAMEPAD_BUTTON_DPAD_LEFT, false},
-    {"right", "D-pad right", RemoteButton::Right, SDL_SCANCODE_L, kNone, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, false},
-    {"tilt_left", "Turn left", kTiltLeft, kWheelDown, kNone, kNone, false},
-    {"tilt_right", "Turn right", kTiltRight, kWheelUp, kNone, kNone, false},
-    {"level", "Turn back to level", kLevel, kMouseMiddle, kNone, SDL_GAMEPAD_BUTTON_RIGHT_STICK, false},
-    {"tilt", "Tilt by hand", kTiltByHand, SDL_SCANCODE_LCTRL, kNone, SDL_GAMEPAD_BUTTON_LEFT_STICK, false},
-    {"shake", "Shake", kShake, SDL_SCANCODE_E, kNone, SDL_GAMEPAD_BUTTON_EAST, false},
-    {"upright", "Hold upright", kUpright, SDL_SCANCODE_Q, kNone, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, false},
-    {"sideways", "Hold sideways", kSideways, SDL_SCANCODE_X, kNone, kPadAxis + SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false},
-    {"ring", "Ring Wiki", kRing, SDL_SCANCODE_R, kNone, SDL_GAMEPAD_BUTTON_WEST, false},
-    {"swing_up", "Swing up", kSwingUp, SDL_SCANCODE_W, SDL_SCANCODE_UP, kNone, false},
-    {"swing_down", "Swing down", kSwingDown, SDL_SCANCODE_S, SDL_SCANCODE_DOWN, kNone, false},
-    {"swing_left", "Swing left", kSwingLeft, SDL_SCANCODE_A, SDL_SCANCODE_LEFT, kNone, false},
-    {"swing_right", "Swing right", kSwingRight, SDL_SCANCODE_D, SDL_SCANCODE_RIGHT, kNone, false},
-    {"thrust", "Push forward", kThrust, SDL_SCANCODE_F, kNone, kNone, false},
+    {"a", "A", "A", RemoteButton::A, {kMouseLeft, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_SOUTH}, {kMouseLeft, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_SOUTH}, false},
+    {"b", "B", "B", RemoteButton::B, {kMouseRight, SDL_SCANCODE_LSHIFT, kPadAxis + SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}, {kMouseRight, kNone, kPadAxis + SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}, false},
+    {"one", "1", "1", RemoteButton::One, {SDL_SCANCODE_1, kMouseSide1, SDL_GAMEPAD_BUTTON_NORTH}, {SDL_SCANCODE_1, kMouseSide1, SDL_GAMEPAD_BUTTON_NORTH}, false},
+    {"two", "2", "2", RemoteButton::Two, {SDL_SCANCODE_2, kMouseSide2, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER}, {SDL_SCANCODE_2, kMouseSide2, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER}, false},
+    {"plus", "+", "+", RemoteButton::Plus, {SDL_SCANCODE_RETURN, kNone, SDL_GAMEPAD_BUTTON_START}, {SDL_SCANCODE_RETURN, kNone, SDL_GAMEPAD_BUTTON_START}, false},
+    {"minus", "-", "-", RemoteButton::Minus, {SDL_SCANCODE_BACKSPACE, kNone, SDL_GAMEPAD_BUTTON_BACK}, {SDL_SCANCODE_BACKSPACE, kNone, SDL_GAMEPAD_BUTTON_BACK}, false},
+    {"home", "HOME", "HOME", RemoteButton::Home, {SDL_SCANCODE_HOME, kNone, SDL_GAMEPAD_BUTTON_GUIDE}, {SDL_SCANCODE_HOME, kNone, SDL_GAMEPAD_BUTTON_GUIDE}, false},
+    {"up", "D-pad up", "Steuerkreuz hoch", RemoteButton::Up, {SDL_SCANCODE_I, kNone, SDL_GAMEPAD_BUTTON_DPAD_UP}, {SDL_SCANCODE_I, kNone, SDL_GAMEPAD_BUTTON_DPAD_UP}, false},
+    {"down", "D-pad down", "Steuerkreuz runter", RemoteButton::Down, {SDL_SCANCODE_K, kNone, SDL_GAMEPAD_BUTTON_DPAD_DOWN}, {SDL_SCANCODE_K, kNone, SDL_GAMEPAD_BUTTON_DPAD_DOWN}, false},
+    {"left", "D-pad left", "Steuerkreuz links", RemoteButton::Left, {SDL_SCANCODE_J, kNone, SDL_GAMEPAD_BUTTON_DPAD_LEFT}, {SDL_SCANCODE_J, kNone, SDL_GAMEPAD_BUTTON_DPAD_LEFT}, false},
+    {"right", "D-pad right", "Steuerkreuz rechts", RemoteButton::Right, {SDL_SCANCODE_L, kNone, SDL_GAMEPAD_BUTTON_DPAD_RIGHT}, {SDL_SCANCODE_L, kNone, SDL_GAMEPAD_BUTTON_DPAD_RIGHT}, false},
+    {"tilt_left", "Turn left", "Nach links drehen", kTiltLeft, {kWheelDown, kNone, kNone}, {SDL_SCANCODE_Q, kWheelDown, kNone}, false},
+    {"tilt_right", "Turn right", "Nach rechts drehen", kTiltRight, {kWheelUp, kNone, kNone}, {SDL_SCANCODE_E, kWheelUp, kNone}, false},
+    {"level", "Turn back to level", "Gerade stellen", kLevel, {kMouseMiddle, kNone, SDL_GAMEPAD_BUTTON_RIGHT_STICK}, {SDL_SCANCODE_C, kNone, SDL_GAMEPAD_BUTTON_RIGHT_STICK}, false},
+    {"tilt", "Tilt by hand", "Von Hand neigen", kTiltByHand, {SDL_SCANCODE_LCTRL, kNone, SDL_GAMEPAD_BUTTON_LEFT_STICK}, {kMouseMiddle, SDL_SCANCODE_LCTRL, kPadAxis + SDL_GAMEPAD_AXIS_LEFT_TRIGGER}, false},
+    {"pitch_up", "Tip up", "Nach oben kippen", kPitchUp, {kNone, kNone, kNone}, {SDL_SCANCODE_R, kNone, kNone}, false},
+    {"pitch_down", "Tip down", "Nach unten kippen", kPitchDown, {kNone, kNone, kNone}, {SDL_SCANCODE_F, kNone, kNone}, false},
+    {"shake", "Shake", "Schütteln", kShake, {SDL_SCANCODE_E, kNone, SDL_GAMEPAD_BUTTON_EAST}, {SDL_SCANCODE_LSHIFT, kNone, SDL_GAMEPAD_BUTTON_EAST}, false},
+    {"upright", "Hold upright", "Aufrecht halten", kUpright, {SDL_SCANCODE_Q, kNone, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER}, {SDL_SCANCODE_V, kNone, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER}, false},
+    {"sideways", "Hold sideways", "Quer halten", kSideways, {SDL_SCANCODE_X, kNone, kPadAxis + SDL_GAMEPAD_AXIS_LEFT_TRIGGER}, {SDL_SCANCODE_X, kNone, SDL_GAMEPAD_BUTTON_LEFT_STICK}, false},
+    {"ring", "Ring Wiki", "Wiki läuten", kRing, {SDL_SCANCODE_R, kNone, SDL_GAMEPAD_BUTTON_WEST}, {SDL_SCANCODE_G, kNone, SDL_GAMEPAD_BUTTON_WEST}, false},
+    {"swing_up", "Swing up", "Schwung hoch", kSwingUp, {SDL_SCANCODE_W, SDL_SCANCODE_UP, kNone}, {SDL_SCANCODE_W, SDL_SCANCODE_UP, kNone}, false},
+    {"swing_down", "Swing down", "Schwung runter", kSwingDown, {SDL_SCANCODE_S, SDL_SCANCODE_DOWN, kNone}, {SDL_SCANCODE_S, SDL_SCANCODE_DOWN, kNone}, false},
+    {"swing_left", "Swing left", "Schwung links", kSwingLeft, {SDL_SCANCODE_A, SDL_SCANCODE_LEFT, kNone}, {SDL_SCANCODE_A, SDL_SCANCODE_LEFT, kNone}, false},
+    {"swing_right", "Swing right", "Schwung rechts", kSwingRight, {SDL_SCANCODE_D, SDL_SCANCODE_RIGHT, kNone}, {SDL_SCANCODE_D, SDL_SCANCODE_RIGHT, kNone}, false},
+    {"thrust", "Push forward", "Nach vorn stoßen", kThrust, {SDL_SCANCODE_F, kNone, kNone}, {SDL_SCANCODE_T, kNone, kNone}, false},
     // The game never asks for a Nunchuk, so it has no keys at first.
-    {"nunchuk_shake", "Shake Nunchuk", kNunchukShake, kNone, kNone, kNone, true},
-    {"c", "C", kC, kNone, kNone, kNone, true},
-    {"z", "Z", kZ, kNone, kNone, kNone, true},
-    {"stick_up", "Stick up", kStickUp, kNone, kNone, kNone, true},
-    {"stick_down", "Stick down", kStickDown, kNone, kNone, kNone, true},
-    {"stick_left", "Stick left", kStickLeft, kNone, kNone, kNone, true},
-    {"stick_right", "Stick right", kStickRight, kNone, kNone, kNone, true},
+    {"nunchuk_shake", "Shake Nunchuk", "Nunchuk schütteln", kNunchukShake, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
+    {"c", "C", "C", kC, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
+    {"z", "Z", "Z", kZ, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
+    {"stick_up", "Stick up", "Stick hoch", kStickUp, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
+    {"stick_down", "Stick down", "Stick runter", kStickDown, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
+    {"stick_left", "Stick left", "Stick links", kStickLeft, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
+    {"stick_right", "Stick right", "Stick rechts", kStickRight, {kNone, kNone, kNone}, {kNone, kNone, kNone}, true},
 }};
 constexpr float kPullDefault = 0.4f, kWheelDefault = 15.0f;
 constexpr const char* kSuffix[kSlotCount] = {"", "_2", "_pad"};
@@ -56,9 +61,13 @@ constexpr const char* kSuffix[kSlotCount] = {"", "_2", "_pad"};
 std::array<std::array<std::atomic<int>, kSlotCount>, kActionCount> g_codes;
 std::atomic<float> g_pull{kPullDefault}, g_wheel{kWheelDefault};
 
-int Default(int action, int slot) {
+std::atomic<bool> g_swingWithA{true};
+Layout g_layout = kPull; // the one the defaults come from, only the menu uses it
+std::string g_own;       // the player's keys while a layout is chosen instead: how to swing, then every code
+
+int Default(int action, int slot, Layout layout) {
     const Action& a = kActions[static_cast<size_t>(action)];
-    return slot == kKey1 ? a.key : slot == kKey2 ? a.key2 : a.pad;
+    return (layout == kMove ? a.move : a.pull)[static_cast<size_t>(slot)];
 }
 
 std::atomic<int>& Code(int action, int slot) { return g_codes[static_cast<size_t>(action)][static_cast<size_t>(slot)]; }
@@ -155,26 +164,75 @@ bool IsBound(int key) {
     return false;
 }
 
-void ResetAll() {
+bool SwingWithA() { return g_swingWithA; }
+
+void SetSwingWithA(bool value) {
+    g_swingWithA = value;
+    RuntimeConfigFile::SetRemoteSetting("swing_with", value ? "a" : "tilt");
+}
+
+Layout CurrentLayout() {
+    for (const Layout layout : {kPull, kMove}) {
+        bool same = g_swingWithA == (layout == kPull);
+        for (int a = 0; a < kActionCount && same; ++a) {
+            for (int s = 0; s < kSlotCount; ++s) same &= Code(a, s) == Default(a, s, layout);
+        }
+        if (same) return layout;
+    }
+    return kOwn;
+}
+
+bool HasOwn() { return !g_own.empty() || CurrentLayout() == kOwn; }
+
+void Choose(Layout layout) {
+    const Layout before = CurrentLayout();
+    if (layout == before) return;
+    std::vector<int> codes;
+    if (layout == kOwn) {
+        std::istringstream own(g_own);
+        for (int code = 0; own >> code;) codes.push_back(code);
+        if (codes.size() != 1 + size_t{kActionCount} * kSlotCount) return;
+    } else {
+        if (before == kOwn) {
+            g_own = g_swingWithA ? "1" : "0";
+            for (int a = 0; a < kActionCount; ++a) {
+                for (int s = 0; s < kSlotCount; ++s) g_own += " " + std::to_string(Code(a, s));
+            }
+            RuntimeConfigFile::SetRemoteSetting("own", g_own);
+        }
+        codes.push_back(layout == kPull);
+        for (int a = 0; a < kActionCount; ++a) {
+            for (int s = 0; s < kSlotCount; ++s) codes.push_back(Default(a, s, layout));
+        }
+        g_layout = layout;
+        RuntimeConfigFile::SetRemoteSetting("layout", layout == kMove ? "move" : "pull");
+    }
+    SetSwingWithA(codes[0] != 0);
     for (int a = 0; a < kActionCount; ++a) {
         for (int s = 0; s < kSlotCount; ++s) {
-            if (Code(a, s) == Default(a, s)) continue;
-            Code(a, s) = Default(a, s);
+            const int code = codes[1 + static_cast<size_t>(a * kSlotCount + s)];
+            if (Code(a, s) == code) continue;
+            Code(a, s) = code;
             Save(a, s);
         }
     }
-    SetPullDistance(kPullDefault);
-    SetWheelDegrees(kWheelDefault);
 }
 
 void Load() {
     const auto& settings = RuntimeConfigFile::Get().remoteSettings;
+    const auto text = [&](const char* key) {
+        const auto it = settings.find(key);
+        return it != settings.end() ? it->second : std::string();
+    };
+    g_layout = text("layout") == "move" ? kMove : kPull;
+    g_swingWithA = text("swing_with").empty() ? g_layout == kPull : text("swing_with") != "tilt";
+    g_own = text("own");
     for (int a = 0; a < kActionCount; ++a) {
         for (int s = 0; s < kSlotCount; ++s) {
-            int code = Default(a, s);
+            int code = Default(a, s, g_layout);
             if (const auto it = settings.find(ConfigKey(a, s)); it != settings.end() && !Parse(s, it->second, code)) {
                 RT_LOG(RT_TAG_CONFIG) << "remote." << it->first << ": unknown key \"" << it->second << "\"" << std::endl;
-                code = Default(a, s);
+                code = Default(a, s, g_layout);
             }
             Code(a, s) = code;
         }

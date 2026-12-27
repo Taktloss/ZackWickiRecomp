@@ -5,7 +5,28 @@
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
-**Meilenstein M6:** in Arbeit, zuerst das Menü.
+**Meilenstein M6:** fertig zur Prüfung.
+
+## M6, geprüft (selbst ausgeführt, 27.12.2026)
+- **Menü** neu: Piratenlook (Holz, Pergament, Zeichnung und Logo zur Laufzeit von der eigenen Disc) und schlichtes modernes Design, wählbar unter
+  SPIEL; Deutsch, wenn das Spiel deutsch ist, sonst Englisch. Ein Zeiger für Maus, Tasten und Gamepad, Inhalt bei 21:9 in der Mitte
+  (`tools/test_setup_menu.sh`, beide Designs, Tastatur und Gamepad, Klicks bei 854×480 und 3440×1440; im Programm bei 1720×720 gesehen)
+- **Zwei Steuerungsvorlagen** „Ziehen mit A“ und „Bewegungstaste“, danach frei belegbar. Eigene Belegung bleibt beim Wechsel gespeichert und kommt
+  zurück (im Programm nur mit dem Gamepad ausprobiert). Neigen, Schwingen und Schütteln beider Vorlagen im Spiel gemessen
+- **Erklärbilder** zeigen Maus, Tasten oder Gamepad statt der Wii-Fernbedienung, mit den belegten Tasten, dazu LOS! und HALT!
+  (`runtime/src/control_hint.cpp`, Zustand aus dem Spielspeicher, `GESTEN.md`). Im Spiel gesehen: beide Bilder an der Palme in 2/0, Wechsel zum
+  Gamepad, Vorlage 2 mit den Haltungen 12 bis 25 (Nummer dafür von Hand gesetzt), Pause blendet aus, abschaltbar, bei 21:9 gestreckt
+  und mit schwarzen Balken, deutsch und englisch. Mit echter Fernbedienung kommen die Originale (nicht getestet, kein Gerät)
+- **Ohne Maus und Tastatur** bei 1280×800 mit dem Test-Gamepad: Startmenü, Einstellungen, umbelegen, Spiel starten bis zur Wahl des Spielstands,
+  Menü im Spiel (L3+R3), beenden mit Rückfrage. Dabei behoben: B im Startmenü löschte die Markierung, A tat danach nichts mehr.
+  **Nicht auf einem echten Steam Deck getestet**
+- **Einrichtung** `./einrichten.sh`: auf einem nachgestellten fremden Rechner geprüft (bubblewrap: frischer Klon an anderem Ort mit Leerzeichen im Pfad,
+  leerer Benutzerordner, kein Netz): Werkzeuge, Disc (NKit), Übersetzen, Bauen (4 Kerne, 334 s), Startmenü-Eintrag, das gebaute Spiel startet.
+  **Nicht geprüft:** die Downloads selbst (Quellen lagen als Kopie bereit; die drei Commits gibt es bei GitHub), eine andere Distribution (Paketnamen
+  für Debian und Arch sind aus dem Gedächtnis, für Fedora nachgesehen), Steam Deck
+- **Windows-Fassung** neu gebaut und unter Wine gestartet: neues Menü gesehen. Einrichtung unter Windows gibt es noch nicht
+- Fehlt die entpackte Disc, sagt das Programm das in einem Fenster (deutsch oder englisch) statt nur im Protokoll. Wird der ganze Ordner
+  verschoben, findet `tools/run_game.sh` die Disc am neuen Ort
 
 ## M5, geprüft (selbst ausgeführt, 27.12.2026)
 - **Durchgespielt:** 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0: die Linse mit Testbefehlen für den Winkel)

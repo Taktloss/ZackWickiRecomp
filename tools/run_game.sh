@@ -29,6 +29,9 @@ nand_root = "$HEIM/nand"
 T
 # Kopierte Einstellungen eines anderen Laufs duerfen nicht dessen Speicherstand benutzen
 grep -qxF "nand_root = \"$HEIM/nand\"" "$D/Config.toml" || sed -i "s|^nand_root = .*|nand_root = \"$HEIM/nand\"|" "$D/Config.toml"
+# Der ganze Ordner wurde verschoben: die Disc liegt jetzt hier
+ALT=$(sed -n 's/^dvd_root = "\(.*\)"$/\1/p' "$D/Config.toml" | head -1)
+[ -d "$ALT/files" ] || [ ! -d work/disc/files ] || sed -i "s|^dvd_root = .*|dvd_root = \"$PWD/work/disc\"|" "$D/Config.toml"
 mkdir -p "$HEIM/nand" work/run
 # Absturzberichte enthalten den Spielspeicher (je etwa 150 MB): nur die letzten vier behalten
 ls -1dt "$D"/Logs/base_* 2>/dev/null | tail -n +5 | xargs -r -d '\n' rm -rf --

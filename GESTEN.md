@@ -8,6 +8,9 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 
 ## Bewegungsarten
 
+Die Spalten nennen die Vorlage „Ziehen mit A“. In der Vorlage „Bewegungstaste“ heißt „links halten und ziehen“: Mitte oder Strg halten und schnell
+ziehen; Drehen Q und E (oder Rad), Schütteln Umschalt, Stoßen T, aufrecht V, quer X; am Gamepad neigt LT, L3 hält quer.
+
 | Art | Wii-Fernbedienung | Maus und Tasten | Gamepad | Stand |
 |---|---|---|---|---|
 | ZEIG | auf den Bildschirm zeigen, A | Maus, links | linker Stick, A | geht |
@@ -231,3 +234,18 @@ Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle o
 | 8/1 | 08_01_16 | Hut herunterschlagen | SCHÜTTEL |  |  |
 
 Ohne eigenen Film: Wiki bimmeln (überall) | R | X, in 1/2 mit beidem geprüft.
+
+## Haltungen, die das Spiel anzeigt
+
+Hat Zack etwas in der Hand, steht die Nummer der Haltung in `8054A084` (ein Byte, 0 bis 25), `8054A07C` ist dann nicht null.
+`8054BDD0` ist nicht null, solange das große Bild offen ist (beim ersten Greifen und mit Minus). Alle 26 im laufenden Spiel gesehen.
+
+| Nummern | Haltung | Unsere Bilder zeigen |
+|---|---|---|
+| 0–4 | zeigt nach vorn (1 mit HALT!) | Zeigen, A, Drehen |
+| 6, 7, 8, 10, 11, 23 | aufrecht (8 mit LOS!) | Schwingen, Schütteln, aufrecht halten |
+| 9, 12–15, 19, 21 | Arm ausgestreckt (14 HALT!, 15 LOS!) | Schwingen, Stoßen, Drehen |
+| 5, 24 | beide Hände unten | hoch und runter, Schütteln |
+| 18, 20, 25 | quer in beiden Händen | quer halten, dazu schwingen, Kurbeln |
+| 16, 17 | quer, Steuerkreuz und 1/2 | Steuerkreuz, 1, 2 |
+| 22 | am Ohr | neigen und nach unten halten |

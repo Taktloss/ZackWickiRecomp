@@ -51,6 +51,7 @@ struct RuntimeUserConfig {
     std::optional<bool> metalFxSpatialUpscaling;
     std::optional<bool> skipUnreadyPipelines;
     std::optional<std::string> language; // "de", "en", ...; the language of the system without it
+    std::optional<std::string> menuLook; // "pirate" or "modern"
     std::optional<bool> startMenu; // the setup menu before the game starts
     std::optional<bool> smaa;
     std::optional<bool> fsr1;
@@ -300,7 +301,7 @@ inline void EnsureConfigFile() {
 
     std::ostringstream output;
     output << "# WiiCompiled user configuration\n"
-              "# Set paths.dvd_root to an extracted Mario Kart Wii DATA directory.\n\n"
+              "# Set paths.dvd_root to the extracted disc of the game (the folder with files/ and sys/).\n\n"
               "[video]\n"
               "widescreen = true\n"
               "force_aspect = false\n"
@@ -507,6 +508,7 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
         FindConfigValue<bool>(document, "video", "metalfx_spatial_upscaling");
     config.skipUnreadyPipelines = FindConfigValue<bool>(document, "video", "skip_unready_pipelines");
     config.language = FindConfigValue<std::string>(document, "game", "language");
+    config.menuLook = FindConfigValue<std::string>(document, "video", "menu_look");
     config.startMenu = FindConfigValue<bool>(document, "video", "start_menu");
     config.smaa = FindConfigValue<bool>(document, "video", "smaa");
     config.fsr1 = FindConfigValue<bool>(document, "video", "fsr1");
@@ -726,6 +728,11 @@ inline std::string FormatString(std::string_view value) {
     return toml::format(toml::value(std::string(value)));
 }
 
+inline std::string RemoteSetting(const std::string& key) {
+    const auto it = Get().remoteSettings.find(key);
+    return it != Get().remoteSettings.end() ? it->second : std::string();
+}
+
 inline bool SetRemoteSetting(const std::string& key, const std::string& value) {
     Mutable().remoteSettings[key] = value;
     return WriteSetting("remote", key, FormatString(value));
@@ -794,6 +801,11 @@ inline bool SetSkipUnreadyPipelines(bool value) {
 inline bool SetLanguage(const std::string& value) {
     Mutable().language = value;
     return WriteSetting("game", "language", FormatString(value));
+}
+
+inline bool SetMenuLook(const std::string& value) {
+    Mutable().menuLook = value;
+    return WriteSetting("video", "menu_look", FormatString(value));
 }
 
 inline bool SetStartMenu(bool value) {

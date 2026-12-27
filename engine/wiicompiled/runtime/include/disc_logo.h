@@ -76,6 +76,22 @@ inline std::optional<Image> DecodeRgb5A3(const std::vector<uint8_t>& tpl) {
     return image;
 }
 
+// Uncompressed 24-bit BMP, the drawings in files/Layout/bmp.
+inline std::optional<Image> FromBmp(const std::vector<uint8_t>& bmp) {
+    const auto word = [&](size_t at) { return static_cast<uint32_t>(bmp[at] | bmp[at + 1] << 8 | bmp[at + 2] << 16 | uint32_t{bmp[at + 3]} << 24); };
+    if (bmp.size() < 54 || bmp[0] != 'B' || bmp[1] != 'M' || (word(28) & 0xFFFF) != 24 || word(30) != 0) return std::nullopt;
+    Image image{word(18), word(22), {}};
+    if (image.width == 0 || image.height == 0 || image.width > 2048 || image.height > 2048) return std::nullopt;
+    const size_t data = word(10), stride = (size_t{image.width} * 3 + 3) & ~size_t{3};
+    if (data + stride * image.height > bmp.size()) return std::nullopt;
+    image.rgba.reserve(size_t{image.width} * image.height * 4);
+    for (uint32_t y = image.height; y-- > 0;) { // the last line comes first
+        const uint8_t* p = bmp.data() + data + stride * y;
+        for (uint32_t x = 0; x < image.width; ++x, p += 3) image.rgba.insert(image.rgba.end(), {p[2], p[1], p[0], 255});
+    }
+    return image;
+}
+
 inline std::optional<Image> FromBanner(const std::vector<uint8_t>& bnr, std::string_view name = "c_banner30.tpl") {
     constexpr size_t kArchive = 0x600, kImd5 = 0x20;
     if (bnr.size() <= kArchive) return std::nullopt;

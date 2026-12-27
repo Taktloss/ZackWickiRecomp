@@ -88,9 +88,7 @@
 #include <aurora/gfx.h>
 #include <dolphin/gx/GXAurora.h>
 #include <dolphin/vi.h>
-#if !defined(_WIN32)
 #include <SDL3/SDL_messagebox.h>
-#endif
 #if defined(__linux__)
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_surface.h>
@@ -101,6 +99,8 @@ extern std::atomic_bool g_auroraFrameActive;
 extern "C" int g_gxFrameCount;
 extern "C" const char* DVDResolveHostPathForTest(const char* dvdPath);
 bool OS_HLE_InterruptsEnabled() noexcept;
+
+extern "C" uint32_t SCGetLanguage_HLE(); // sc.cpp, 2 is German
 
 namespace {
 
@@ -1667,6 +1667,25 @@ int RuntimeMain(int argc, char** argv) {
             return EXIT_FAILURE;
         }
         RuntimeConfigFile::LogLoadedConfig();
+        // Without the disc nothing can start. Say so before a window opens, and what to do about it.
+        if (!g_headless && ::GuestRegion::IsOtherGame(::GuestRegion::Current())) {
+            const auto root = RuntimeConfigFile::ResolvedDvdRoot();
+            std::error_code missing;
+            if (root.empty() || !std::filesystem::is_directory(root / "files", missing) || !std::filesystem::is_regular_file(root / "sys" / "fst.bin", missing)) {
+                const bool german = SCGetLanguage_HLE() == 2;
+                const std::string text = std::string(german ? "Die entpackte Disc fehlt" : "The unpacked disc is missing") +
+                    (root.empty() ? "." : ":\n" + RuntimeConfigFile::PathToUtf8(root)) +
+                    (german ? "\n\nBitte einrichten.sh noch einmal starten und die eigene Disc ausw\xC3\xA4hlen.\nWurde der Ordner nur verschoben, den neuen Ort in dieser Datei unter dvd_root eintragen:\n"
+                            : "\n\nPlease run einrichten.sh again and choose your own disc.\nIf the folder was only moved, enter its new place as dvd_root in this file:\n") +
+                    RuntimeConfigFile::PathToUtf8(RuntimeConfigFile::ResolveConfigPath());
+                std::cerr << "[runtime-config] " << text << std::endl;
+                if (!FatalPopupSuppressedByLauncher()) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zack & Wiki", text.c_str(), nullptr);
+                MarkFatalErrorReported();
+                SetRuntimeExitCode(EXIT_FAILURE);
+                ShutdownProcessTranscript();
+                return EXIT_FAILURE;
+            }
+        }
         if (!g_headless && RuntimeConfigFile::DiscordPresenceEnabled()) {
             DiscordPresence::Initialize(RuntimeConfigFile::DiscordClientId(), "Mario Kart Wii");
         }

@@ -8,7 +8,7 @@ KERNE=${1:-4}; [ "$KERNE" = alle ] && KERNE=$(nproc)
 [[ "$KERNE" =~ ^[1-9][0-9]*$ ]] || { echo "Kerne: Zahl ab 1 oder \"alle\""; exit 2; }
 [ "$KERNE" -gt "$(nproc)" ] && KERNE=$(nproc)
 # Gilt fuer alles, was das Skript startet: nur diese Kerne, und andere Programme haben Vorrang.
-taskset -cp "0-$((KERNE - 1))" $$ >/dev/null; renice -n 15 $$ >/dev/null
+taskset -cp "0-$((KERNE - 1))" $$ >/dev/null; renice -n 15 $$ >/dev/null 2>&1 || true
 ROOT=$PWD GEN=$PWD/work/rtzp08/generated
 CLI="dotnet engine/wiicompiled/translator/src/Translator.Cli/bin/Release/net8.0/Translator.Cli.dll"
 tools/patch_aurora.sh

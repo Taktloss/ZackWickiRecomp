@@ -7,6 +7,7 @@
 #include "virtual_swing.h"
 
 #include <cstdint>
+#include <deque>
 #include <vector>
 
 struct SDL_Gamepad;
@@ -47,11 +48,20 @@ private:
     CircleTracker m_mouseCircle, m_padCircle;
     bool m_dragging = false; // the mouse button for A is held, last swing started at m_dragX, m_dragY
     float m_dragX = 0, m_dragY = 0;
+    struct Step { uint64_t us; float x, y; };
+    std::deque<Step> m_way; // where the mouse was lately, while the key for tilting is held
+    float m_tip = 0;        // tipped with a key
     uint64_t m_rollUs = 0;
     uint64_t m_startUs = 0, m_nextPadSearchUs = 0, m_shakeUs = 0, m_nextRumbleUs = 0;
     uint32_t m_pad = 0;
     SwingQueue m_swing;
     bool m_swingHeld = false, m_flicked = false, m_rumble = false;
 };
+
+// The gamepad was used after the mouse and the keys.
+bool GamepadUsedLast();
+
+// Lets a test program use its gamepad while the game does not read the remote yet.
+void PollTestInput();
 
 } // namespace Wiimote

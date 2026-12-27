@@ -51,7 +51,9 @@ tools/build_and_photo.sh 5 10                         # bauen, starten, Bilder, 
 WIICOMPILED_INPUT_SCRIPT="4:A" tools/flicker.sh 22  # dichte Bildfolge auf Flackern prüfen
 SPIELSTAND=nand_m3 VORSPULEN=44 TEMPO=4 WIICOMPILED_INPUT_SCRIPT="46:ROOM=0200" tools/run_game.sh foto 60   # vorspulen; Stufensprung (hex Gebiet, Nummer), wirkt erst in einer laufenden Stufe
 WIICOMPILED_SHADER_WAIT= tools/run_game.sh foto 60   # Testlauf mit Setup-Menü vor dem Spielstart (sonst übersprungen)
-tools/test_setup_menu.sh                              # Bedienung des Setup-Menüs ohne Spiel, wenige Sekunden
+tools/test_setup_menu.sh                              # Bedienung des Setup-Menüs und Regeln der Erklärbilder ohne Spiel, wenige Sekunden
+tools/test_setup_menu.sh bilder                       # dazu Bilder beider Designs und der Erklärbilder nach work/navtest/bild
+./einrichten.sh <Disc>                                # alles auf einem fremden Rechner: prüfen, holen, übersetzen, bauen (README.md)
 python3 tools/live.py work/test_NAME ML M=0.4,-0.2 FOTO=x   # offenen Testlauf fernsteuern, Befehle im Dateikopf
 python3 tools/live.py work/test_NAME ROOM=0301         # im offenen Lauf in eine Stufe springen, ROOM=FFFF beendet die laufende
 python3 tools/hinweise.py                             # Lösungshinweise und Gestenfilme der Disc als Bilder nach work/hinweise

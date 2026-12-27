@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -40,6 +41,7 @@ using namespace Bindings;
 constexpr float kHandDegrees = 60.0f, kHandPerSecond = 45.0f; // by hand: over half the height of the picture, and with the stick
 constexpr float kMaxTilt = 180.0f, kTiltPerSecond = 120.0f; // a held key turns it this fast
 constexpr float kLeanDegrees = 90.0f; // the mouse leans an upright remote this far on half the height of the picture
+constexpr uint64_t kQuickUs = 250'000; // tilting by hand turns into a swing when the mouse covers its way in this time
 constexpr float kAimPerSecond = 1.8f; // the stick at its end moves the pointer this fast, 2 is the width of the picture
 
 const std::map<std::string, uint64_t> kNames = {
@@ -49,7 +51,7 @@ const std::map<std::string, uint64_t> kNames = {
     {"RIGHT", RemoteButton::Right}, {"C", kC}, {"Z", kZ}, {"SUP", kStickUp}, {"SDOWN", kStickDown},
     {"SLEFT", kStickLeft}, {"SRIGHT", kStickRight}, {"SWUP", kSwingUp}, {"SWDOWN", kSwingDown},
     {"SWLEFT", kSwingLeft}, {"SWRIGHT", kSwingRight}, {"THRUST", kThrust}, {"NSHAKE", kNunchukShake}, {"SHAKE", kShake}, {"UPRIGHT", kUpright}, {"SIDE", kSideways}, {"RING", kRing},
-    {"TURNLEFT", kTiltLeft}, {"TURNRIGHT", kTiltRight}, {"LEVEL", kLevel}, {"HAND", kTiltByHand},
+    {"TURNLEFT", kTiltLeft}, {"TURNRIGHT", kTiltRight}, {"LEVEL", kLevel}, {"HAND", kTiltByHand}, {"TIPUP", kPitchUp}, {"TIPDOWN", kPitchDown},
 };
 
 float Axis(SDL_Gamepad* pad, SDL_GamepadAxis axis) {
@@ -193,6 +195,11 @@ static Live ReadLive() {
     return live;
 }
 
+void PollTestInput() { ReadLive(); }
+
+static std::atomic<bool> g_gamepadUsedLast{false};
+bool GamepadUsedLast() { return g_gamepadUsedLast.load(std::memory_order_relaxed); }
+
 SDL_Gamepad* VirtualInputSource::Pad(uint64_t nowUs) {
     if (m_pad != 0) {
         if (SDL_Gamepad* pad = SDL_GetGamepadFromID(m_pad); pad != nullptr && SDL_GamepadConnected(pad)) return pad;
@@ -258,7 +265,10 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
             swingX = Axis(pad, SDL_GAMEPAD_AXIS_RIGHTX);
             swingY = -Axis(pad, SDL_GAMEPAD_AXIS_RIGHTY);
         }
-        controls |= ReadKeyboardAndMouse();
+        const uint64_t keys = ReadKeyboardAndMouse();
+        if (keys != 0) g_gamepadUsedLast = false;
+        else if (controls != 0 || padX != 0 || padY != 0 || std::hypot(swingX, swingY) > kDeadZone) g_gamepadUsedLast = true;
+        controls |= keys;
     }
     for (Press& press : m_script) {
         const uint64_t t = nowUs - m_startUs;
@@ -269,6 +279,13 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
 
     const Live live = ReadLive();
     controls |= live.controls;
+    if ((controls & kTiltByHand) != 0) { // the right stick tilts too, instead of swinging
+        if (std::hypot(swingX, swingY) > kDeadZone) {
+            padX = std::clamp(padX + swingX, -1.0f, 1.0f);
+            padY = std::clamp(padY - swingY, -1.0f, 1.0f);
+        }
+        swingX = swingY = 0;
+    }
 
     const float seconds = static_cast<float>(std::min<uint64_t>(nowUs - m_rollUs, 100'000)) / 1e6f;
     m_rollUs = nowUs;
@@ -308,6 +325,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         m_padY = std::clamp(m_padY + aimY * kAimPerSecond * (16.0f / 9.0f) * seconds, -1.0f, 1.0f);
     } else if (std::fabs(mouse.x - m_mouseX) + std::fabs(mouse.y - m_mouseY) > 0.01f) {
         m_padPoints = false;
+        g_gamepadUsedLast = false;
     }
     if (m_padPoints && !InputBindings::InputBlocked()) {
         input.pointerX = m_padX;
@@ -352,6 +370,10 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     if (live.tilted) roll = live.tilt;
     Pose pose{roll, (controls & kRing) != 0 ? 90.0f : 0.0f, 0.0f};
     if (byHand) pose.pitch = std::clamp(m_handPitch - (mouse.y - m_handY) * kHandDegrees, -90.0f, 90.0f);
+    // Tipped with a key: goes on while it is held, and back when it is let go.
+    const float tip = ((controls & kPitchUp) != 0 ? 1.0f : 0.0f) - ((controls & kPitchDown) != 0 ? 1.0f : 0.0f);
+    m_tip = tip == 0 ? 0.0f : std::clamp(m_tip + tip * kTiltPerSecond * seconds, -90.0f, 90.0f);
+    if ((controls & kRing) == 0) pose.pitch = std::clamp(pose.pitch + m_tip, -90.0f, 90.0f);
     // Held upright or sideways the remote does not point any more. The mouse (or the left stick) then moves the
     // remote itself: upright it leans it, sideways circles turn it like a crank. The wheel leans it in both.
     const uint64_t held = (controls & kRing) != 0 ? 0 : (controls & kSideways) != 0 ? kSideways : controls & kUpright;
@@ -381,7 +403,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
             else m_padCircle.Reset();
             pose.roll = 90.0f + m_heldRoll;
             pose.pitch = 0.0f;
-        } else if (IsMouseButtonFor(RemoteButton::A)) { // pulling, see below: it keeps the lean it has
+        } else if (SwingWithA() && IsMouseButtonFor(RemoteButton::A)) { // pulling, see below: it keeps the lean it has
             m_heldX = mouse.x - m_leanX;
             m_heldY = mouse.y - m_leanY;
         } else {
@@ -436,18 +458,33 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     }
     m_swingHeld = pressed;
     // Pulling with the mouse button for A held is a swing in that direction, one for each stretch of the way.
-    if (!mouse.seen || !IsMouseButtonFor(RemoteButton::A)) {
+    // In the other layout the key for tilting does it, and only a quick pull is a swing.
+    const bool withA = SwingWithA();
+    if (!mouse.seen || !(withA ? IsMouseButtonFor(RemoteButton::A) : (controls & kTiltByHand) != 0)) {
         m_dragging = false;
-    } else if (!m_dragging) {
+        m_way.clear();
+    } else if (!m_dragging || !withA) {
+        if (!m_dragging) m_way.clear();
         m_dragging = true;
-        m_dragX = mouse.x;
-        m_dragY = mouse.y;
-    } else if (const float dx = (mouse.x - m_dragX) * 16.0f / 9.0f, dy = m_dragY - mouse.y, way = std::hypot(dx, dy);
-               way > PullDistance()) {
+        m_way.push_back({nowUs, mouse.x, mouse.y});
+        while (nowUs - m_way.front().us > kQuickUs) m_way.pop_front();
+        m_dragX = withA ? mouse.x : m_way.front().x;
+        m_dragY = withA ? mouse.y : m_way.front().y;
+    }
+    if (const float dx = (mouse.x - m_dragX) * 16.0f / 9.0f, dy = m_dragY - mouse.y, way = std::hypot(dx, dy);
+        m_dragging && way > PullDistance()) {
         start = true;
         direction.x += dx / way;
         direction.y += dy / way; // a hand moving the mouse forward also pushes: sawing and pumping read only this axis
         direction.z += dy / way;
+        if (!withA) { // what was a swing does not tilt as well
+            const float x = mouse.x - m_dragX, y = mouse.y - m_dragY;
+            m_handX += x;
+            m_handY += y;
+            m_heldX += x;
+            m_heldY += y;
+            m_way.clear();
+        }
         m_dragX = mouse.x;
         m_dragY = mouse.y;
     }

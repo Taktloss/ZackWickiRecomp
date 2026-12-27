@@ -36,6 +36,15 @@ int main(int argc, char** argv) try {
     for (size_t n = 0; n < tpl.size(); ++n)
         Require(!DiscLogo::DecodeRgb5A3({tpl.begin(), tpl.begin() + n}), "truncated tpl accepted");
     Require(!DiscLogo::FromBanner({}) && !DiscLogo::FromBanner(std::vector<uint8_t>(0x1000)), "empty banner accepted");
+    // 1x2, 24 bits, the lower line first and each line filled up to 4 bytes
+    std::vector<uint8_t> bmp(54 + 8);
+    bmp[0] = 'B'; bmp[1] = 'M'; bmp[10] = 54; bmp[18] = 1; bmp[22] = 2; bmp[28] = 24;
+    bmp[54] = 1; bmp[55] = 2; bmp[56] = 3; bmp[58] = 4; bmp[59] = 5; bmp[60] = 6;
+    const auto drawing = DiscLogo::FromBmp(bmp);
+    Require(drawing && drawing->rgba == std::vector<uint8_t>{6, 5, 4, 255, 3, 2, 1, 255}, "bmp");
+    for (size_t n = 0; n < bmp.size(); ++n) Require(!DiscLogo::FromBmp({bmp.begin(), bmp.begin() + n}), "truncated bmp accepted");
+    bmp[28] = 8;
+    Require(!DiscLogo::FromBmp(bmp), "bmp with a palette accepted");
     if (argc > 1) {
         std::ifstream file(argv[1], std::ios::binary);
         const auto logo = DiscLogo::FromBanner({std::istreambuf_iterator<char>(file), {}});
