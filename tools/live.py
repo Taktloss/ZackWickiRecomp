@@ -8,7 +8,11 @@ live.py ORDNER BEFEHL ...     der Reihe nach:
   ZU=x,y/SEK       Zeiger dorthin gleiten lassen
   TILT=GRAD        Fernbedienung drehen
   PITCH=GRAD       nach oben kippen (90 = zeigt zur Decke)
+  +FREI            Zeiger aus WIICOMPILED_INPUT_SCRIPT loslassen (Maus und Stick zeigen wieder)
   0.5              warten               FOTO=NAME    Bild nach ORDNER/NAME.png
+Test-Gamepad (Lauf mit WIICOMPILED_TEST_PAD=1 starten), echter Weg ueber SDL:
+  P:south          Taste kurz druecken  +P:lb / -P:lb  halten   PL=x,y / PR=x,y  Stick stellen (0,0 = loslassen)
+  Tasten: south east west north back start guide lb rb l3 r3 up down left right left_trigger right_trigger
 Echte Mausereignisse, nur auf dem eigenen Bildschirm des Testlaufs (ohne WIICOMPILED_INPUT_LIVE nutzbar):
   M=x,y            Maus dorthin         MZU=x,y/SEK  dorthin ziehen
   ML  MR           links / rechts klicken   +MR / -MR   halten / loslassen   RAD=N  N Rasten am Rad (- = zurueck)
@@ -73,6 +77,8 @@ class Live:
         elif word[0] == "+": self.held.add(word[1:]); self.write()
         elif word[0] == "-": self.held.discard(word[1:]); self.write()
         elif word.startswith("POS="): self.pos = tuple(map(float, word[4:].split(","))); self.write()
+        elif word.startswith(("PL=", "PR=")):
+            self.held = {w for w in self.held if not w.startswith(word[:3])} | ({word} if word[3:] != "0,0" else set()); self.write()
         elif word.startswith("PITCH="): self.pitch = float(word[6:]); self.write()
         elif word.startswith("TILT="): self.tilt = float(word[5:]); self.write()
         elif word.startswith("ZU="):

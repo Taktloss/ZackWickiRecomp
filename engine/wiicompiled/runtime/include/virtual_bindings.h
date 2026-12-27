@@ -12,11 +12,14 @@ struct SDL_Gamepad;
 namespace Wiimote::Bindings {
 
 // The remote's own buttons use their report bits (RemoteButton), the rest starts above them.
-enum : uint32_t {
-    kC = 1u << 16, kZ = 1u << 17, kStickUp = 1u << 18, kStickDown = 1u << 19, kStickLeft = 1u << 20,
-    kStickRight = 1u << 21, kSwingUp = 1u << 22, kSwingDown = 1u << 23, kSwingLeft = 1u << 24,
-    kSwingRight = 1u << 25, kThrust = 1u << 26, kNunchukShake = 1u << 27,
-    kTiltLeft = 1u << 28, kTiltRight = 1u << 29, kLevel = 1u << 30,
+enum : uint64_t {
+    kC = 1ull << 16, kZ = 1ull << 17, kStickUp = 1ull << 18, kStickDown = 1ull << 19, kStickLeft = 1ull << 20,
+    kStickRight = 1ull << 21, kSwingUp = 1ull << 22, kSwingDown = 1ull << 23, kSwingLeft = 1ull << 24,
+    kSwingRight = 1ull << 25, kThrust = 1ull << 26, kNunchukShake = 1ull << 27,
+    kTiltLeft = 1ull << 28, kTiltRight = 1ull << 29, kLevel = 1ull << 30,
+    kShake = 1ull << 31,   // quick strokes for as long as it is held
+    kUpright = 1ull << 32, // the remote points at the ceiling
+    kRing = 1ull << 33,    // both at once, that is how Wiki is rung
 };
 
 // A keyboard code is an SDL scancode, or one of these. The mouse buttons match PAD_KEY_MOUSE_*.
@@ -28,11 +31,11 @@ constexpr int kPadAxis = 64;
 struct Action {
     const char* id;    // name in Config.toml
     const char* label; // name in the menu
-    uint32_t control;
+    uint64_t control;
     int key, key2, pad; // as delivered
     bool nunchuk;
 };
-constexpr int kActionCount = 26;
+constexpr int kActionCount = 29;
 const std::array<Action, kActionCount>& Actions();
 
 enum Slot { kKey1, kKey2, kPad, kSlotCount };
@@ -52,8 +55,8 @@ void SetPullDistance(float value);
 void SetWheelDegrees(float value);
 
 // Everything held down now.
-uint32_t ReadKeyboardAndMouse();
-uint32_t ReadPad(SDL_Gamepad* pad);
-bool IsMouseButtonFor(uint32_t control); // a mouse button bound to this control is held
+uint64_t ReadKeyboardAndMouse();
+uint64_t ReadPad(SDL_Gamepad* pad);
+bool IsMouseButtonFor(uint64_t control); // a mouse button bound to this control is held
 
 } // namespace Wiimote::Bindings

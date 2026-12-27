@@ -53,6 +53,8 @@ SPIELSTAND=nand_m3 VORSPULEN=44 TEMPO=4 WIICOMPILED_INPUT_SCRIPT="46:ROOM=0200" 
 WIICOMPILED_SHADER_WAIT= tools/run_game.sh foto 60   # Testlauf mit Setup-Menü vor dem Spielstart (sonst übersprungen)
 tools/test_setup_menu.sh                              # Bedienung des Setup-Menüs ohne Spiel, wenige Sekunden
 python3 tools/live.py work/test_NAME ML M=0.4,-0.2 FOTO=x   # offenen Testlauf fernsteuern, Befehle im Dateikopf
+python3 tools/msg.py 'Säge' GER                      # Spieltexte nach Kennung oder Inhalt suchen
+WIICOMPILED_TEST_PAD=1 …                              # Test-Gamepad im Programm, Befehle P:, PL=, PR= in tools/live.py
 python3 tools/mem.py work/test_NAME 0x80625534 4      # Spielspeicher eines offenen Testlaufs lesen
 python3 tools/tonpruefung.py work/test_ton/ton.raw 32000   # Mitschnitt (WIICOMPILED_AUDIO_RECORD=DATEI) auf Lücken prüfen
 python3 tools/make_shader_seed.py …                   # Shader-Vorrat aus Testläufen, siehe Dateikopf

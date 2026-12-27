@@ -20,3 +20,4 @@
 | 27.12.2026 | Setup-Menü schon in M4 statt M6, übernommen aus MadWorldRecomp, zusätzlich vor dem Spielstart | Wunsch des Nutzers; die Einrichtung auf fremden Rechnern bleibt M6 | gilt |
 | 27.12.2026 | Eine Taste gehört immer nur zu einer Aktion | sonst löst ein Klick unbemerkt zweierlei aus | gilt |
 | 27.12.2026 | Spielsprache: Auswahl im Menü, sonst die des Rechners, sonst Englisch | ersetzt die Spracheinstellung der Wii (`SCGetLanguage`) | gilt |
+| 27.12.2026 | Ziehen nach oben/unten (Maus) und Schnippen des rechten Sticks schieben die Fernbedienung zugleich vor/zurück; linker Gamepad-Stick ist der Zeiger; Nunchuk-Aktionen ohne Voreinstellung | die Säge liest nur vor/zurück, der Hebel nur hoch/runter, eine Hand tut beides; ohne Stick-Zeiger war das Spiel mit Gamepad nicht spielbar; das Spiel braucht kein Nunchuk | gilt |

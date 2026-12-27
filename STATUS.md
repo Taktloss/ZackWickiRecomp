@@ -13,7 +13,21 @@
   Speichermenü, Dialog, Ladebild. Die anderen Sprachen und Hinweisbilder in den Stufen nicht angesehen
 - **Belegung** der nachgebildeten Fernbedienung unter CONTROLS: 26 Aktionen, je zwei Tasten oder Maustasten (auch Rad) und eine Gamepad-Taste,
   dazu Zugweite je Schwung und Grad je Radraste. Mit echten Ereignissen geprüft: Taste, Mittelklick, linke Maustaste, Rad und Escape belegt,
-  doppelte Belegung wird frei, übersteht den Neustart, wirkt im Spiel. Gamepad-Belegung ungeprüft (kein Gerät am Testbildschirm)
+  doppelte Belegung wird frei, übersteht den Neustart, wirkt im Spiel
+- **Erstes Level zu Ende gespielt** (1/1 und 1/2, deutsch): Kiste, Schirm (Taste 2), Schirm wegwerfen, freischütteln, Tausendfüßler, Säge,
+  Baumbrücke, Geist, Truhe, „Abschnitt abgeschlossen!“, Barbaros, Unterschlupf, Karte mit „Abgeschlossen“ und „Neu“. Mit Testbefehlen und echten
+  Tasten gemischt; auch das Scheitern (Zeit abgelaufen) führt richtig zum Neustart. Einstieg per Stufensprung nach 1/1
+- **Fortschritt übersteht den Neustart:** automatisch gespeichert beim Betreten des Unterschlupfs, danach neu gestartet: 3 Schätze, 00:24:02,
+  Einstieg im Unterschlupf (Stand `work/run/nand_level1`)
+- **Gesten mit der Maus** (echte Ereignisse, nur Zeiger teils aus dem Testskript): links halten und hoch/runter ziehen = Hebel, Säge und Schütteln.
+  Tasten: E schütteln, R bimmeln, 2 Schirm, F stoßen. Drehen ist für die Säge nicht nötig
+- **Gesten mit dem Gamepad** (Test-Gamepad im Programm, `WIICOMPILED_TEST_PAD=1`, echter Weg über SDL): linker Stick = Zeiger, A/Süd, Ost schütteln,
+  West bimmeln, LT sägen; in 1/2 bis zum gefällten Baum. Mit echtem Gerät ungeprüft, ebenso Säge und Hebel mit dem rechten Stick und der Schirm (RB)
+
+## Wünsche des Nutzers für später
+- **Anleitungsbilder für Maus und Tastatur** (27.12.2026): Wo das Spiel die Wii-Fernbedienung zeigt („Halten der Wii-Fernbedienung“, Figur oben
+  rechts, Knöpfe A, B, 1, 2 und −), soll die eigene Belegung stehen, zum Beispiel „E halten“ statt Schütteln. Erst Level 1 und Gesten.
+  Fundorte: `/Movie/Remocon` (je Stufe und Gegenstand ein Modell), Texte mit `<B:n>` in `Message/msg*.dat` (`tools/msg.py`)
 
 ## M3, geprüft (selbst ausgeführt, 27.12.2026)
 - **Zeiger:** liegt genau unter der Maus (Abweichung höchstens 0,005 der halben Bildbreite, `tools/pointer_probe.py`)

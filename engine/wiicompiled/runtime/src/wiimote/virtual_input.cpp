@@ -14,6 +14,7 @@
 #include <SDL3/SDL_stdinc.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -21,6 +22,7 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -36,14 +38,15 @@ constexpr float kRollGlideSeconds = 0.06f;
 
 using namespace Bindings;
 constexpr float kMaxTilt = 180.0f, kTiltPerSecond = 120.0f; // a held key turns it this fast
+constexpr float kAimPerSecond = 1.8f; // the stick at its end moves the pointer this fast, 2 is the width of the picture
 
-const std::map<std::string, uint32_t> kNames = {
+const std::map<std::string, uint64_t> kNames = {
     {"A", RemoteButton::A}, {"B", RemoteButton::B}, {"1", RemoteButton::One}, {"2", RemoteButton::Two},
     {"PLUS", RemoteButton::Plus}, {"MINUS", RemoteButton::Minus}, {"HOME", RemoteButton::Home},
     {"UP", RemoteButton::Up}, {"DOWN", RemoteButton::Down}, {"LEFT", RemoteButton::Left},
     {"RIGHT", RemoteButton::Right}, {"C", kC}, {"Z", kZ}, {"SUP", kStickUp}, {"SDOWN", kStickDown},
     {"SLEFT", kStickLeft}, {"SRIGHT", kStickRight}, {"SWUP", kSwingUp}, {"SWDOWN", kSwingDown},
-    {"SWLEFT", kSwingLeft}, {"SWRIGHT", kSwingRight}, {"THRUST", kThrust}, {"SHAKE", kNunchukShake},
+    {"SWLEFT", kSwingLeft}, {"SWRIGHT", kSwingRight}, {"THRUST", kThrust}, {"NSHAKE", kNunchukShake}, {"SHAKE", kShake}, {"UPRIGHT", kUpright}, {"RING", kRing},
     {"TURNLEFT", kTiltLeft}, {"TURNRIGHT", kTiltRight}, {"LEVEL", kLevel},
 };
 
@@ -88,10 +91,70 @@ VirtualInputSource::VirtualInputSource() {
     }
 }
 
+// WIICOMPILED_TEST_PAD=1 plugs in a gamepad that exists only inside this process, so that test runs go through the
+// same code as a real one. The live file holds it: "P:south", "P:left_trigger", "PL=0.5,0" and "PR=0,-1" (sticks, down is positive).
+class TestPad {
+public:
+    TestPad() {
+        const char* on = std::getenv("WIICOMPILED_TEST_PAD");
+        if (on == nullptr || *on != '1') return;
+        SDL_VirtualJoystickDesc desc;
+        SDL_INIT_INTERFACE(&desc);
+        desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+        desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+        desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        desc.name = "Test gamepad";
+        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
+        m_joystick = id != 0 ? SDL_OpenJoystick(id) : nullptr;
+        RT_LOG(RT_TAG_HLE) << "test gamepad: " << (m_joystick != nullptr ? "plugged in" : SDL_GetError()) << std::endl;
+    }
+    void Begin() { m_buttons = 0; m_axes = {}; }
+    void Word(const std::string& word) {
+        float x, y;
+        if (word.starts_with("P:")) {
+            const char* name = word.c_str() + 2;
+            if (word == "P:left_trigger") m_axes[SDL_GAMEPAD_AXIS_LEFT_TRIGGER] = 1;
+            else if (word == "P:right_trigger") m_axes[SDL_GAMEPAD_AXIS_RIGHT_TRIGGER] = 1;
+            else if (const SDL_GamepadButton button = Button(name); button >= 0) m_buttons |= 1u << button;
+        } else if (std::sscanf(word.c_str(), "PL=%f,%f", &x, &y) == 2) {
+            m_axes[SDL_GAMEPAD_AXIS_LEFTX] = x;
+            m_axes[SDL_GAMEPAD_AXIS_LEFTY] = y;
+        } else if (std::sscanf(word.c_str(), "PR=%f,%f", &x, &y) == 2) {
+            m_axes[SDL_GAMEPAD_AXIS_RIGHTX] = x;
+            m_axes[SDL_GAMEPAD_AXIS_RIGHTY] = y;
+        }
+    }
+    void End() {
+        if (m_joystick == nullptr) return;
+        for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i) SDL_SetJoystickVirtualButton(m_joystick, i, (m_buttons >> i & 1u) != 0);
+        for (int i = 0; i < SDL_GAMEPAD_AXIS_COUNT; ++i) {
+            const bool trigger = i >= SDL_GAMEPAD_AXIS_LEFT_TRIGGER; // at rest a trigger is at the low end of the joystick axis
+            const float value = trigger ? m_axes[static_cast<size_t>(i)] * 2 - 1 : m_axes[static_cast<size_t>(i)];
+            SDL_SetJoystickVirtualAxis(m_joystick, i, static_cast<Sint16>(std::clamp(value, -1.0f, 1.0f) * 32767));
+        }
+    }
+
+private:
+    static SDL_GamepadButton Button(const std::string& name) {
+        static const std::unordered_map<std::string, SDL_GamepadButton> kButtons = {
+            {"south", SDL_GAMEPAD_BUTTON_SOUTH}, {"east", SDL_GAMEPAD_BUTTON_EAST}, {"west", SDL_GAMEPAD_BUTTON_WEST},
+            {"north", SDL_GAMEPAD_BUTTON_NORTH}, {"back", SDL_GAMEPAD_BUTTON_BACK}, {"start", SDL_GAMEPAD_BUTTON_START},
+            {"guide", SDL_GAMEPAD_BUTTON_GUIDE}, {"lb", SDL_GAMEPAD_BUTTON_LEFT_SHOULDER}, {"rb", SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
+            {"l3", SDL_GAMEPAD_BUTTON_LEFT_STICK}, {"r3", SDL_GAMEPAD_BUTTON_RIGHT_STICK}, {"up", SDL_GAMEPAD_BUTTON_DPAD_UP},
+            {"down", SDL_GAMEPAD_BUTTON_DPAD_DOWN}, {"left", SDL_GAMEPAD_BUTTON_DPAD_LEFT}, {"right", SDL_GAMEPAD_BUTTON_DPAD_RIGHT}};
+        const auto found = kButtons.find(name);
+        return found != kButtons.end() ? found->second : SDL_GAMEPAD_BUTTON_INVALID;
+    }
+    SDL_Joystick* m_joystick = nullptr;
+    uint32_t m_buttons = 0;
+    std::array<float, SDL_GAMEPAD_AXIS_COUNT> m_axes{};
+};
+
 // A test program (tools/live.py) writes what to hold down into this file, for example "A POS=0.2,-0.4 TILT=30".
 struct Live {
-    uint32_t controls = 0;
+    uint64_t controls = 0;
     bool aimed = false, tilted = false, pitched = false;
+    bool released = false; // "FREI": what the script aimed at no longer counts, mouse and stick point again
     float x = 0, y = 0, tilt = 0, pitch = 0;
 };
 
@@ -99,18 +162,24 @@ static Live ReadLive() {
     static const char* const path = std::getenv("WIICOMPILED_INPUT_LIVE");
     Live live;
     if (path == nullptr) return live;
+    static TestPad pad;
+    pad.Begin();
     std::ifstream file(path);
     for (std::string word; file >> word;) {
+        pad.Word(word);
         if (const auto name = kNames.find(word); name != kNames.end()) {
             live.controls |= name->second;
         } else if (std::sscanf(word.c_str(), "POS=%f,%f", &live.x, &live.y) == 2) {
             live.aimed = true;
         } else if (std::sscanf(word.c_str(), "TILT=%f", &live.tilt) == 1) {
             live.tilted = true;
+        } else if (word == "FREI") {
+            live.released = true;
         } else if (std::sscanf(word.c_str(), "PITCH=%f", &live.pitch) == 1) {
             live.pitched = true;
         }
     }
+    pad.End();
     return live;
 }
 
@@ -136,10 +205,10 @@ SDL_Gamepad* VirtualInputSource::Pad(uint64_t nowUs) {
 }
 
 // How far the bound keys turn the remote. A notch of the wheel is one step, a held key turns on.
-static float TiltStep(uint32_t controls, float notches, float seconds) {
+static float TiltStep(uint64_t controls, float notches, float seconds) {
     float step = 0;
     for (int a = 0; a < kActionCount; ++a) {
-        const uint32_t control = Actions()[static_cast<size_t>(a)].control;
+        const uint64_t control = Actions()[static_cast<size_t>(a)].control;
         if (control != kTiltLeft && control != kTiltRight) continue;
         const float sign = control == kTiltRight ? 1.0f : -1.0f;
         bool wheel = false;
@@ -157,10 +226,10 @@ static float TiltStep(uint32_t controls, float notches, float seconds) {
 
 VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     if (m_startUs == 0) m_startUs = nowUs;
-    uint32_t controls = 0;
+    uint64_t controls = 0;
     VirtualInput input;
     SDL_Gamepad* pad = Pad(nowUs);
-    float swingX = 0, swingY = 0;
+    float swingX = 0, swingY = 0, aimX = 0, aimY = 0;
     if (!InputBindings::InputBlocked()) {
         if (pad != nullptr) {
             controls |= ReadPad(pad);
@@ -170,6 +239,9 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
                 const float scale = (std::min(length, 1.0f) - kDeadZone) / (1.0f - kDeadZone) / length;
                 input.stickX = x * scale;
                 input.stickY = y * scale;
+                // Squared: small moves of the stick aim finely, a full one crosses the picture in about a second.
+                aimX = input.stickX * std::hypot(input.stickX, input.stickY);
+                aimY = -input.stickY * std::hypot(input.stickX, input.stickY);
             }
             swingX = Axis(pad, SDL_GAMEPAD_AXIS_RIGHTX);
             swingY = -Axis(pad, SDL_GAMEPAD_AXIS_RIGHTY);
@@ -202,8 +274,27 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         input.pointerY = mouse.y;
         input.pointerVisible = mouse.inside;
     }
+    // The left stick pushes the pointer, from where the mouse left it. Moving the mouse takes over again.
+    if (aimX != 0 || aimY != 0) {
+        if (!m_padPoints && input.pointerVisible) {
+            m_padX = input.pointerX;
+            m_padY = input.pointerY;
+        }
+        m_padPoints = true;
+        m_mouseX = mouse.x;
+        m_mouseY = mouse.y;
+        m_padX = std::clamp(m_padX + aimX * kAimPerSecond * seconds, -1.0f, 1.0f);
+        m_padY = std::clamp(m_padY + aimY * kAimPerSecond * (16.0f / 9.0f) * seconds, -1.0f, 1.0f);
+    } else if (std::fabs(mouse.x - m_mouseX) + std::fabs(mouse.y - m_mouseY) > 0.01f) {
+        m_padPoints = false;
+    }
+    if (m_padPoints && !InputBindings::InputBlocked()) {
+        input.pointerX = m_padX;
+        input.pointerY = m_padY;
+        input.pointerVisible = true;
+    }
     for (const Aim& aim : m_aims) {
-        if (nowUs - m_startUs < aim.startUs) continue;
+        if (nowUs - m_startUs < aim.startUs || live.released) continue;
         if (aim.tilt) {
             roll = aim.a;
         } else {
@@ -219,6 +310,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     }
     if (live.tilted) roll = live.tilt;
     float pitch = 0; // 90 points at the ceiling
+    if ((controls & (kUpright | kRing)) != 0) pitch = 90.0f;
     if (live.pitched) pitch = live.pitch;
     // Glide to the new angle, a real hand does not jump either.
     const float glide = 1.0f - std::exp(-seconds / kRollGlideSeconds);
@@ -252,6 +344,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     if (flick > kFlick && !m_flicked) {
         m_flicked = true;
         direction.x += swingX / flick;
+        direction.y += swingY / flick; // as with the mouse below
         direction.z += swingY / flick;
     }
     m_swingHeld = pressed;
@@ -266,9 +359,15 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
                way > PullDistance()) {
         start = true;
         direction.x += dx / way;
+        direction.y += dy / way; // a hand moving the mouse forward also pushes: sawing and pumping read only this axis
         direction.z += dy / way;
         m_dragX = mouse.x;
         m_dragY = mouse.y;
+    }
+    // Shaking goes on for as long as the key is held, ringing starts once the remote is upright.
+    if ((controls & kShake) != 0 || ((controls & kRing) != 0 && m_pitch > 80.0f)) {
+        start = !pressed;
+        direction = {(controls & kRing) != 0 ? 1.0f : 0.0f, 0.0f, (controls & kRing) != 0 ? 0.0f : 1.0f};
     }
     const Vec3 swing = m_swing.Update(start, direction, nowUs);
     input.remote.x += swing.x;

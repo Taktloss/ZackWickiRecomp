@@ -20,7 +20,7 @@ public:
 private:
     struct Press {
         uint64_t startUs, endUs;
-        uint32_t control;
+        uint64_t control;
         uint32_t room = 0; // "42:ROOM=302" jumps there once (debug_rooms.h)
     };
     struct Aim { // "12:POS=-0.5,0.2" points there from then on, "15:TILT=30" turns the remote
@@ -34,6 +34,8 @@ private:
     std::vector<Aim> m_aims;
     float m_tilt = 0, m_notches = 0; // where the wheel wants the remote to be, and the notches counted for it
     float m_roll = 0;
+    float m_padX = 0, m_padY = 0, m_mouseX = 0, m_mouseY = 0; // where the left stick has moved the pointer
+    bool m_padPoints = false;                                  // the stick was used after the mouse
     float m_pitch = 0;
     bool m_dragging = false; // the mouse button for A is held, last swing started at m_dragX, m_dragY
     float m_dragX = 0, m_dragY = 0;

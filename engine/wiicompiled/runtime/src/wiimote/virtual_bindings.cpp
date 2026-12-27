@@ -27,21 +27,25 @@ constexpr std::array<Action, kActionCount> kActions = {{
     {"down", "D-pad down", RemoteButton::Down, SDL_SCANCODE_K, kNone, SDL_GAMEPAD_BUTTON_DPAD_DOWN, false},
     {"left", "D-pad left", RemoteButton::Left, SDL_SCANCODE_J, kNone, SDL_GAMEPAD_BUTTON_DPAD_LEFT, false},
     {"right", "D-pad right", RemoteButton::Right, SDL_SCANCODE_L, kNone, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, false},
-    {"tilt_left", "Turn left", kTiltLeft, kWheelDown, kNone, kNone, false},
-    {"tilt_right", "Turn right", kTiltRight, kWheelUp, kNone, kNone, false},
+    {"tilt_left", "Turn left", kTiltLeft, kWheelDown, kNone, SDL_GAMEPAD_BUTTON_LEFT_STICK, false},
+    {"tilt_right", "Turn right", kTiltRight, kWheelUp, kNone, SDL_GAMEPAD_BUTTON_RIGHT_STICK, false},
     {"level", "Turn back to level", kLevel, kMouseMiddle, kNone, kNone, false},
-    {"swing_up", "Swing up", kSwingUp, SDL_SCANCODE_UP, kNone, kNone, false},
-    {"swing_down", "Swing down", kSwingDown, SDL_SCANCODE_DOWN, kNone, kNone, false},
-    {"swing_left", "Swing left", kSwingLeft, SDL_SCANCODE_LEFT, kNone, kNone, false},
-    {"swing_right", "Swing right", kSwingRight, SDL_SCANCODE_RIGHT, kNone, kNone, false},
-    {"thrust", "Push forward", kThrust, SDL_SCANCODE_F, kNone, SDL_GAMEPAD_BUTTON_WEST, false},
-    {"nunchuk_shake", "Shake Nunchuk", kNunchukShake, SDL_SCANCODE_R, kNone, SDL_GAMEPAD_BUTTON_EAST, true},
-    {"c", "C", kC, SDL_SCANCODE_Q, kNone, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, true},
-    {"z", "Z", kZ, SDL_SCANCODE_E, kNone, kPadAxis + SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true},
-    {"stick_up", "Stick up", kStickUp, SDL_SCANCODE_W, kNone, kNone, true},
-    {"stick_down", "Stick down", kStickDown, SDL_SCANCODE_S, kNone, kNone, true},
-    {"stick_left", "Stick left", kStickLeft, SDL_SCANCODE_A, kNone, kNone, true},
-    {"stick_right", "Stick right", kStickRight, SDL_SCANCODE_D, kNone, kNone, true},
+    {"shake", "Shake", kShake, SDL_SCANCODE_E, kNone, SDL_GAMEPAD_BUTTON_EAST, false},
+    {"upright", "Hold upright", kUpright, SDL_SCANCODE_Q, kNone, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, false},
+    {"ring", "Ring Wiki", kRing, SDL_SCANCODE_R, kNone, SDL_GAMEPAD_BUTTON_WEST, false},
+    {"swing_up", "Swing up", kSwingUp, SDL_SCANCODE_W, SDL_SCANCODE_UP, kNone, false},
+    {"swing_down", "Swing down", kSwingDown, SDL_SCANCODE_S, SDL_SCANCODE_DOWN, kNone, false},
+    {"swing_left", "Swing left", kSwingLeft, SDL_SCANCODE_A, SDL_SCANCODE_LEFT, kNone, false},
+    {"swing_right", "Swing right", kSwingRight, SDL_SCANCODE_D, SDL_SCANCODE_RIGHT, kNone, false},
+    {"thrust", "Push forward", kThrust, SDL_SCANCODE_F, kNone, kPadAxis + SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false},
+    // The game never asks for a Nunchuk, so it has no keys at first.
+    {"nunchuk_shake", "Shake Nunchuk", kNunchukShake, kNone, kNone, kNone, true},
+    {"c", "C", kC, kNone, kNone, kNone, true},
+    {"z", "Z", kZ, kNone, kNone, kNone, true},
+    {"stick_up", "Stick up", kStickUp, kNone, kNone, kNone, true},
+    {"stick_down", "Stick down", kStickDown, kNone, kNone, kNone, true},
+    {"stick_left", "Stick left", kStickLeft, kNone, kNone, kNone, true},
+    {"stick_right", "Stick right", kStickRight, kNone, kNone, kNone, true},
 }};
 constexpr float kPullDefault = 0.4f, kWheelDefault = 15.0f;
 constexpr const char* kSuffix[kSlotCount] = {"", "_2", "_pad"};
@@ -192,11 +196,11 @@ void SetWheelDegrees(float value) {
     RuntimeConfigFile::SetRemoteSetting("wheel_degrees", std::to_string(g_wheel.load()));
 }
 
-uint32_t ReadKeyboardAndMouse() {
+uint64_t ReadKeyboardAndMouse() {
     int count = 0;
     const bool* keys = SDL_GetKeyboardState(&count);
     const Mouse::State mouse = Mouse::Read();
-    uint32_t controls = 0;
+    uint64_t controls = 0;
     for (int a = 0; a < kActionCount; ++a) {
         for (const int s : {kKey1, kKey2}) {
             const int code = Code(a, s);
@@ -207,9 +211,9 @@ uint32_t ReadKeyboardAndMouse() {
     return controls;
 }
 
-uint32_t ReadPad(SDL_Gamepad* pad) {
+uint64_t ReadPad(SDL_Gamepad* pad) {
     constexpr int kPulled = 32767 * 3 / 10;
-    uint32_t controls = 0;
+    uint64_t controls = 0;
     for (int a = 0; a < kActionCount; ++a) {
         const int code = Code(a, kPad);
         if (code == kNone) continue;
@@ -220,7 +224,7 @@ uint32_t ReadPad(SDL_Gamepad* pad) {
     return controls;
 }
 
-bool IsMouseButtonFor(uint32_t control) {
+bool IsMouseButtonFor(uint64_t control) {
     const Mouse::State mouse = Mouse::Read();
     for (int a = 0; a < kActionCount; ++a) {
         if (kActions[static_cast<size_t>(a)].control != control) continue;
