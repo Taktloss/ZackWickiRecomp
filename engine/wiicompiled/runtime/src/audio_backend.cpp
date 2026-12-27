@@ -2,6 +2,8 @@
 
 #include "runtime_log.h"
 
+#include <vector>
+#include <cstdio>
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -153,6 +155,28 @@ bool AudioBackend::QueueHasCapacityLocked(int incomingBytes) {
     return true;
 }
 
+// Blocks arrive in bursts, one burst per display tick, and the device takes its own burst size.
+// Without a reserve a queue that ran dry once stays at the edge and drops out again and again.
+void AudioBackend::RefillEmptyQueueLocked() {
+    constexpr int reserveMs = 40;
+    // Available, not queued: the rate converter always keeps a few samples it cannot turn into sound yet.
+    if (SDL_GetAudioStreamAvailable(m_stream) != 0) return;
+    const std::vector<int16_t> silence(static_cast<size_t>(m_spec.freq * reserveMs / 1000 * m_spec.channels));
+    SDL_PutAudioStreamData(m_stream, silence.data(), static_cast<int>(silence.size() * sizeof(int16_t)));
+    if (m_queueRefills++ > 0) { // the first one is the start
+        RT_LOG(RT_TAG_AUDIO) << "output ran dry, " << (m_queueRefills - 1) << " times so far" << std::endl;
+    }
+}
+
+// WIICOMPILED_AUDIO_RECORD=file keeps what the game mixed, before the output device touches it.
+void AudioBackend::RecordLocked(const int16_t* samples, int bytes) {
+    static std::FILE* const file = [] {
+        const char* path = std::getenv("WIICOMPILED_AUDIO_RECORD");
+        return path != nullptr && *path != 0 ? std::fopen(path, "wb") : nullptr;
+    }();
+    if (file != nullptr) std::fwrite(samples, 1, static_cast<size_t>(bytes), file);
+}
+
 bool AudioBackend::PushWiiAiSamplesBE16(const uint8_t* data, size_t bytes) {
     if (!data || bytes == 0) {
         return false;
@@ -185,9 +209,11 @@ bool AudioBackend::PushWiiAiSamplesBE16(const uint8_t* data, size_t bytes) {
     }
 
     const int lenBytes = static_cast<int>(frameCount * 2 * sizeof(int16_t));
+    RecordLocked(m_convertBuffer.data(), lenBytes);
     if (!QueueHasCapacityLocked(lenBytes)) {
         return true;
     }
+    RefillEmptyQueueLocked();
     if (!SDL_PutAudioStreamData(m_stream, m_convertBuffer.data(), lenBytes)) {
         RT_LOG(RT_TAG_AUDIO) << "SDL_PutAudioStreamData failed: " << SDL_GetError() << std::endl;
         return false;
@@ -207,9 +233,11 @@ bool AudioBackend::PushSamplesLE16(const int16_t* samples, size_t sampleCount) {
     }
 
     const int lenBytes = static_cast<int>(sampleCount * sizeof(int16_t));
+    RecordLocked(samples, lenBytes);
     if (!QueueHasCapacityLocked(lenBytes)) {
         return true;
     }
+    RefillEmptyQueueLocked();
     if (!SDL_PutAudioStreamData(m_stream, samples, lenBytes)) {
         RT_LOG(RT_TAG_AUDIO) << "SDL_PutAudioStreamData failed: " << SDL_GetError() << std::endl;
         return false;

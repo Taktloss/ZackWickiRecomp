@@ -7,7 +7,11 @@ live.py ORDNER BEFEHL ...     der Reihe nach:
   POS=x,y          Zeiger setzen (-1..1, y nach unten)
   ZU=x,y/SEK       Zeiger dorthin gleiten lassen
   TILT=GRAD        Fernbedienung drehen
+  PITCH=GRAD       nach oben kippen (90 = zeigt zur Decke)
   0.5              warten               FOTO=NAME    Bild nach ORDNER/NAME.png
+Echte Mausereignisse, nur auf dem eigenen Bildschirm des Testlaufs (ohne WIICOMPILED_INPUT_LIVE nutzbar):
+  M=x,y            Maus dorthin         MZU=x,y/SEK  dorthin ziehen
+  ML  MR           links / rechts klicken   +MR / -MR   halten / loslassen   RAD=N  N Rasten am Rad (- = zurueck)
 """
 import os, re, subprocess, sys, time
 
@@ -21,10 +25,13 @@ def environment(folder):
 class Live:
     def __init__(self, folder):
         self.folder, self.env = folder, environment(folder)
-        self.path, self.held, self.pos, self.tilt = self.env["WIICOMPILED_INPUT_LIVE"], set(), None, None
+        self.path, self.held, self.pos, self.tilt = self.env.get("WIICOMPILED_INPUT_LIVE", folder + "/live"), set(), None, None
+        self.pitch = None
+        self.mouse, self.size = (0.0, 0.0), None
         if os.path.exists(self.path):  # weitermachen, wo der letzte Aufruf aufgehoert hat
             for word in open(self.path).read().split():
                 if word.startswith("POS="): self.pos = tuple(map(float, word[4:].split(",")))
+                elif word.startswith("PITCH="): self.pitch = float(word[6:])
                 elif word.startswith("TILT="): self.tilt = float(word[5:])
                 else: self.held.add(word)
 
@@ -32,14 +39,41 @@ class Live:
         words = [*self.held, *extra]
         if self.pos: words.append("POS=%.4f,%.4f" % self.pos)
         if self.tilt is not None: words.append("TILT=%g" % self.tilt)
+        if self.pitch is not None: words.append("PITCH=%g" % self.pitch)
         with open(self.path + ".neu", "w") as f: f.write(" ".join(words))
         os.replace(self.path + ".neu", self.path)
 
+    def xdo(self, *args):
+        own = os.environ.get("DISPLAY")
+        assert self.env["DISPLAY"] != own, "das waere der Bildschirm des Nutzers"
+        subprocess.run(["xdotool", *map(str, args)], env={"PATH": os.environ["PATH"], "DISPLAY": self.env["DISPLAY"],
+                       "XAUTHORITY": self.env.get("XAUTHORITY", "")}, check=True)
+
+    def move(self, x, y):
+        if self.size is None:
+            env = {"PATH": os.environ["PATH"], "DISPLAY": self.env["DISPLAY"], "XAUTHORITY": self.env.get("XAUTHORITY", "")}
+            get = lambda *a: subprocess.run(["xdotool", *a], env=env, capture_output=True, text=True, check=True).stdout
+            self.window = get("search", "--onlyvisible", "--name", "^WiiCompiled$").split()[0]
+            self.size = tuple(map(int, re.search(r"Geometry: (\d+)x(\d+)", get("getwindowgeometry", self.window)).groups()))
+            # In gamescope traegt xdotool sonst die Fensterlage in die Koordinaten hinein (mit Xvfb geprueft: SDL rechnet richtig)
+            self.xdo("windowmove", self.window, 0, 0); time.sleep(0.2)
+        self.mouse = (x, y)
+        self.xdo("mousemove", "--window", self.window, round(self.size[0] * (1 + x) / 2), round(self.size[1] * (1 + y) / 2))
+
     def do(self, word):
-        if re.fullmatch(r"[\d.]+", word) and word not in "12": time.sleep(float(word))
+        button = {"ML": 1, "MR": 3}.get(word.lstrip("+-"))
+        if button: self.xdo({"+": "mousedown", "-": "mouseup"}.get(word[0], "click"), *(["--delay", 100] if word[0] == "M" else []), button)
+        elif word.startswith("M="): self.move(*map(float, word[2:].split(",")))
+        elif word.startswith("RAD="): self.xdo("click", "--repeat", abs(int(word[4:])), "--delay", 40, 4 if int(word[4:]) > 0 else 5)
+        elif word.startswith("MZU="):
+            goal, _, seconds = word[4:].partition("/")
+            goal, start, n = tuple(map(float, goal.split(","))), self.mouse, max(1, int(float(seconds or 0.5) * 30))
+            for i in range(1, n + 1): self.move(*(a + (b - a) * i / n for a, b in zip(start, goal))); time.sleep(1 / 30)
+        elif re.fullmatch(r"[\d.]+", word): time.sleep(float(word))
         elif word[0] == "+": self.held.add(word[1:]); self.write()
         elif word[0] == "-": self.held.discard(word[1:]); self.write()
         elif word.startswith("POS="): self.pos = tuple(map(float, word[4:].split(","))); self.write()
+        elif word.startswith("PITCH="): self.pitch = float(word[6:]); self.write()
         elif word.startswith("TILT="): self.tilt = float(word[5:]); self.write()
         elif word.startswith("ZU="):
             goal, _, seconds = word[3:].partition("/")

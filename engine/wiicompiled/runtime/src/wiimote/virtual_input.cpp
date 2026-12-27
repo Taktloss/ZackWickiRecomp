@@ -116,8 +116,8 @@ VirtualInputSource::VirtualInputSource() {
 // A test program (tools/live.py) writes what to hold down into this file, for example "A POS=0.2,-0.4 TILT=30".
 struct Live {
     uint32_t controls = 0;
-    bool aimed = false, tilted = false;
-    float x = 0, y = 0, tilt = 0;
+    bool aimed = false, tilted = false, pitched = false;
+    float x = 0, y = 0, tilt = 0, pitch = 0;
 };
 
 static Live ReadLive() {
@@ -132,6 +132,8 @@ static Live ReadLive() {
             live.aimed = true;
         } else if (std::sscanf(word.c_str(), "TILT=%f", &live.tilt) == 1) {
             live.tilted = true;
+        } else if (std::sscanf(word.c_str(), "PITCH=%f", &live.pitch) == 1) {
+            live.pitched = true;
         }
     }
     return live;
@@ -223,14 +225,19 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         input.pointerVisible = true;
     }
     if (live.tilted) roll = live.tilt;
+    float pitch = 0; // 90 points at the ceiling
+    if (live.pitched) pitch = live.pitch;
     // Glide to the new angle, a real hand does not jump either.
     const float seconds = static_cast<float>(std::min<uint64_t>(nowUs - m_rollUs, 100'000)) / 1e6f;
     m_rollUs = nowUs;
-    m_roll += (roll - m_roll) * (1.0f - std::exp(-seconds / kRollGlideSeconds));
+    const float glide = 1.0f - std::exp(-seconds / kRollGlideSeconds);
+    m_roll += (roll - m_roll) * glide;
     if (std::fabs(roll - m_roll) < 0.05f) m_roll = roll;
+    m_pitch += (pitch - m_pitch) * glide;
+    if (std::fabs(pitch - m_pitch) < 0.05f) m_pitch = pitch;
     input.rollDegrees = m_roll;
-    const float radians = m_roll * 3.14159265f / 180.0f;
-    input.remote = {std::sin(radians), 0, std::cos(radians)};
+    const float radians = m_roll * 3.14159265f / 180.0f, up = m_pitch * 3.14159265f / 180.0f;
+    input.remote = {std::sin(radians) * std::cos(up), std::sin(up), std::cos(radians) * std::cos(up)};
 
     input.buttons = static_cast<uint16_t>(controls);
     input.c = (controls & kC) != 0;
