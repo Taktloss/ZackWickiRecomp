@@ -82,6 +82,7 @@ def convert(job):
 
 if __name__ == "__main__":
     from multiprocessing import Pool
+    if len(sys.argv) > 1 and sys.argv[1].startswith("-"): sys.exit(__doc__)
     target = sys.argv[1] if len(sys.argv) > 1 else "work/hinweise"
     os.makedirs(target, exist_ok=True)
     paths = [p for g in ("Hint/*.ppg", "Hint/*.mds", "Movie/Remocon/*.mds") for p in sorted(glob.glob("work/disc/files/" + g))]

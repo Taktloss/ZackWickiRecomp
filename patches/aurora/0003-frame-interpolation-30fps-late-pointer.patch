@@ -330,27 +330,39 @@ index 79a65cc..4d07217 100644
        .vtxCount = vtxCount,
        .indexCount = numIndices,
 diff --git a/lib/gx/frame_interpolation.cpp b/lib/gx/frame_interpolation.cpp
-index a6a8ae1..eb19d24 100644
+index a6a8ae1..e7193fd 100644
 --- a/lib/gx/frame_interpolation.cpp
 +++ b/lib/gx/frame_interpolation.cpp
-@@ -284,12 +284,11 @@ constexpr uint32_t kPacingWindowFrames = 60; // ~1 second of guest frames
+@@ -284,12 +284,23 @@ constexpr uint32_t kPacingWindowFrames = 60; // ~1 second of guest frames
  constexpr uint32_t kPacingReducePercent = 75;
  constexpr uint32_t kPacingRestorePercent = 25;
  
 +std::atomic_uint32_t s_nativeRetraces{1};
 +
++// Rates that do not divide evenly alternate between two counts (175 per second over 30 guest frames is five or
++// six images each), so this is the larger one.
  uint32_t maximum_interpolation_samples() noexcept {
 -  const uint32_t targetFps = frame_interpolation_fps();
 -  if (targetFps == 0) {
 -    return 0;
 -  }
 -  return std::min(targetFps / 60 - 1, MaxInterpolatedFrames);
-+  const uint32_t images = frame_interpolation_fps() * s_nativeRetraces.load(std::memory_order_acquire) / 60;
++  const uint32_t images = (frame_interpolation_fps() * s_nativeRetraces.load(std::memory_order_acquire) + 59) / 60;
++  return images <= 1 ? 0 : std::min(images - 1, MaxInterpolatedFrames);
++}
++
++// Part of an image still owed by the frames before, in sixtieths. Producer thread only.
++uint32_t s_owedImage = 0;
++
++uint32_t next_interpolation_samples() noexcept {
++  s_owedImage += frame_interpolation_fps() * s_nativeRetraces.load(std::memory_order_acquire);
++  const uint32_t images = s_owedImage / 60;
++  s_owedImage %= 60;
 +  return images <= 1 ? 0 : std::min(images - 1, MaxInterpolatedFrames);
  }
  
  constexpr float kMinimumScale = 1.0e-5f;
-@@ -952,13 +951,12 @@ FrameInterpolationDrawIdentity make_interpolation_draw_identity(HashType geometr
+@@ -952,13 +963,12 @@ FrameInterpolationDrawIdentity make_interpolation_draw_identity(HashType geometr
  }
  
  void set_frame_interpolation_fps(uint32_t targetFps) noexcept {
@@ -366,7 +378,7 @@ index a6a8ae1..eb19d24 100644
    s_dropInterpolationAtSeal.store(false, std::memory_order_release);
    s_pacingWindowFrames.store(0, std::memory_order_release);
    s_pacingWindowMisses.store(0, std::memory_order_release);
-@@ -970,6 +968,17 @@ void set_frame_interpolation_fps(uint32_t targetFps) noexcept {
+@@ -970,6 +980,17 @@ void set_frame_interpolation_fps(uint32_t targetFps) noexcept {
    s_diagLateSealDrops.store(0, std::memory_order_relaxed);
  }
  
@@ -384,6 +396,15 @@ index a6a8ae1..eb19d24 100644
  void report_producer_paced(bool paced) noexcept {
    const uint32_t maximumSamples = maximum_interpolation_samples();
    if (maximumSamples == 0) {
+@@ -1029,7 +1050,7 @@ void begin_frame_interpolation() noexcept {
+   // for why it cannot move again until the seal.
+   s_activeInterpolationSamples.store(
+       recording ? std::min(s_interpolationSampleTarget.load(std::memory_order_acquire),
+-                           maximum_interpolation_samples())
++                           next_interpolation_samples())
+                 : 0,
+       std::memory_order_release);
+   // Normally empty (finalize swapped and recycled); an aborted frame can leave
 diff --git a/lib/gx/frame_interpolation.hpp b/lib/gx/frame_interpolation.hpp
 index b85f98d..830a3c8 100644
 --- a/lib/gx/frame_interpolation.hpp
@@ -449,10 +470,10 @@ index 9a6f612..b477e1f 100644
    uint32_t vtxCount;
    uint32_t indexCount;
 diff --git a/tests/gx_frame_interpolation_test.cpp b/tests/gx_frame_interpolation_test.cpp
-index 2c88a56..6e64f3b 100644
+index 2c88a56..0705557 100644
 --- a/tests/gx_frame_interpolation_test.cpp
 +++ b/tests/gx_frame_interpolation_test.cpp
-@@ -399,5 +399,41 @@ TEST(FrameInterpolationTransform, SmallShearChangingSignStillBlends) {
+@@ -399,5 +399,59 @@ TEST(FrameInterpolationTransform, SmallShearChangingSignStillBlends) {
    EXPECT_NEAR(output.m0.z(), 0.f, 1e-6f);
    EXPECT_NEAR(output.m0.w(), 10.f, 1e-5f);
  }
@@ -478,6 +499,24 @@ index 2c88a56..6e64f3b 100644
 +  EXPECT_EQ(slots_for(360, 2), 11u);
 +  EXPECT_EQ(slots_for(360, 4), MaxInterpolatedFrames);
 +  EXPECT_EQ(slots_for(59, 2), 0u);
++}
++
++TEST_F(FrameInterpolationTest, UnevenRatesAlternateAndAddUp) {
++  for (const uint32_t fps : {75u, 144u, 165u, 175u, 240u}) {
++    set_native_retraces(2);
++    set_frame_interpolation_fps(fps);
++    uint32_t images = 0, least = 99, most = 0;
++    for (int i = 0; i < 60; ++i) { // two seconds of guest frames
++      run_frame({});
++      AuroraFrameInterpolationDiagnostics diagnostics{};
++      get_frame_interpolation_diagnostics(diagnostics);
++      images += diagnostics.activeSamples + 1;
++      least = std::min(least, diagnostics.activeSamples);
++      most = std::max(most, diagnostics.activeSamples);
++    }
++    EXPECT_EQ(images, 2 * fps);
++    EXPECT_LE(most - least, 1u);
++  }
 +}
 +
 +TEST_F(FrameInterpolationTest, SwitchingTheGuestRateKeepsAllSlots) {

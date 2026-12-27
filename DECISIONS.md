@@ -41,3 +41,4 @@
 | 27.12.2026 | Ausgabe folgt bei 30er Szenen dem 60-Hz-Wecker des Spiels statt dem festen Bildraster | auf dem Raster gab es Lücken bis 23 ms | gilt, gemessen |
 | 27.12.2026 | Maus und Erklärbilder fragen Aurora nach dem gezeigten Bildformat (`aurora_get_present_aspect_ratio`), statt 16:9 anzunehmen | 4:3 ist wie am Fernseher etwas breiter (1,38), der Zeiger lag daneben | gilt, gemessen |
 | 27.12.2026 | Aurora-Tests laufen mit einem eigenen kleinen Ersatz für GoogleTest (`tools/zwischenbilder/gtest`) | kein Download ohne Zustimmung des Nutzers | gilt |
+| 27.12.2026 | Kantenglättung nur über SMAA und höhere Auflösung, kein MSAA im Menü | Die Auflösung bis 8x glättet auch Texturkanten, MSAA nicht. Abweichung von Plan, Abschnitt 8 | gilt, vom Nutzer noch nicht bestätigt |
