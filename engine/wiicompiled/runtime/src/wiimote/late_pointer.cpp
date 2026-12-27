@@ -29,6 +29,9 @@ constexpr float kTolerance = 1.5f;
 
 bool Match(float x, float y, float* offsetX, float* offsetY) {
     if (!g_visible.load(std::memory_order_relaxed)) return false;
+    // Pictures that fill the screen and black bars are drawn without any translation. With the pointer in the middle
+    // they would pass for it and follow the mouse. The pointer itself is never exactly there.
+    if (x == 0.f && y == 0.f) return false;
     const Point guest = ToScreen(Memory::ReadFloat32(kGuestX), Memory::ReadFloat32(kGuestY));
     *offsetX = x - guest.x;
     *offsetY = y - guest.y;

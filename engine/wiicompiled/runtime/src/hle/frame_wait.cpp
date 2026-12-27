@@ -76,3 +76,16 @@ extern "C" uint32_t FrameStillWaiting_ZackWiki(uint32_t wanted)
     return 1;
 }
 PPC_NATIVE_OVERRIDE(E02819EC, FrameStillWaiting_ZackWiki, uint32_t, (uint32_t wanted), (wanted));
+
+// Zack & Wiki 0x8024E120 prints a line for the developers, empty in the shop version. 0x8026B7EC calls it over and over
+// while a sound group is not loaded yet, again without any system call: interrupts are taken here, or the load never ends.
+extern "C" void DeveloperLine_ZackWiki(uint32_t text)
+{
+    constexpr uint32_t kSoundGroupNotLoaded = 0x803BAF24u;
+    if (text != kSoundGroupNotLoaded) return;
+    OSRestoreInterrupts_Guest_801a65d4(OS__DisableInterrupts_801a65ac());
+    Audio_HLE_PollDeferred();
+    Wiimote::Mouse::PumpWhileWaiting();
+    std::this_thread::sleep_for(std::chrono::microseconds(500));
+}
+PPC_NATIVE_OVERRIDE_VOID(E024E120, DeveloperLine_ZackWiki, (uint32_t text), (text));

@@ -108,10 +108,11 @@ static Image Half(const Image& s) { // Mittel aus 2x2, Farben nach Deckung gewic
     }
     return d;
 }
-static bool Convert(const std::string& in, int w, int h, const std::string& out) {
+static bool Convert(const std::string& in, int w, int h, int most, const std::string& out) {
     Image im{w, h, std::vector<uint8_t>(static_cast<size_t>(w) * h * 4)};
     std::ifstream f(in, std::ios::binary); if (!f.read(reinterpret_cast<char*>(im.px.data()), static_cast<std::streamsize>(im.px.size()))) return false;
     int levels = 1; for (int s = std::max(w, h); s > 1; s /= 2) ++levels;
+    if (most > 0) levels = std::min(levels, most);
     uint32_t head[37] = {0x20534444, 124, 0xA1007, static_cast<uint32_t>(h), static_cast<uint32_t>(w), static_cast<uint32_t>((w + 3) / 4 * ((h + 3) / 4) * 16), 0, static_cast<uint32_t>(levels)};
     head[19] = 32; head[20] = 4; head[21] = 0x30315844; head[27] = 0x401008; // DX10-Kopf
     head[32] = 98; head[33] = 3; head[35] = 1; // BC7_UNORM, 2D, ein Bild
@@ -131,11 +132,15 @@ static bool Convert(const std::string& in, int w, int h, const std::string& out)
 }
 int main(int argc, char** argv) {
     if (argc != 2) { std::cerr << "bc7 AUFTRAEGE\n"; return 2; }
-    struct Job { std::string in; int w, h; std::string out; }; std::vector<Job> jobs; Job j;
-    for (std::ifstream f(argv[1]); f >> j.in >> j.w >> j.h >> j.out;) jobs.push_back(j);
+    struct Job { std::string in; int w, h, most; std::string out; }; std::vector<Job> jobs; Job j;
+    // je Zeile, mit Tabulator getrennt: Rohdaten, Breite, Hoehe, hoechstens so viele Stufen (0 = alle), Ziel
+    std::string w, h, most;
+    for (std::ifstream f(argv[1]); std::getline(f, j.in, '\t') && std::getline(f, w, '\t') && std::getline(f, h, '\t') && std::getline(f, most, '\t') && std::getline(f, j.out);) {
+        j.w = std::stoi(w); j.h = std::stoi(h); j.most = std::stoi(most); jobs.push_back(j);
+    }
     std::atomic<size_t> next{0}; std::atomic<int> bad{0}; std::vector<std::thread> pool;
     for (int t = 0; t < 4; ++t) pool.emplace_back([&] {
-        for (size_t i; (i = next++) < jobs.size();) if (!Convert(jobs[i].in, jobs[i].w, jobs[i].h, jobs[i].out)) { ++bad; std::cerr << "Fehler: " + jobs[i].out + "\n"; }
+        for (size_t i; (i = next++) < jobs.size();) if (!Convert(jobs[i].in, jobs[i].w, jobs[i].h, jobs[i].most, jobs[i].out)) { ++bad; std::cerr << "Fehler: " + jobs[i].out + "\n"; }
     });
     for (auto& t : pool) t.join();
     return bad ? 1 : 0;

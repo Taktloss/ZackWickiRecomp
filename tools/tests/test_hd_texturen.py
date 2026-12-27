@@ -37,10 +37,14 @@ class HdTexturen(unittest.TestCase):
             tool = folder + "/bc7"
             subprocess.run(["g++", "-O2", "-march=x86-64-v3", "-std=c++20", "-pthread", ROOT + "/tools/hd/bc7.cpp", "-o", tool], check=True)
             noise.tofile(folder + "/a.rgba")
-            open(folder + "/auftrag", "w").write(f"{folder}/a.rgba 96 64 {folder}/a.dds\n")
+            with open(folder + "/auftrag", "w") as jobs:
+                jobs.write(f"{folder}/a.rgba\t96\t64\t0\t{folder}/a.dds\n{folder}/a.rgba\t96\t64\t3\t{folder}/mit leer.dds\n")
             subprocess.run([tool, folder + "/auftrag"], check=True)
             back = np.asarray(Image.open(folder + "/a.dds").convert("RGBA")).astype(int)
             size = os.path.getsize(folder + "/a.dds")
+            full, short = open(folder + "/a.dds", "rb").read(), open(folder + "/mit leer.dds", "rb").read()
+        self.assertEqual((short[28], len(short)), (3, 148 + 16 * (24 * 16 + 12 * 8 + 6 * 4)))
+        self.assertEqual(short[148:], full[148:len(short)])
         self.assertEqual(back.shape, (64, 96, 4))
         error = np.sqrt(((back - noise) ** 2).mean((0, 1)))
         self.assertTrue((error < 5).all(), error)

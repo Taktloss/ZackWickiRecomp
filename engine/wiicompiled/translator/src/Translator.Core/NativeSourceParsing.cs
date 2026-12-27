@@ -90,9 +90,19 @@ internal static class NativeSourceParsing
             }
             if (character == '/' && next == '/') { inLineComment = true; index++; continue; }
             if (character == '/' && next == '*') { inBlockComment = true; index++; continue; }
+            if (character == '\'' && IsDigitSeparator(content, index)) continue;
             if (character is '\'' or '"') { inLiteral = true; quote = character; output.Append(' '); continue; }
             output.Append(character);
         }
         return output.ToString();
+    }
+
+    /// <summary>The ' in 1'000'000: inside a number, unlike the one in u8'x', whose prefix starts with a letter.</summary>
+    private static bool IsDigitSeparator(string content, int index)
+    {
+        if (index + 1 >= content.Length || !char.IsAsciiLetterOrDigit(content[index + 1])) return false;
+        var start = index;
+        while (start > 0 && (char.IsAsciiLetterOrDigit(content[start - 1]) || content[start - 1] is '_' or '\'')) start--;
+        return start < index && char.IsAsciiDigit(content[start]);
     }
 }

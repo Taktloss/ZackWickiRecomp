@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <compare>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
@@ -36,7 +37,12 @@ void Scan() {
         mod.enabled = std::find(off.begin(), off.end(), mod.name) == off.end();
         g_mods.push_back(std::move(mod));
     }
-    std::sort(g_mods.begin(), g_mods.end(), [](const Mod& a, const Mod& b) { return a.name < b.name; });
+    std::sort(g_mods.begin(), g_mods.end(), [](const Mod& a, const Mod& b) {
+        const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c; };
+        const auto order = std::lexicographical_compare_three_way(a.name.begin(), a.name.end(), b.name.begin(), b.name.end(),
+                                                                  [&](char x, char y) { return lower(x) <=> lower(y); });
+        return order != 0 ? order < 0 : a.name < b.name;
+    });
     g_textures.resize(g_mods.size());
 }
 

@@ -6,11 +6,12 @@ Liest beim ersten Mal die Texturen mit tools/disc_textures.py aus work/disc. Bra
 Flatpak-Anwendung "Upscaler" (io.gitlab.theevilskeleton.Upscaler); mit UPSCAYL=/pfad/upscayl-bin geht auch eine andere Stelle.
 Schon fertige Dateien bleiben, ein abgebrochener Lauf macht dort weiter. Das Ergebnis ist Spielinhalt und bleibt auf diesem Rechner.
 """
-import argparse, concurrent.futures, glob, os, re, shutil, subprocess, sys, time
+import argparse, concurrent.futures, glob, os, re, shutil, signal, subprocess, sys, time
 import numpy as np
 from PIL import Image
 
 PAD, BATCH, MODEL = 8, 80, "realesrgan-x4plus-anime"
+FLAT = ("oberflaeche", "schrift", "hinweis", "illustration")  # im Original ohne Verkleinerungsstufen
 KINDS = ["modell", "effekt", "oberflaeche", "schrift", "hinweis", "illustration"]
 
 
@@ -87,7 +88,7 @@ def restored(folder, name, key, w, h, factor):
 
 
 def finish(args):
-    folder, name, target, wanted = args
+    folder, name, target, wanted, flat = args
     w, h = map(int, re.match(r"tex1_(\d+)x(\d+)", name).groups())
     factor = scale_for(w, h, wanted)
     if factor < 2: return None
@@ -98,7 +99,9 @@ def finish(args):
         if os.path.exists(f"{folder}/ein/{name}.a.png"): out[..., 3] = restored(folder, name, "a", w, h, factor).mean(-1).round()
         elif os.path.exists(f"{folder}/{name}.deckung"): out[..., 3] = int(open(f"{folder}/{name}.deckung").read())
     out.tofile(f"{folder}/roh/{name}.rgba")
-    return f"{folder}/roh/{name}.rgba {w * factor} {h * factor} {target}/{name}.dds\n"
+    # 2D-Bilder: Stufen nur bis zur Originalgroesse, sonst wird kleine Schrift bei 1x blass
+    levels = factor.bit_length() if flat else 0
+    return f"{folder}/roh/{name}.rgba\t{w * factor}\t{h * factor}\t{levels}\t{target}/{name}.dds\n"
 
 
 def main():
@@ -121,6 +124,10 @@ def main():
     paths = [x for art in o.art.split(",") for x in sorted(glob.glob(f"{o.quelle}/{art}/tex1_*.png"))]
     paths = list({os.path.basename(x)[:-4]: x for x in reversed(paths) if only is None or os.path.basename(x)[:-4] in only}.values())[::-1]
     if not o.neu: paths = [x for x in paths if not os.path.exists(f"{o.ziel}/{os.path.basename(x)[:-4]}.dds")]
+    flat = {os.path.basename(x)[:-4] for x in paths if os.path.basename(os.path.dirname(x)) in FLAT}
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("abgebrochen"))  # damit unten aufgeraeumt wird
+    for old in glob.glob("work/hd_zwischen_*"):  # Reste eines hart beendeten Laufs
+        if not os.path.exists("/proc/" + old.rsplit("_", 1)[1]): shutil.rmtree(old, ignore_errors=True)
     start, made, folder = time.time(), 0, f"work/hd_zwischen_{os.getpid()}"
     try:
         with concurrent.futures.ProcessPoolExecutor(4) as pool:
@@ -131,7 +138,7 @@ def main():
                 if names:
                     run = subprocess.run([program, "-i", folder + "/ein", "-o", folder + "/aus", "-m", models, "-n", MODEL, "-s", "4", "-f", "png"], capture_output=True, text=True)
                     if run.returncode or len(os.listdir(folder + "/aus")) != len(os.listdir(folder + "/ein")): sys.exit("upscayl-bin fehlgeschlagen:\n" + run.stderr[-2000:])
-                    jobs = [j for j in pool.map(finish, [(folder, n, o.ziel, o.faktor) for n in names]) if j]
+                    jobs = [j for j in pool.map(finish, [(folder, n, o.ziel, o.faktor, n in flat) for n in names]) if j]
                     open(folder + "/auftrag", "w").writelines(jobs)
                     subprocess.run([packer, folder + "/auftrag"], check=True); made += len(jobs)
                 print(f"{min(at + BATCH, len(paths))} von {len(paths)}, {made} erzeugt, {time.time() - start:.0f} s", flush=True)

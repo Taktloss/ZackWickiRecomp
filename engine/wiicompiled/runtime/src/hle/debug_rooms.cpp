@@ -4,6 +4,7 @@
 #include "guest_interrupt_context.h"
 #include "memory.h"
 #include "ppc_runtime.h"
+#include "runtime_config.h"
 #include "runtime_log.h"
 
 #include <algorithm>
@@ -33,6 +34,8 @@ constexpr uint32_t kSubStep = 0x23EC;
 constexpr uint32_t kPlayStep = 0x801BB578u;        // runs a stage
 constexpr uint32_t kLoadStep = 0x804BCB14u;        // member function pointer to 0x801BD58C, loads a stage
 constexpr uint32_t kSound = 0x805D4C00u;
+constexpr uint32_t kSoundStep = 0x723;             // 0 when no sound group is being loaded
+constexpr uint32_t kLoader = 0x80625DE0u;          // not 0 while files are waiting to be loaded
 constexpr uint32_t kScene = 3;                     // a cutscene or a dialogue runs, finishing now would leave it hanging
 constexpr uint32_t kDone = 1u << 0x18;            // the chest of the stage is open, the game sets it at 0x802037D4
 constexpr uint32_t kNoTreasure = 1u << (0x32 - 32); // in the second word
@@ -157,10 +160,35 @@ static void FinishZack() {
     }
 }
 
+// The start of the game is a task with steps. Step 0 loads and then shows the picture with the wrist strap (0x8024038C),
+// which also loads the package with the sounds of the title meanwhile. So ask for that package here, while the game waits
+// for its loader anyway (part 3), and set the picture to "over", as after a press of A: the game leaves it on its own way.
+static void SkipStrap() {
+    constexpr uint32_t kTask = 0x80628A38u, kHandler = 0x8023FE84u, kPart = 0x8061FF80u, kOver = 0x63;
+    constexpr uint32_t kLoadPackage = 0x8024E5BCu, kTitlePackage = 1;
+    static bool done = false;
+    if (done || Memory::Read32(kTask + 0xC) != kHandler) return;
+    const uint32_t step = Memory::Read32(kTask + 4); // step << 16 | part of it
+    if (step < 3) return;
+    done = true;
+    if (step != 3 || Memory::Read16(kPart) != 0 || !RuntimeConfigFile::SkipStrapScreen()) return;
+    Zack::Call(kLoadPackage, kTitlePackage);
+    Memory::Write16(kPart, kOver);
+    RT_LOG(RT_TAG_OS) << "start: picture with the wrist strap skipped\n";
+}
+
 // Between two frames. What the pause menu does for "back to the base" (0x801BCB64, case 2), with another stage.
 void ServiceZack() {
+    SkipStrap();
     FinishZack();
-    if (g_request.load() == 0 || g_request.load() == kFinish || !Ready()) return;
+    // A stage still loads sounds for a while after it began to run. Taken down then, they never give their memory back:
+    // the next stage finds none, loads its sounds to address 0 over the system's data, and hangs or crashes.
+    constexpr int kSettled = 120; // frames without any loading
+    static int settled = 0;
+    const bool loading = Memory::Read32(Zack::kLoader) != 0 || Memory::Read8(Zack::kSound + Zack::kSoundStep) != 0;
+    settled = Ready() && !loading ? std::min(settled + 1, kSettled) : 0;
+    if (g_request.load() == 0 || g_request.load() == kFinish || settled < kSettled) return;
+    settled = 0;
     const uint32_t id = g_request.exchange(0);
     const bool known = std::find(std::begin(Zack::kStages), std::end(Zack::kStages), id) != std::end(Zack::kStages);
     RT_LOGF(RT_TAG_OS, "debug: stage %04X -> %04X%s\n", Current(), id, known ? "" : " ignored, no such stage");

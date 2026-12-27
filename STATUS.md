@@ -7,7 +7,20 @@
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
 **Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
 **Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). Nachbesserung für krumme Bildraten `b9316a1` danach nicht erneut geprüft.
-**Meilenstein M8:** fertig zur Prüfung, noch nicht abgenommen. M9 wartet auf das OK des Nutzers.
+**Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d55f930`). Mängel danach behoben, siehe unten.
+**Meilenstein M9:** begonnen (OK des Nutzers).
+
+## Nach M8 behoben, selbst geprüft (28.12.2026), nicht noch einmal vom Prüfer angesehen
+- **Hinweisbild mit der Handschlaufe** wird übersprungen (Wunsch des Nutzers), abschaltbar unter SPIEL, `[game] skip_strap_screen`. An: Titel nach
+  etwa 12 s ohne Tastendruck. Aus: Bild wie im Original. Logo und TV-Einstellungen bleiben
+- **Vollbilder verschoben (Fehler aus M7):** Mit Zwischenbildern hingen Hinweisbild und Capcom-Logo um einen halben Bildschirm daneben, solange
+  der Spielzeiger in der Mitte stand. Die Erkennung des Zeigers hielt sie für den Zeiger. Dieselbe Ursache hatte der Streifen am Rand nach F10 (M8, B-2)
+- **Frischer Bau startete nicht (Fehler aus M7):** Der Übersetzer las `1'000'000'000` als Textanfang und übersah sechs Ersatzfunktionen in `vi.cpp`.
+  Ein alter Bauordner verdeckte das. Behoben mit Test
+- **Stufensprung** hing nach 3/1 und 8/1, wenn 1/0 noch lud: Eine Tonbank landete an Adresse 0 über den Systemdaten. Der Sprung wartet jetzt das Ende
+  des Ladens ab. Beide Fälle vorher zuverlässig nachgestellt, danach gelaufen. Im normalen Spiel kommt dieser Wechsel nicht vor
+- **HD-Schrift bei 1x** war blass: 2D-Bilder haben jetzt Stufen nur bis zur Originalgröße. Den vollen Gewinn zeigt das Paket ab etwa 2x
+- Schnelles Umschalten des Pakets 16 bis 45 ms (vorher bis 182), Leerzeichen im Zielordner, Aufräumen nach Abbruch, Reihenfolge der Mods ohne Groß/Klein
 
 ## M8, geprüft (selbst ausgeführt, 27.12.2026)
 Testläufe ohne Fenster (gamescope, Radeon RX 9070 XT, 4 Kerne). Nicht auf echtem Bildschirm, Windows oder Steam Deck
@@ -114,8 +127,6 @@ Alles im Testlauf ohne Fenster (gamescope, Radeon RX 9070 XT, 4 Kerne). **Nicht 
   **Nicht auf echtem Windows getestet**, dort auch keine Eingabegeräte
 
 ## Offen aus M5
-- Der Stufensprung hängt beim Laden, wenn er gleich nach dem Laden des Spielstands in 1/0 gegeben wird (Prüfer, zweimal, `VORSPULEN=38`, `38:ROOM=0801`):
-  Endlosschleife in `8026B7EC`, wartet auf eine Tongruppe. Ursache vermutet: Ton der alten Stufe noch nicht fertig. Betrifft nur den Testbefehl
 - Seiltanz in 8/0 nicht gespielt; echtes Windows, echte Fernbedienung, Klang nach Gehör; ob jedes Rätsel ab 3/1 lösbar ist
 
 ## M4, geprüft (selbst ausgeführt, 27.12.2026)

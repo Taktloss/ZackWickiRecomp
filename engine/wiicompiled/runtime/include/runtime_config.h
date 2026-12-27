@@ -53,6 +53,7 @@ struct RuntimeUserConfig {
     std::optional<std::string> language; // "de", "en", ...; the language of the system without it
     std::vector<std::string> disabledMods;
     std::optional<std::string> menuLook; // "pirate" or "modern"
+    std::optional<bool> skipStrapScreen; // the picture with the wrist strap before the logos
     std::optional<bool> startMenu; // the setup menu before the game starts
     std::optional<bool> smaa;
     std::optional<bool> fsr1;
@@ -521,6 +522,7 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
         }
     }
     config.menuLook = FindConfigValue<std::string>(document, "video", "menu_look");
+    config.skipStrapScreen = FindConfigValue<bool>(document, "game", "skip_strap_screen");
     config.startMenu = FindConfigValue<bool>(document, "video", "start_menu");
     config.smaa = FindConfigValue<bool>(document, "video", "smaa");
     config.fsr1 = FindConfigValue<bool>(document, "video", "fsr1");
@@ -827,6 +829,13 @@ inline bool SetDisabledMods(const std::vector<std::string>& names) {
 inline bool SetMenuLook(const std::string& value) {
     Mutable().menuLook = value;
     return WriteSetting("video", "menu_look", FormatString(value));
+}
+
+inline bool SkipStrapScreen() { return Get().skipStrapScreen.value_or(true); }
+
+inline bool SetSkipStrapScreen(bool value) {
+    Mutable().skipStrapScreen = value;
+    return WriteSetting("game", "skip_strap_screen", value ? "true" : "false");
 }
 
 inline bool SetStartMenu(bool value) {

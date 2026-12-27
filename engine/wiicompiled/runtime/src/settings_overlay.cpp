@@ -2045,6 +2045,11 @@ void DrawGameSettings() {
     }
     setup_menu::Help(L("The game itself changes with its next start. The menu speaks German and English.",
                        "Das Spiel selbst wechselt beim n\xC3\xA4" "chsten Start. Das Men\xC3\xBC spricht Deutsch und Englisch."));
+    bool skipStrap = RuntimeConfigFile::SkipStrapScreen();
+    if (setup_menu::Toggle(L("Skip the Wii Remote warning at the start", "Wii-Hinweis beim Start \xC3\xBC" "berspringen"), &skipStrap)) {
+        RuntimeConfigFile::SetSkipStrapScreen(skipStrap);
+    }
+    setup_menu::Help(L("The picture with the wrist strap before the logos.", "Das Bild mit der Handschlaufe vor den Logos."));
     setup_menu::Section(L("Menu", "Men\xC3\xBC"));
     int look = static_cast<int>(setup_menu::CurrentLook());
     if (setup_menu::Choice(L("Look", "Aussehen"), &look, std::array{L("Pirate", "Pirat"), L("Modern", "Modern")})) {

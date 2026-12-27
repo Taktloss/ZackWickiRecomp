@@ -23,3 +23,71 @@
  constexpr uint64_t kReplacementWildcardTextureHash = kWildcardTextureHash;
  constexpr uint64_t kReplacementWildcardTlutHash = kWildcardTlutHash;
  
+@@ -1288,23 +1288,25 @@
+   }
+ }
+ 
+-void cancel_queued_jobs(uint64_t id) {
++// Looks through both queues only once: a pack has thousands of textures, and so has the queue while it loads.
++void cancel_queued_jobs(const absl::flat_hash_set<uint64_t>& ids) {
+   std::lock_guard lock{s_jobMutex};
+-  const auto removeId = [id](const LoadJob& job) { return job.entry.id == id; };
+-  const auto oldHighSize = s_highPriorityJobs.size();
+-  const auto oldLowSize = s_lowPriorityJobs.size();
+-  s_highPriorityJobs.erase(std::remove_if(s_highPriorityJobs.begin(), s_highPriorityJobs.end(), removeId),
+-                           s_highPriorityJobs.end());
+-  s_lowPriorityJobs.erase(std::remove_if(s_lowPriorityJobs.begin(), s_lowPriorityJobs.end(), removeId),
+-                          s_lowPriorityJobs.end());
+-  if (s_highPriorityJobs.size() != oldHighSize) {
+-    s_pendingFullLoads.erase(id);
+-  }
+-  if (s_lowPriorityJobs.size() != oldLowSize) {
+-    s_pendingThumbnailLoads.erase(id);
+-  }
++  const auto removeFrom = [&ids](auto& jobs, auto& pending) {
++    const auto gone = std::remove_if(jobs.begin(), jobs.end(), [&](const LoadJob& job) {
++      if (!ids.contains(job.entry.id)) {
++        return false;
++      }
++      pending.erase(job.entry.id);
++      return true;
++    });
++    jobs.erase(gone, jobs.end());
++  };
++  removeFrom(s_highPriorityJobs, s_pendingFullLoads);
++  removeFrom(s_lowPriorityJobs, s_pendingThumbnailLoads);
+ }
+ 
++void cancel_queued_jobs(uint64_t id) { cancel_queued_jobs(absl::flat_hash_set<uint64_t>{id}); }
++
+ bool unregister_replacement_locked(const ReplacementRegistration& registration,
+                                    std::vector<std::shared_ptr<VirtualReadState>>& waitStates) {
+   const auto it = s_entriesByKey.find(registration.key);
+@@ -1319,7 +1321,6 @@
+     return false;
+   }
+   cancel_virtual_entry_locked(*entry, waitStates);
+-  cancel_queued_jobs(entry->id);
+   if (is_source_key(registration.key)) {
+     --s_sourceEntryCount;
+   }
+@@ -1516,6 +1517,7 @@
+   bool removed = false;
+   {
+     std::lock_guard lk(s_registryMutex);
++    cancel_queued_jobs(registration.id);
+     removed = unregister_replacement_locked(registration, waitStates);
+     if (removed) {
+       gx::clear_static_texture_cache();
+@@ -1529,6 +1531,11 @@
+   bool removed = false;
+   {
+     std::lock_guard lk(s_registryMutex);
++    absl::flat_hash_set<uint64_t> ids;
++    for (const auto& registration : registrations) {
++      ids.insert(registration.id);
++    }
++    cancel_queued_jobs(ids);
+     for (const auto& registration : registrations) {
+       if (registration.id != 0) {
+         removed |= unregister_replacement_locked(registration, waitStates);

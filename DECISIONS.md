@@ -46,3 +46,5 @@
 | 27.12.2026 | HD-Paket vorab aus allen Texturen der Disc rechnen (`tools/hd_texturen.py`), nicht aus Mitschnitten und nicht beim Laden wie in MadWorldRecomp | vollständig ohne Durchspielen, KI-Güte, keine Rechenlast im Spiel. Die Namen stimmen mit Mitschnitten überein | gilt, gemessen |
 | 27.12.2026 | Modell realesrgan-x4plus-anime, danach Farbkorrektur gegen das Original, BC7 mit eigenem Packer (`tools/hd/bc7.cpp`) | klare Linien passend zum gezeichneten Stil, dreimal schneller als x4plus; das Modell allein verschiebt Farben | gilt |
 | 27.12.2026 | Speicher für Ersatztexturen in Aurora von 4 GB auf 1 GB gesenkt | 4 GB sprengen kleine Grafikkarten und das Steam Deck | gilt, auf dem Deck ungetestet |
+| 28.12.2026 | Handschlaufen-Hinweis wird ab Werk übersprungen (`[game] skip_strap_screen`) | Wunsch des Nutzers. Das Spiel lädt währenddessen die Töne des Titels, deshalb fordert die Laufzeit sie selbst an | gilt |
+| 28.12.2026 | 2D-Bilder im HD-Paket ohne Stufen unter der Originalgröße | sonst wird kleine Schrift bei 1x blass (Prüfer, M8) | gilt, gemessen |

@@ -18,6 +18,8 @@ Spielen: `tools/run_game.sh`. Spielstand und Einstellungen liegen in `work/run`.
 
 Windows: bisher nur unter Linux gebaut (`tools/build_windows.sh`), auf echtem Windows ungetestet. Fertige Pakete kommen mit M9.
 
+Das Bild mit der Handschlaufe beim Start wird übersprungen, abschaltbar unter F10 → SPIEL.
+
 ## Steuerung
 
 Menü: F10 oder beide Sticks drücken. Dort lassen sich zwei Vorlagen wählen und alle Tasten ändern.
@@ -46,6 +48,7 @@ Nötig sind die Flatpak-Anwendung [Upscaler](https://flathub.org/apps/io.gitlab.
 python3 tools/hd_texturen.py
 ```
 
+Den vollen Gewinn zeigt das Paket ab Auflösung 2x (F10 → BILD).
 Das Ergebnis ist Spielinhalt und darf nicht weitergegeben werden.
 
 ## Mehr
