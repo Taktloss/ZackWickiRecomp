@@ -31,6 +31,10 @@ struct VirtualInput {
     float stickX = 0, stickY = 0; // -1..1, up is positive
     Vec3 remote{0, 0, 1};         // lying flat: gravity on z only
     Vec3 nunchuk{0, 0, 1};
+    // Where it points: -1..1 across the screen, right and down are positive. Hidden: no sensor bar in sight.
+    float pointerX = 0, pointerY = 0;
+    bool pointerVisible = true;
+    float rollDegrees = 0; // turned clockwise around its long axis; `remote` already includes the gravity for it
     bool operator==(const VirtualInput& o) const;
 };
 
@@ -54,7 +58,7 @@ private:
     void WriteExtension(uint32_t reg, uint8_t value);
     void UpdateExtension(const VirtualInput& input);
     std::vector<uint8_t> DataReport(const VirtualInput& input) const;
-    void AppendIr(std::vector<uint8_t>& report, bool extended) const;
+    void AppendIr(std::vector<uint8_t>& report, bool extended, const VirtualInput& input) const;
 
     std::array<uint8_t, 0x1700> m_eeprom{};
     std::array<uint8_t, 0x100> m_extension{};
