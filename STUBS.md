@@ -15,4 +15,5 @@ Weitere Stubs der übernommenen Laufzeit stehen in `STUBS.md` von MadWorldRecomp
 | EXI (`EXIImm`, `EXIDma`, `EXISync` …), `SIInit`, Leistungszähler, HID, Speicherschutz | ohne Wirkung | `[os] … called (stubbed)` | beim Start, ohne sichtbare Folge |
 | `__init_hardware`, `PPCDisableSpeculation` | ohne Wirkung | `[os] … called (stubbed)` | nein: stellt nur Prozessorregister ein |
 | `OSExceptionInit`, `__OSInterruptInit` | keine Ausnahmevektoren; Unterbrechungen stellt die Laufzeit selbst zu | `[os] OSExceptionInit: skipped …`, `[os] OSInterruptInit: skipped …` | nein |
+| virtuelle Fernbedienung, Lautsprecher | Tondaten werden angenommen, aber nicht abgespielt | `[hle] virtual Wii Remote: speaker data (stubbed): not played` | ja: welche Geräusche aus der Fernbedienung kommen, ist nicht untersucht |
 | `PPCMtdec` | kein Zähler im Prozessor, fällige Wecker werden beim Aufruf zugestellt | `[os] PPCMtdec: no decrementer …` | ja, Ersatz mit gleicher Wirkung |

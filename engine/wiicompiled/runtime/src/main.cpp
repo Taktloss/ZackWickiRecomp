@@ -1883,6 +1883,7 @@ int RuntimeMain(int argc, char** argv) {
 
         {
             GuestWait::GuestThreadScope guestThreadScope;
+            VI_HLE_CompileShadersBeforeGame();
             InvokeIndirectCpu(entry->address, &cpu);
         }
         const uint32_t result = cpu.gpr[3];

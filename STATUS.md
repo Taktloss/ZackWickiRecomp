@@ -1,7 +1,33 @@
 # STATUS
 
 **Meilenstein M1:** angenommen (Prüfer, 27.12.2026).
-**Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung). **M3** läuft, vom Nutzer freigegeben.
+**Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung).
+**Meilenstein M3:** fertig zur Abnahme, noch nicht geprüft.
+
+## M3, geprüft (selbst ausgeführt, 27.12.2026)
+- **Zeiger:** liegt genau unter der Maus (Abweichung höchstens 0,005 der halben Bildbreite, `tools/pointer_probe.py`)
+- **Bis ins erste Level** ohne Sprung (Stufe 1/0 → 1/1). Menüs, Dialoge, „B halten und Zeiger bewegen“, Kamerasymbol und der Hebel mit
+  echten Mausereignissen (`tools/live.py`, `ML`, `MR`, `MZU`), in mehreren Läufen; der letzte Schritt durch die Luke über die Testdatei (`A`, `POS`).
+  Noch kein Mensch hat die Maus in der Hand gehabt
+- **Hebel:** links halten und nach unten ziehen („Smart! 5000/5000“ mit Testbefehl `SWDOWN`, mit der Maus geht die Luke auf). Andere Gesten folgen in M4
+- **Speicherstand** übersteht einen Neustart (`work/run/nand_m3`)
+- **Stufensprung:** F10 → Debug, 34 Ziele. Alle angesprungen; 09_02 und 99_99 liegen nur in Teilen auf der Disc, stürzen beim Laden ab und
+  stehen nicht in der Liste. Nur die ersten rund 20 Spielsekunden je Stufe gesehen, nicht gespielt
+- **Shader-Vorrat:** 2.987 Rezepte aus allen Stufen (nur Grafikzustände), vor dem ersten Spielbefehl kompiliert, mit Balken.
+  Kaltstart ohne Treiberspeicher auf vier Kernen: 2.981 Shader in 9,2 s. Weitere Shader tief in den Stufen sind möglich, dann wartet das Bild kurz
+- **Ton:** 60 s Mitschnitt hinter dem Mischer ohne Aussetzer; an der echten Ausgabe (PipeWire, stumm) kein Leerlauf und kein verworfener Block.
+  Niemand hat ihn angehört
+
+## M3, behoben
+| Fehler | Wirkung |
+|---|---|
+| DVD-Rückrufe nahmen die Register des Hauptfadens, auch wenn gerade ein Ton-Rückruf lief | Stapel überschrieben, Spiel stand nach dem Intro im Schwarzbild. Dieselbe Stelle gibt es vermutlich in MadWorldRecomp |
+| Tonausgabe ohne Vorrat: einmal leer, blieb sie am Rand | 3,7-ms-Lücken bei zu schnell abnehmendem Gerät; jetzt 40 ms Vorrat |
+| Mausklicks unter einem Bildtakt gingen verloren | kurze Klicks (Touchpad) ohne Wirkung; jetzt mindestens 80 ms |
+
+## Offen aus M3
+- Ton des Lautsprechers in der Fernbedienung wird nicht abgespielt (`STUBS.md`)
+- Bei stummem Testtreiber (`dummy`) melden Läufe „output ran dry“ und „output queue full“: der Treiber nimmt den Ton nicht genau im Takt ab
 
 ## M2, geprüft (selbst ausgeführt, 27.12.2026)
 - **Start:** Sicherheitshinweis, Capcom-Logo, 3D-Titel; danach auch Fernseh-Einstellungen und die Frage nach dem Speicherstand.
@@ -24,17 +50,14 @@
 | `stack.sh` suchte das Spiel nach dem Namen | beendete einen Testlauf von MadWorldRecomp; jetzt nur der eigene Prozess |
 
 ## Offen aus M2
-- Beim allerersten Start steht das Spiel vor dem Titel einmal 0,4 bis 0,7 s im Schwarzbild, weil Shader kompilieren (Shader-Vorrat in M3)
 - Bei 854 × 480 ist die rechte Pixelspalte schwarz
-- Kein Vergleich der Bilder mit Dolphin, kein Ton angehört (Läufe stumm)
+- Kein Vergleich der Bilder mit Dolphin
 - Systemschrift fehlt. Ob das Spiel sie irgendwo sichtbar braucht, ist offen. Dolphins freie Ersatzschrift wäre möglich, Lizenz vorher prüfen
 - Sprache ist Englisch, weil die Laufzeit keine Systemsprache liefert (`SCGetLanguage`, `802D6F50`). Deutsch wäre eine Einstellung
 - Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Zeigen, Drehen, Schütteln und echte Wiimote ungetestet
-- Zum Testen: kein fertiger Debug-Modus gefunden, aber 41 Stufen samt `STAGE_TEST` (`STG_00_00`) auf der Disc. Funktionen mit Stufennummer:
-  `80178C24` bis `80178EA4`, `801F1114`. Daraus einen Stufensprung bauen
+- Zum Testen: kein fertiger Debug-Modus gefunden (Stufensprung selbst gebaut, siehe M3)
 - `tools/find_mmio.py` nennt 42 Funktionen mit Hardwarezugriff ohne Ersatz (Fehlerbildschirm, Debugger, Herunterfahren, GameCube-Pad …).
   Läuft eine davon, bricht das Spiel mit Meldung ab
-- Eine Meldung `[audio] output queue full` je Lauf, nicht untersucht
 
 # M1
 

@@ -48,7 +48,12 @@ tools/build_game.sh                                   # alles übersetzen und ba
 tools/run_game.sh                                     # spielen
 WIICOMPILED_INPUT_SCRIPT="8:A" tools/run_game.sh foto 15 60   # ohne Fenster, Bilder in work/run/bild_SEK.png, Protokoll work/test/lauf.log
 tools/build_and_photo.sh 5 10                         # bauen, starten, Bilder, Protokollauszug
-WIICOMPILED_INPUT_SCRIPT="4:A" tools/flicker.sh 3 40  # dichte Bildfolge auf Flackern prüfen
+WIICOMPILED_INPUT_SCRIPT="4:A" tools/flicker.sh 22  # dichte Bildfolge auf Flackern prüfen
+SPIELSTAND=nand_m3 VORSPULEN=44 TEMPO=4 WIICOMPILED_INPUT_SCRIPT="46:ROOM=0200" tools/run_game.sh foto 60   # vorspulen; Stufensprung (hex Gebiet, Nummer), wirkt erst in einer laufenden Stufe
+python3 tools/live.py work/test_NAME ML M=0.4,-0.2 FOTO=x   # offenen Testlauf fernsteuern, Befehle im Dateikopf
+python3 tools/mem.py work/test_NAME 0x80625534 4      # Spielspeicher eines offenen Testlaufs lesen
+python3 tools/tonpruefung.py work/test_ton/ton.raw 32000   # Mitschnitt (WIICOMPILED_AUDIO_RECORD=DATEI) auf Lücken prüfen
+python3 tools/make_shader_seed.py …                   # Shader-Vorrat aus Testläufen, siehe Dateikopf
 tools/stack.sh 8                                      # Aufrufketten nach 8 s
 tools/crash_stack.sh 40                               # Aufrufkette bei Speicherverletzung und Absturz
 python3 tools/find_mmio.py                            # Funktionen mit Hardwarezugriff ohne Ersatz

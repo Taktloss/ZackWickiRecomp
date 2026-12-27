@@ -14,3 +14,6 @@
 | 27.12.2026 | Bildmodus 480 Zeilen bei 60 Hz | die Laufzeit meldet 60 Hz erlaubt; Progressive Scan (`802D6FBC`, vermutet) ist aus | gilt |
 | 27.12.2026 | Skripte beenden nur Prozesse, die sie selbst gestartet haben | ein MadWorld-Lauf wurde versehentlich beendet | gilt |
 | 27.12.2026 | Maus ist die Hauptsteuerung: Zeigen = Mauszeiger, A = Linksklick, B = Rechtsklick, Neigen und Drehen = Mausrad (Wunsch des Nutzers; Kurbeln zusätzlich mit gehaltener Taste und kreisender Maus), Ziehen/Sägen/Pumpen = Taste halten und Maus bewegen, Schütteln = eigene Taste oder schnelle Mausbewegung. Echte Wiimote bleibt möglich | vom Nutzer bestätigt; das Spiel ist fast nur Zeigen und Klicken. Zeiger und Klicks in M3, Gesten in M4, Gefühl prüft der Nutzer selbst | gilt |
+| 27.12.2026 | Links halten und ziehen löst einen Schwung in Zugrichtung aus, je 0,4 halbe Bildhöhen einen | der Hebel im Flugzeug gehört zum Weg ins erste Level, Kippen allein bewegt ihn nicht; Feinabstimmung in M4 | gilt |
+| 27.12.2026 | Shader-Vorrat gepackt im Repo, nur Grafikzustände | 12 MB werden 96 kB, keine Texturen und kein Spielcode | gilt |
+| 27.12.2026 | GitHub: privates Repo, Commits nur mit der anonymen GitHub-Adresse | Wunsch des Nutzers | gilt |

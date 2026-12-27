@@ -19,6 +19,7 @@ void VI_HLE_WaitForNextRetracePoll();
 // to the VI retrace boundary, pre-warm the next frame). paceToRetrace is true
 // for the GXCopyDisp producer path and false for retrace-context presents.
 void VI_HLE_PresentFrame(bool presentedXfb, bool paceToRetrace);
+void VI_HLE_CompileShadersBeforeGame();
 // Late tick start (see late_tick_start.h): hold each tick until shortly before the retrace it waits for.
 void VI_HLE_SetLateTickStart(bool enabled);
 // GXDrawDone reports the drawing thread; OSSleepThread reports every guest wait.

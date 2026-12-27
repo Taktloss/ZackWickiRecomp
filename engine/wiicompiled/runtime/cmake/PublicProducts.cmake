@@ -329,10 +329,11 @@ function(mkw_configure_product target)
     add_custom_command(TARGET ${target} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${MKW_DSP_COEFFICIENT_ROM}" "$<TARGET_FILE_DIR:${target}>/dsp_coef.bin" VERBATIM)
 
-    # The bundled pipeline recipes are those of Mario Kart Wii. Compiling them keeps the start screen up for
-    # seconds and hides the first scenes of Zack & Wiki, so they are not shipped with it.
-    add_custom_command(TARGET ${target} POST_BUILD COMMAND ${CMAKE_COMMAND} -E rm -f
-        "$<TARGET_FILE_DIR:${target}>/initial_pipeline_cache.db" VERBATIM)
+    # Pipeline recipes of this game (GX state only), compiled before it starts: tools/make_shader_seed.py.
+    # Those of Mario Kart Wii next to it are not used.
+    add_custom_command(TARGET ${target} POST_BUILD COMMAND ${CMAKE_COMMAND} -E tar xf
+        "${MKW_RUNTIME_SOURCE_DIR}/assets/pipeline/rtzp08_pipeline_cache.tar.xz"
+        WORKING_DIRECTORY "$<TARGET_FILE_DIR:${target}>" VERBATIM)
 
     # Non-Windows TLS (runtime/src/hle/net/network_ssl.cpp's mbed TLS path) needs a trusted root
     # CA bundle to verify server certificates against - Windows gets this for free from the OS via

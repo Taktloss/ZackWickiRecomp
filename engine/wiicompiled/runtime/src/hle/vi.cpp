@@ -18,6 +18,8 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <aurora/gfx.h>
+#include <cstdlib>
 #include <cstdint>
 #include <cstdio>
 #include <iostream>
@@ -717,6 +719,29 @@ void VI_HLE_PresentFrame(bool presentedXfb, bool paceToRetrace) {
     } else if (!g_auroraFrameActive.load(std::memory_order_acquire)) {
         BeginAuroraFrame();
     }
+}
+
+// Shows the start screen until the known shaders are compiled. Runs before the first guest instruction, so the
+// game misses nothing. WIICOMPILED_SHADER_WAIT=0 starts at once (test runs count their seconds from the start).
+void VI_HLE_CompileShadersBeforeGame() {
+    const char* wait = std::getenv("WIICOMPILED_SHADER_WAIT");
+    const uint32_t total = aurora_get_queued_pipeline_count();
+    if (total == 0 || (wait != nullptr && *wait == '0')) return;
+    const auto start = Clock::now();
+    while (!settings_overlay::BootShadersReady()) {
+        UpdateAuroraAndProcessEvents();
+        if (g_auroraFrameActive.load(std::memory_order_acquire) || BeginAuroraFrame()) {
+            settings_overlay::Draw();
+            VI_HLE_PresentFrame(false, false);
+        }
+        std::this_thread::sleep_for(15ms);
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_viMutex);
+        g_vi.lastRetrace = Clock::now(); // the wait is not time the game has to catch up with
+    }
+    RT_LOGF(RT_TAG_RUNTIME, "%u shaders ready after %.1f s\n", total,
+            std::chrono::duration<double>(Clock::now() - start).count());
 }
 
 // -----------------------------------------------------------------------------

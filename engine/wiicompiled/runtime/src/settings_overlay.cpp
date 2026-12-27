@@ -196,6 +196,7 @@ std::atomic_uint64_t g_startupDismissFrame = UINT64_MAX;
 constexpr uint64_t kStrapTransitionCoverFrames = 60;
 std::atomic_bool g_bootShadersReady = false;
 bool g_bootShaderNotice = false;
+uint32_t g_bootShaderTotal = 0; // the most that waited at once, for the progress bar
 Clock::time_point g_bootShaderWaitStart{};
 constexpr uint32_t kBootShaderNoticeThreshold = 100;
 constexpr auto kBootShaderWaitLimit = std::chrono::minutes(3);
@@ -1836,12 +1837,16 @@ void DrawStartupScreen() {
         float nextY = startY + titleSize.y + 12.0f;
         if (g_bootShaderNotice && !g_bootShadersReady.load(std::memory_order_relaxed)) {
             ImGui::SetWindowFontScale(0.9f);
+            const uint32_t total = std::max(g_bootShaderTotal, 1u);
+            const uint32_t done = total - std::min(total, aurora_get_queued_pipeline_count());
             char line[96];
-            std::snprintf(line, sizeof(line), "Compiling shaders, please hold on: %u remaining",
-                          aurora_get_queued_pipeline_count());
+            std::snprintf(line, sizeof(line), "Preparing shaders: %u of %u", done, total);
             const float lineX = std::max(0.0f, (viewport->Size.x - ImGui::CalcTextSize(line).x) * 0.5f);
             ImGui::SetCursorPos(ImVec2(lineX, startY + titleSize.y * 1.8f));
             ImGui::TextUnformatted(line);
+            const float barWidth = viewport->Size.x * 0.4f;
+            ImGui::SetCursorPosX((viewport->Size.x - barWidth) * 0.5f);
+            ImGui::ProgressBar(static_cast<float>(done) / static_cast<float>(total), ImVec2(barWidth, 10.0f), "");
             nextY = ImGui::GetCursorPosY() + 4.0f;
         }
         constexpr const char* kHint = "Press F10 to open settings";
@@ -1865,6 +1870,7 @@ void UpdateBootShaderState() {
     }
     const uint32_t queued = aurora_get_queued_pipeline_count();
     g_bootShaderNotice |= queued > kBootShaderNoticeThreshold;
+    g_bootShaderTotal = std::max(g_bootShaderTotal, queued);
     if (queued == 0 || now - g_bootShaderWaitStart > kBootShaderWaitLimit) {
         g_bootShadersReady.store(true, std::memory_order_release);
     }
@@ -2111,6 +2117,7 @@ void InitializeRuntimeSettings() noexcept {
     g_startupDismissFrame.store(UINT64_MAX, std::memory_order_relaxed);
     g_bootShadersReady.store(false, std::memory_order_relaxed);
     g_bootShaderNotice = false;
+    g_bootShaderTotal = 0;
     g_bootShaderWaitStart = {};
     PADBlockInput(false);
     InputBindings::SetInputBlocked(false);
@@ -2216,6 +2223,8 @@ void Draw() noexcept {
     ApplyInputBlockState();
     DrawStartupScreen();
 }
+
+bool BootShadersReady() noexcept { return g_bootShadersReady.load(std::memory_order_acquire); }
 
 bool StartupScreenVisible() noexcept {
     return !g_strapInputAccepted.load(std::memory_order_acquire) ||
