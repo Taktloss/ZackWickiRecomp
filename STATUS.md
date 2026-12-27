@@ -3,7 +3,7 @@
 **Meilenstein M1:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung).
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
-**Meilenstein M4:** läuft.
+**Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 
 ## M4, geprüft (selbst ausgeführt, 27.12.2026)
 - **Setup-Menü** nach dem Vorbild von MadWorldRecomp, vor dem Spielstart (mit „PLAY“, abschaltbar) und mit F10 im Spiel. Seiten GAME, GRAPHICS,
@@ -11,7 +11,7 @@
   nicht mit dem Gamepad. SMAA, FSR 1 und Schärfen sind übernommen, hier aber noch nicht im Bild verglichen
 - **Sprache:** Auswahl unter GAME (Deutsch, Englisch, Französisch, Italienisch, Spanisch), sonst die des Rechners. Deutsch gesehen: Warnhinweis,
   Speichermenü, Dialog, Ladebild. Die anderen Sprachen und Hinweisbilder in den Stufen nicht angesehen
-- **Belegung** der nachgebildeten Fernbedienung unter CONTROLS: 26 Aktionen, je zwei Tasten oder Maustasten (auch Rad) und eine Gamepad-Taste,
+- **Belegung** der nachgebildeten Fernbedienung unter CONTROLS: 29 Aktionen (davon 7 für den Nunchuk, ohne Voreinstellung), je zwei Tasten oder Maustasten (auch Rad) und eine Gamepad-Taste,
   dazu Zugweite je Schwung und Grad je Radraste. Mit echten Ereignissen geprüft: Taste, Mittelklick, linke Maustaste, Rad und Escape belegt,
   doppelte Belegung wird frei, übersteht den Neustart, wirkt im Spiel
 - **Erstes Level zu Ende gespielt** (1/1 und 1/2, deutsch): Kiste, Schirm (Taste 2), Schirm wegwerfen, freischütteln, Tausendfüßler, Säge,
@@ -24,14 +24,21 @@
 - **Gesten mit dem Gamepad** (Test-Gamepad im Programm, `WIICOMPILED_TEST_PAD=1`, echter Weg über SDL): linker Stick = Zeiger, A = Süd,
   B = RT (umsehen), Ost schütteln, West bimmeln, LT sägen (bis zum gefällten Baum), RB = Taste 2 (Schirm auf), Schirm mit A und linkem Stick
   aus dem Symbol ziehen („Ja! 500/500“), rechter Stick nach unten = Hebel (Luke auf). In 1/1 und 1/0 setzte teils das Testskript den Zeiger.
-  Das Ende von 1/2 (Brücke, Geist, Truhe) wurde nicht mit dem Pad gespielt, es kommt dort keine neue Geste dazu. Echtes Gerät: ungeprüft
+  Der Prüfer hat 1/0 bis zur Truhe in 1/2 am Stück nur mit dem Test-Gamepad gespielt. Echtes Gerät: ungeprüft
 - **Bild gegen Dolphin** (2609b, beide 854×480, einfache Auflösung, Englisch, `tools/dolphin_lauf.sh`, `tools/bildvergleich.py`): Titel, Menüs,
   Unterschlupf, Karte, Flugzeug, Dschungel mit Wasserfall, See mit Flugzeugwrack, Bild im Bild, Truhe nebeneinander, kein sichtbarer Unterschied.
   Wasserfall im Mittel 108,4/130,3/110,1 gegen 108,4/130,4/110,5. Ähnlichste Bilder: Abweichung im Median 2,5 (Flugzeug) und 4,9 (Dschungel,
-  zufällige Gischt) von 255. Nicht verglichen: freier Fall (1/1), höhere Auflösungen, Ton
+  zufällige Gischt) von 255. Freier Fall (1/1) vom Prüfer verglichen, Median 3,7. Nicht verglichen: höhere Auflösungen, Ton
 - **Tempo gegen Dolphin:** harte Schnitte der Anfangsszene liegen in zwei Mitschnitten (50 und 55 s) immer 6,4 s auseinander, auf 0,4 s genau
   (38,8→45,2, 20,8→27,2, 30,0→36,4, 38,0→44,4). Der feste Abstand entsteht beim Laden: wir 4 s, Dolphin 10 s (vermutlich Discgeschwindigkeit)
 - **Spielstand passt zu Dolphin:** Dolphin liest unsere Datei, gleiche Werte (00:24:02, 3)
+
+## Offen aus M4
+- **Ein Absturz im Bluetooth-Teil des SDK, Ursache offen** (Prüfer, einmal gesehen): Sprung nach 0 aus `802E09E4` (`bta_hh_sm_execute`), davor Lesen über
+  einen Nullzeiger. Der Lauf war 33 s angehalten (SIGSTOP) und wurde im selben Moment beendet, der Spielstand war schon geschrieben. Vermutet: Zeitsprung
+  oder Abbruch. Falls der Zeitsprung es ist, könnte auch der Ruhezustand des Rechners ihn auslösen. Nachstellversuch
+  ohne Absturz: in 1/2 zweimal 35 s und einmal 70 s angehalten, danach liefen beide Läufe weiter und nahmen Eingaben an
+- Echtes Gamepad und echte Wiimote, Ton und höhere Auflösungen gegen Dolphin
 
 ## Wünsche des Nutzers für später
 - **Anleitungsbilder für Maus und Tastatur** (27.12.2026): Wo das Spiel die Wii-Fernbedienung zeigt („Halten der Wii-Fernbedienung“, Figur oben
@@ -90,7 +97,7 @@
 ## Offen aus M2
 - Bei 854 × 480 ist die rechte Pixelspalte schwarz
 - Systemschrift fehlt. Ob das Spiel sie irgendwo sichtbar braucht, ist offen. Dolphins freie Ersatzschrift wäre möglich, Lizenz vorher prüfen
-- Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Zeigen, Drehen, Schütteln und echte Wiimote ungetestet
+- Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Echte Wiimote ungetestet
 - Zum Testen: kein fertiger Debug-Modus gefunden (Stufensprung selbst gebaut, siehe M3)
 - `tools/find_mmio.py` nennt 42 Funktionen mit Hardwarezugriff ohne Ersatz (Fehlerbildschirm, Debugger, Herunterfahren, GameCube-Pad …).
   Läuft eine davon, bricht das Spiel mit Meldung ab

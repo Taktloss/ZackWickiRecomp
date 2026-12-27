@@ -79,5 +79,7 @@ trap 'rm -f "$HEIM/umgebung"' EXIT
 exec > "$HEIM/lauf.log" 2>&1
 timeout -k 5 "$2" gamescope --backend headless -W 1280 -H 720 -- bash -c '
   echo $$ > "'"$HEIM"'/pid"; env -0 > "'"$HEIM"'/umgebung"
+  # In einem frischen Ordner beachtet Dolphin RenderWindowWidth nicht
+  (for i in $(seq 60); do sleep 1; W=$(xdotool search --onlyvisible --name "$FENSTER" | head -1); [ -z "$W" ] || { sleep 1; xdotool windowsize "$W" 854 480; break; }; done) &
   exec flatpak run --die-with-parent --filesystem="'"$PWD"'" --unshare=network --nosocket=wayland --socket=x11 \
     org.DolphinEmu.dolphin-emu -u "'"$U"'" -b -e "'"$PWD"'/work/disc_dolphin/DATA/sys/main.dol"'
