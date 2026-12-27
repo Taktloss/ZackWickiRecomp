@@ -62,6 +62,9 @@ python3 tools/hinweise.py                             # Lösungshinweise und Ges
 python3 tools/msg.py 'Säge' GER                      # Spieltexte nach Kennung oder Inhalt suchen
 WIICOMPILED_TEST_PAD=1 …                              # Test-Gamepad im Programm, Befehle P:, PL=, PR= in tools/live.py
 SPIELSTAND=nand_m3 STUFE=0102 tools/dolphin_lauf.sh work/test_dolphin 1500   # Dolphin unsichtbar, eigener Ordner, steuerbar mit tools/live.py; Stufe optional
+python3 tools/disc_textures.py                        # alle Texturen der Disc als PNG nach work/texturen (--vergleich: gegen Dumps eines Laufs)
+python3 tools/hd_texturen.py                          # HD-Paket nach work/mods/HD-Texturen, etwa 10 min, macht nach Abbruch weiter
+MODS=work/mods tools/run_game.sh foto 60              # Testlauf mit Mods (sonst ohne), beim Spielen gilt immer work/mods
 tools/build_windows.sh                                # Windows-Fassung nach work/build-windows, Voraussetzungen im Dateikopf
 WIICOMPILED_INPUT_SCRIPT="8:A" tools/run_windows_test.sh 10 25   # Windows-Fassung unter Wine, stumm, Bilder und lauf.log in work/test_win
 python3 tools/bildvergleich.py                        # Bild und Tempo gegen Dolphin, Ablauf im Dateikopf

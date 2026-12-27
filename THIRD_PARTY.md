@@ -20,6 +20,7 @@ Lizenztext in `engine/wiicompiled/licenses/NotoSerif-OFL.txt`.
 | mstorsjo/llvm-mingw | `20260616` | Apache-2.0 mit LLVM-Ausnahme u. a. | Compiler der Windows-Fassung, nur lokal; Lizenztexte für ein Paket in M9 noch prüfen |
 | encounter/dawn (Windows) | `v20260807.225922` | BSD-3-Clause | Grafikbibliothek der Windows-Fassung, nur lokal; mitgelieferte `dxcompiler.dll`/`dxil.dll` für M9 noch prüfen |
 | encounter/decomp-toolkit | `3eb7314` | MIT/Apache-2.0 | Funktionsliste, nur lokal |
+| Upscaler (Flatpak `io.gitlab.theevilskeleton.Upscaler`) mit upscayl-ncnn und Modell realesrgan-x4plus-anime (Real-ESRGAN) | vom Nutzer installiert | GPL-3.0, AGPL-3.0, BSD-3-Clause laut Projekten | nur als fremdes Programm aufgerufen (`tools/hd_texturen.py`), nichts davon im Repo |
 
 MIT-Text zu darkuni/zak-wiki-recomp:
 

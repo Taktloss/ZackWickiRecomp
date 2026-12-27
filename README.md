@@ -32,6 +32,22 @@ Menü: F10 oder beide Sticks drücken. Dort lassen sich zwei Vorlagen wählen un
 
 Hat Zack etwas in der Hand, zeigt das Spiel oben rechts die passenden Tasten statt der Wii-Fernbedienung (abschaltbar unter STEUERUNG).
 
+## Mods und HD-Texturen
+
+Jeder Mod ist ein Ordner in `work/mods`, an- und abschaltbar unter F10 → MODS:
+
+- `work/mods/NAME/textures/`: Ersatztexturen (DDS oder PNG, Namen wie bei Dolphin), wirken sofort
+- `work/mods/NAME/files/`: Dateien an derselben Stelle wie auf der Disc, wirken ab dem nächsten Start. Auch Riivolution-Pakete (`riivolution/*.xml`) gehen
+
+HD-Texturen entstehen aus der eigenen Disc auf dem eigenen Rechner (4-fach, KI-Modell Real-ESRGAN, etwa 10 Minuten, 5 GB).
+Nötig sind die Flatpak-Anwendung [Upscaler](https://flathub.org/apps/io.gitlab.theevilskeleton.Upscaler), g++ und Python mit numpy, Pillow und xxhash:
+
+```bash
+python3 tools/hd_texturen.py
+```
+
+Das Ergebnis ist Spielinhalt und darf nicht weitergegeben werden.
+
 ## Mehr
 
 Plan `PLAN.md`, Stand `STATUS.md`, alle Gesten `GESTEN.md`, fremde Bestandteile `THIRD_PARTY.md`. Engine: GPL-3.0 (Wiicompiled).

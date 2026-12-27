@@ -62,6 +62,12 @@ int main() {
         if (!Require(config.loadError.empty() && !config.dvdRoot, "missing path treated as bad TOML")) return 1;
     }
     {
+        std::istringstream input("[mods]\noff = \"HD-Texturen/Mein Mod\"\n");
+        const RuntimeUserConfig config = RuntimeConfigFile::ParseConfig(input, "mods.toml");
+        if (!Require(config.disabledMods == std::vector<std::string>{"HD-Texturen", "Mein Mod"},
+                     "switched off mods were not loaded")) return 1;
+    }
+    {
         std::istringstream input("[video]\npicture_fps = 240\n");
         const RuntimeUserConfig config = RuntimeConfigFile::ParseConfig(input, "interp240.toml");
         if (!Require(config.pictureFps == std::optional<uint32_t>{240u},

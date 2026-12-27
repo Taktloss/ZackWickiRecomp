@@ -6,7 +6,29 @@
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
 **Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
-**Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). M8 wartet auf das OK des Nutzers.
+**Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). Nachbesserung für krumme Bildraten `b9316a1` danach nicht erneut geprüft.
+**Meilenstein M8:** fertig zur Prüfung, noch nicht abgenommen. M9 wartet auf das OK des Nutzers.
+
+## M8, geprüft (selbst ausgeführt, 27.12.2026)
+Testläufe ohne Fenster (gamescope, Radeon RX 9070 XT, 4 Kerne). Nicht auf echtem Bildschirm, Windows oder Steam Deck
+- **Mods:** Ordner in `work/mods`, eigene Seite MODS im F10-Menü. Texturpakete schalten im laufenden Spiel, Datei-Mods beim nächsten Start;
+  im Menü vor dem Spielstart gilt die Wahl noch für diesen Start (Protokoll: 1 bzw. 0 Datei-Ordner). Datei-Mod mit blau gefärbter Stufe 2/0 im Bild gesehen
+- **Texturen der Disc** (`tools/disc_textures.py`): 5565 Stück. Vergleich mit einem Mitschnitt in 2/0: 199 von 202 gefunden, alle Bilder gleich.
+  Zwei der drei übrigen seitdem ergänzt (Handschlaufen-Hinweis und TV-Einstellungen), offen ist das Capcom-Logo 848×480
+- **HD-Paket** (`tools/hd_texturen.py`): 5487 Texturen, 4,1 GB, etwa 10 min. In einem Lauf durch Titel, Karte, 2/0, 1/0, 3/2 und 4/1 blieben nur das Logo und
+  15 meist 8×8 kleine Texturen ohne HD-Fassung. Bilder daraus (Schrift, Menü, Hinweise, drei Stufen) nebeneinander angesehen, Inhalt gleich
+- **Treue:** 5241 Texturen (ohne die BMP-Bilder) verkleinert gegen das Original: Farbe im Mittel 2,3 von 255 daneben, 99 % unter 12, größter Wert 18.
+  **Dabei gefunden und behoben:** gleichmäßig halb durchsichtige Texturen wie Wasser waren undurchsichtig geworden
+- **Ruckler** (1920×1080, 60, dieselben drei Stufensprünge im selben Lauf): größter Abstand zweier Ausgaben mit Paket 34 ms, ohne 49 ms. Der Lauf mit Paket kam
+  zuerst. Umschalten im Spiel 29 und 44 ms. Bei 3440×1440 und 175 Hz mit Paket 169 Ausgaben je Sekunde, Spiel 30,00
+- **Grafikspeicher** des ganzen Rechners: 4,7 GB mit, 3,2 GB kurz nach dem Wiedereinschalten. Zwischenspeicher der Ersatztexturen auf 1 GB begrenzt
+- **Windows** unter Wine: 5487 Texturen in 195 ms angemeldet, HD-Handschlaufenbild gesehen; keine Stufe gespielt
+- Tests: 99 Werkzeugtests, Menütest, Konfigurationstest, Aurora 22 von 22, Patches 0001 bis 0004 auf frischem Stand gleich dem Baum
+
+### Offen in M8
+- 230 Konzeptzeichnungen der Bildergalerie (`/Layout/bmp`): HD-Fassung ist im Paket, der Name nach der am TV-Bild belegten Umrechnung gerechnet, in der Galerie
+  selbst **nicht gesehen** (muss erst freigespielt werden). Passt er nicht, erscheint das Original
+- Filme bleiben wie sie sind. Auf Karten mit wenig Speicher und auf dem Deck ungetestet
 
 ## M7, geprüft (selbst ausgeführt, 27.12.2026)
 Alles im Testlauf ohne Fenster (gamescope, Radeon RX 9070 XT, 4 Kerne). **Nicht auf einem echten Bildschirm, nicht auf einem Steam Deck**

@@ -51,6 +51,7 @@ struct RuntimeUserConfig {
     std::optional<bool> metalFxSpatialUpscaling;
     std::optional<bool> skipUnreadyPipelines;
     std::optional<std::string> language; // "de", "en", ...; the language of the system without it
+    std::vector<std::string> disabledMods;
     std::optional<std::string> menuLook; // "pirate" or "modern"
     std::optional<bool> startMenu; // the setup menu before the game starts
     std::optional<bool> smaa;
@@ -512,6 +513,13 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
         FindConfigValue<bool>(document, "video", "metalfx_spatial_upscaling");
     config.skipUnreadyPipelines = FindConfigValue<bool>(document, "video", "skip_unready_pipelines");
     config.language = FindConfigValue<std::string>(document, "game", "language");
+    // One line of text, "/" between the names because no folder name can hold it.
+    if (const auto off = FindConfigValue<std::string>(document, "mods", "off")) {
+        std::istringstream names(*off);
+        for (std::string name; std::getline(names, name, '/');) {
+            if (!name.empty()) config.disabledMods.push_back(name);
+        }
+    }
     config.menuLook = FindConfigValue<std::string>(document, "video", "menu_look");
     config.startMenu = FindConfigValue<bool>(document, "video", "start_menu");
     config.smaa = FindConfigValue<bool>(document, "video", "smaa");
@@ -805,6 +813,15 @@ inline bool SetSkipUnreadyPipelines(bool value) {
 inline bool SetLanguage(const std::string& value) {
     Mutable().language = value;
     return WriteSetting("game", "language", FormatString(value));
+}
+
+inline const std::vector<std::string>& DisabledMods() { return Get().disabledMods; }
+
+inline bool SetDisabledMods(const std::vector<std::string>& names) {
+    std::string text;
+    for (const std::string& name : names) text += (text.empty() ? "" : "/") + name;
+    Mutable().disabledMods = names;
+    return WriteSetting("mods", "off", FormatString(text));
 }
 
 inline bool SetMenuLook(const std::string& value) {

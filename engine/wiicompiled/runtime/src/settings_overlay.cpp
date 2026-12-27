@@ -16,6 +16,7 @@
 #include "guest_abi/guest_region.h"
 #include "input_bindings.h"
 #include "late_pointer.h"
+#include "mod_folders.h"
 #include "motion_trick.h"
 #include "game_graphics_options.h"
 #include "hle_stubs.h"
@@ -2057,12 +2058,37 @@ void DrawGameSettings() {
                        "Im Spiel \xC3\xB6" "ffnet es F10 oder beide Sticks des Gamepads zusammen eingedr\xC3\xBC" "ckt."));
 }
 
-constexpr std::array<setup_menu::Page, 5> kSetupPages{{
+void DrawModSettings() {
+    setup_menu::Section(L("Mods and texture packs", "Mods und Texturpakete"));
+    const auto& mods = ModFolders::List();
+    const bool started = !g_startMenu.load(std::memory_order_acquire);
+    for (size_t i = 0; i < mods.size(); ++i) {
+        bool on = mods[i].enabled;
+        if (setup_menu::Toggle(mods[i].name.c_str(), &on)) {
+            GX_SYNC_INLINE();
+            ModFolders::SetEnabled(i, on);
+        }
+        if (!mods[i].files) {
+            setup_menu::Help(L("New textures. Works at once.", "Neue Texturen. Wirkt sofort."));
+        } else if (started && mods[i].filesInUse != mods[i].enabled) {
+            setup_menu::Help(L("Changes files of the game: works after the next start.", "\xC3\x84ndert Dateien des Spiels: wirkt erst nach dem n\xC3\xA4" "chsten Start."));
+        } else {
+            setup_menu::Help(L("Changes files of the game. Switch it before the game starts.", "\xC3\x84ndert Dateien des Spiels. Vor dem Spielstart umschalten."));
+        }
+    }
+    if (mods.empty()) setup_menu::Note(L("There is no mod yet.", "Noch ist kein Mod da."));
+    static const std::string folder = RuntimeConfigFile::PathToUtf8(ModFolders::Root());
+    setup_menu::Note(L("Each mod is a folder in the mods folder. New ones appear after a restart:", "Jeder Mod ist ein Ordner im Mod-Ordner. Neue erscheinen nach einem Neustart:"));
+    setup_menu::Note(folder.c_str());
+}
+
+constexpr std::array<setup_menu::Page, 6> kSetupPages{{
     {"GAME", "SPIEL", DrawGameSettings},
     {"PICTURE", "BILD", DrawGraphicsSettings},
     // The rebind prompt belongs to the page that opens it, so the page stays behind it.
     {"SOUND", "TON", [] { DrawAudioSettings(); DrawRebindPrompt(); }},
     {"CONTROLS", "STEUERUNG", [] { DrawControllerSettings(); DrawRebindPrompt(); }},
+    {"MODS", "MODS", DrawModSettings},
     {"TEST", "TEST", DrawDebugSettings},
 }};
 
@@ -2184,6 +2210,7 @@ void InitializeRuntimeSettings() noexcept {
     LimitResolutionForFrameRate();
     ApplyPictureFps();
     Wiimote::LatePointer::Install();
+    ModFolders::ApplyTextures();
     ApplyPictureFilter();
     aurora_set_disable_copy_filter(g_disableCopyFilter);
     aurora_set_skip_unready_pipelines(g_skipUnreadyPipelines);

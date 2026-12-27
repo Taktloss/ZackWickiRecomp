@@ -1,0 +1,25 @@
+--- a/lib/gfx/dds_io.cpp
++++ b/lib/gfx/dds_io.cpp
+@@ -269,7 +269,11 @@
+   for (uint32_t mip = 0; mip < dds.mips; ++mip) {
+     const uint32_t width = std::max(dds.width >> mip, 1u);
+     const uint32_t height = std::max(dds.height >> mip, 1u);
++    // A block compressed texture must start with whole blocks, so 34x30 will not do and 68x60 starts the tail.
+     if (width <= maxDimension && height <= maxDimension) {
++      while (mip > 0 && !is_block_aligned(dds.format, std::max(dds.width >> mip, 1u), std::max(dds.height >> mip, 1u))) {
++        --mip;
++      }
+       return mip;
+     }
+   }
+--- a/lib/gfx/texture_replacement.cpp
++++ b/lib/gfx/texture_replacement.cpp
+@@ -42,7 +42,7 @@
+ namespace {
+ constexpr Module Log{"aurora::texture"};
+ 
+-constexpr uint64_t kReplacementCacheBudgetBytes = 4294967296; // 4GB
++constexpr uint64_t kReplacementCacheBudgetBytes = 1073741824; // 1GB, a level needs about a tenth
+ constexpr uint64_t kReplacementWildcardTextureHash = kWildcardTextureHash;
+ constexpr uint64_t kReplacementWildcardTlutHash = kWildcardTlutHash;
+ 

@@ -11,6 +11,7 @@
 #include "hle/riivolution_contract.h"
 #include "hle/runtime_parse_helpers.h"
 #include "memory.h"
+#include "mod_folders.h"
 #include "nand_path.h"
 #include "recomp_mod_loader.h"
 #include "runtime_config.h"
@@ -141,6 +142,10 @@ std::vector<RuntimeRiivolution::Overlay> RiivoDiscoverRoots() {
         !retroRewindRoot.empty()) {
         RiivoAddRoot(overlays, RuntimeNandPath::ResolveConfiguredPath(retroRewindRoot),
                      "canonical Retro Rewind installation");
+    }
+
+    for (const auto& root : ModFolders::FileRoots()) {
+        RiivoAddRoot(overlays, root, "mods folder");
     }
 
     for (const auto& root : RecompMod::DvdOverlayRoots()) {
