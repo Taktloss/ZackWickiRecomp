@@ -47,7 +47,7 @@ struct RuntimeUserConfig {
     std::optional<float> resolutionMultiplier;
     std::optional<std::string> graphicsApi;
     std::optional<std::string> displayMode;
-    std::optional<uint32_t> frameInterpolationFps;
+    std::optional<uint32_t> pictureFps;
     std::optional<bool> metalFxSpatialUpscaling;
     std::optional<bool> skipUnreadyPipelines;
     std::optional<std::string> language; // "de", "en", ...; the language of the system without it
@@ -189,8 +189,11 @@ inline bool IsSupportedDisplayMode(std::string_view value) {
     return std::find(values.begin(), values.end(), value) != values.end();
 }
 
-inline bool IsSupportedFrameInterpolationFps(uint32_t value) {
-    return value == 0 || value == 120 || value == 180 || value == 240 || value == 300 || value == 360;
+// The rate of the screen the window is on.
+inline constexpr uint32_t kPictureFpsLikeScreen = 1;
+
+inline bool IsSupportedPictureFps(uint32_t value) {
+    return value == 0 || value == kPictureFpsLikeScreen || value == 60 || value == 120 || value == 180 || value == 240 || value == 300 || value == 360;
 }
 
 inline std::optional<std::filesystem::path> ExecutableDirectory() {
@@ -306,7 +309,8 @@ inline void EnsureConfigFile() {
               "widescreen = true\n"
               "force_aspect = false\n"
               "resolution_multiplier = 1.0\n"
-              "frame_interpolation_fps = 0\n"
+              "# 1: like the screen, 0: only the pictures of the game, or 60, 120, 180, 240, 300, 360\n"
+              "picture_fps = 1\n"
               "display_mode = \"windowed\"\n"
               "graphics_api = \"auto\"\n"
               "skip_unready_pipelines = false\n"
@@ -500,9 +504,9 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
         value && IsSupportedDisplayMode(*value)) {
         config.displayMode = *value;
     }
-    if (auto value = FindConfigUint(document, "video", "frame_interpolation_fps");
-        value && IsSupportedFrameInterpolationFps(*value)) {
-        config.frameInterpolationFps = *value;
+    if (auto value = FindConfigUint(document, "video", "picture_fps");
+        value && IsSupportedPictureFps(*value)) {
+        config.pictureFps = *value;
     }
     config.metalFxSpatialUpscaling =
         FindConfigValue<bool>(document, "video", "metalfx_spatial_upscaling");
@@ -764,12 +768,12 @@ inline bool SetWindowPosition(int32_t x, int32_t y) {
     return wroteX && wroteY;
 }
 
-inline bool SetFrameInterpolationFps(uint32_t value) {
-    if (!IsSupportedFrameInterpolationFps(value)) {
+inline bool SetPictureFps(uint32_t value) {
+    if (!IsSupportedPictureFps(value)) {
         return false;
     }
-    Mutable().frameInterpolationFps = value;
-    return WriteSetting("video", "frame_interpolation_fps", std::to_string(value));
+    Mutable().pictureFps = value;
+    return WriteSetting("video", "picture_fps", std::to_string(value));
 }
 
 inline bool SetMetalFxSpatialUpscaling(bool value) {
@@ -1191,8 +1195,8 @@ inline bool SetWiiRumbleEnabled(bool value) {
 }
 
 // Target frame rate for frame interpolation, or 0 to disable it.
-inline uint32_t FrameInterpolationFps(uint32_t fallback = 0) {
-    return Get().frameInterpolationFps.value_or(fallback);
+inline uint32_t PictureFps(uint32_t fallback = kPictureFpsLikeScreen) {
+    return Get().pictureFps.value_or(fallback);
 }
 
 // Whether to skip draws whose graphics pipeline has not finished compiling yet.
@@ -1331,8 +1335,8 @@ inline void LogLoadedConfig() {
             if (config.graphicsApi) {
                 std::cout << " graphics_api=" << *config.graphicsApi;
             }
-            if (config.frameInterpolationFps) {
-                std::cout << " frame_interpolation_fps=" << *config.frameInterpolationFps;
+            if (config.pictureFps) {
+                std::cout << " picture_fps=" << *config.pictureFps;
             }
             if (config.skipUnreadyPipelines) {
                 std::cout << " skip_unready_pipelines=" << (*config.skipUnreadyPipelines ? "true" : "false");

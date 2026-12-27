@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 KERNE=${1:-4} ROOT=$PWD GEN=$PWD/work/rtzp08/generated LLVM=$PWD/work/win/llvm/bin
 [ -x "$LLVM/x86_64-w64-mingw32-clang++" ] && [ -d work/win/dawn/lib ] || { echo "work/win fehlt, siehe Dateikopf"; exit 1; }
-taskset -cp "0-$((KERNE - 1))" $$ >/dev/null; renice -n 15 $$ >/dev/null
+taskset -cp "0-$((KERNE - 1))" $$ >/dev/null; renice -n 15 $$ >/dev/null 2>&1 || true
 JOBS=$(awk -v k="$KERNE" '/MemAvailable/{n=int(($2/1048576-1.5)/1.2); print (n < 1 ? 1 : (n > k ? k : n))}' /proc/meminfo)
 QUELLEN=()
 for d in work/deps/*-src; do n=$(basename "$d" -src); [ "$n" = dawn_prebuilt ] || QUELLEN+=("-DFETCHCONTENT_SOURCE_DIR_${n^^}=$ROOT/$d"); done

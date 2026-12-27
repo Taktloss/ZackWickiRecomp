@@ -62,22 +62,22 @@ int main() {
         if (!Require(config.loadError.empty() && !config.dvdRoot, "missing path treated as bad TOML")) return 1;
     }
     {
-        std::istringstream input("[video]\nframe_interpolation_fps = 240\n");
+        std::istringstream input("[video]\npicture_fps = 240\n");
         const RuntimeUserConfig config = RuntimeConfigFile::ParseConfig(input, "interp240.toml");
-        if (!Require(config.frameInterpolationFps == std::optional<uint32_t>{240u},
+        if (!Require(config.pictureFps == std::optional<uint32_t>{240u},
                      "240 FPS frame interpolation setting was not loaded")) return 1;
     }
-    for (const uint32_t fps : {300u, 360u}) {
-        std::istringstream input("[video]\nframe_interpolation_fps = " + std::to_string(fps) + "\n");
+    for (const uint32_t fps : {0u, 1u, 60u, 300u, 360u}) {
+        std::istringstream input("[video]\npicture_fps = " + std::to_string(fps) + "\n");
         const RuntimeUserConfig config = RuntimeConfigFile::ParseConfig(input, "interp_high.toml");
-        if (!Require(config.frameInterpolationFps == std::optional<uint32_t>{fps},
-                     "300/360 FPS frame interpolation setting was not loaded")) return 1;
+        if (!Require(config.pictureFps == std::optional<uint32_t>{fps},
+                     "picture rate setting was not loaded")) return 1;
     }
     {
         // Only the listed targets are valid; anything between them is dropped.
-        std::istringstream input("[video]\nframe_interpolation_fps = 270\n");
+        std::istringstream input("[video]\npicture_fps = 270\n");
         const RuntimeUserConfig config = RuntimeConfigFile::ParseConfig(input, "interp_bad.toml");
-        if (!Require(!config.frameInterpolationFps, "unsupported frame interpolation rate was accepted")) return 1;
+        if (!Require(!config.pictureFps, "unsupported frame interpolation rate was accepted")) return 1;
     }
     {
         std::istringstream input("[video]\ndebug_overlay = true\n");

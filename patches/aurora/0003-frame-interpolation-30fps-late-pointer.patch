@@ -1,0 +1,496 @@
+diff --git a/include/aurora/aurora.h b/include/aurora/aurora.h
+index 0f2a02a..f110e1f 100644
+--- a/include/aurora/aurora.h
++++ b/include/aurora/aurora.h
+@@ -188,6 +188,8 @@ void aurora_set_display_mode(AuroraDisplayMode mode);
+ AuroraDisplayMode aurora_get_display_mode();
+ // Refresh rate of the display showing the window in Hz, or 0 when unknown.
+ double aurora_get_display_refresh_rate();
++// Width by height of the picture inside the window, 0 while it follows the size of the frame buffer.
++float aurora_get_present_aspect_ratio();
+ // False when the display is too slow to show interpolated frames, which are then dropped.
+ bool aurora_display_shows_interpolation();
+ 
+diff --git a/include/aurora/gfx.h b/include/aurora/gfx.h
+index e9cc12f..db0b9e7 100644
+--- a/include/aurora/gfx.h
++++ b/include/aurora/gfx.h
+@@ -115,10 +115,19 @@ typedef struct {
+ 
+ void aurora_get_frame_interpolation_diagnostics(AuroraFrameInterpolationDiagnostics* diagnostics);
+ 
+-// Generates transform-interpolated perspective frames between consecutive 60 Hz logical frames.
+-// Supported targets are 0 (off), 120, 180, 240, 300 and 360. Guest simulation and VI timing are unchanged.
++// Generates transform-interpolated perspective frames between consecutive logical frames.
++// Supported targets are 0 (off) and 60 to 360. Guest simulation and VI timing are unchanged.
+ void aurora_set_frame_interpolation_fps(uint32_t targetFps);
+ uint32_t aurora_get_frame_interpolation_fps();
++// How many 60 Hz retraces the game spends on one logical frame (1: 60 per second, 2: 30 per second).
++void aurora_set_native_retraces(uint32_t retraces);
++
++// Redraws a 2D pointer at its newest position in every present while interpolation is on. `match` runs while
++// a draw is recorded, with the translation of its matrix, and gives the draw's distance from the pointer.
++// `position` runs on the render worker just before an image is submitted; false keeps the recorded place.
++typedef bool (*AuroraLatePointerMatch)(float x, float y, float* offsetX, float* offsetY);
++typedef bool (*AuroraLatePointerPosition)(float* x, float* y);
++void aurora_set_late_pointer(AuroraLatePointerMatch match, AuroraLatePointerPosition position);
+ 
+ // When enabled, draws whose pipeline is still compiling are skipped instead of stalling.
+ void aurora_set_skip_unready_pipelines(bool enabled);
+diff --git a/lib/aurora.cpp b/lib/aurora.cpp
+index 72f4f01..6ff5e8a 100644
+--- a/lib/aurora.cpp
++++ b/lib/aurora.cpp
+@@ -563,6 +563,7 @@ void end_frame_gx(imgui::DrawData imguiDrawData) noexcept {
+                              bool reportNativeReady, uint64_t contentNanos) {
+       lastPresentCallNanos = 0;
+       show = show && !headless;
++      replay.updateLateDraws();
+       if (show && blockingPresent) {
+         const wgpu::CommandBufferDescriptor sceneDescriptor{.label = "Scene command buffer"};
+         const auto sceneCommands = encoder.Finish(&sceneDescriptor);
+@@ -965,6 +966,11 @@ void aurora_set_display_mode(AuroraDisplayMode mode) { aurora::window::set_displ
+ 
+ AuroraDisplayMode aurora_get_display_mode() { return aurora::window::get_display_mode(); }
+ 
++float aurora_get_present_aspect_ratio() {
++  float aspect = 0.f;
++  return aurora::window::get_present_aspect_ratio(aspect) ? aspect : 0.f;
++}
++
+ double aurora_get_display_refresh_rate() {
+   const uint64_t period = aurora::window::refresh_period_nanos();
+   return period != 0 ? 1e9 / static_cast<double>(period) : 0.0;
+diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
+index 402e482..60f0ed9 100644
+--- a/lib/gfx/frame.cpp
++++ b/lib/gfx/frame.cpp
+@@ -491,7 +491,8 @@ void initialize() {
+     out = g_device.CreateBuffer(&descriptor);
+   };
+ 
+-  createBuffer(g_resources.uniformBuffer, wgpu::BufferUsage::Uniform | wgpu::BufferUsage::CopyDst, UniformBufferSize,
++  createBuffer(g_resources.uniformBuffer, wgpu::BufferUsage::Uniform | wgpu::BufferUsage::CopyDst,
++               UniformBufferSize + uint64_t{MaxLateDraws} * LateDrawStride,
+                "Shared Uniform Buffer");
+   createBuffer(g_resources.vertexBuffer,
+                wgpu::BufferUsage::Storage | wgpu::BufferUsage::Vertex | wgpu::BufferUsage::CopyDst, VertexBufferSize,
+@@ -724,6 +725,43 @@ std::optional<size_t> acquire_mapped_staging_buffer() {
+   }
+ }
+ 
++namespace {
++std::atomic<AuroraLatePointerMatch> g_latePointerMatch = nullptr;
++std::atomic<AuroraLatePointerPosition> g_latePointerPosition = nullptr;
++
++void write_late_draws(const detail::FramePacket& packet) {
++  if (packet.lateDrawCount == 0) {
++    return;
++  }
++  float x = 0.f, y = 0.f;
++  const auto position = g_latePointerPosition.load(std::memory_order_acquire);
++  const bool move = position != nullptr && position(&x, &y);
++  for (uint32_t i = 0; i < packet.lateDrawCount; ++i) {
++    const auto& draw = packet.lateDraws[i];
++    auto uniform = draw.uniform;
++    if (move) {
++      Mat3x4<float> matrix;
++      std::memcpy(static_cast<void*>(&matrix), uniform.data() + draw.matrixOffset, sizeof(matrix));
++      matrix.m0.w() = x + draw.offsetX;
++      matrix.m1.w() = y + draw.offsetY;
++      std::memcpy(uniform.data() + draw.matrixOffset, static_cast<const void*>(&matrix), sizeof(matrix));
++    }
++    g_queue.WriteBuffer(g_resources.uniformBuffer, late_draw_offset(i), uniform.data(),
++                        AURORA_ALIGN(draw.uniformSize, 4));
++  }
++}
++} // namespace
++
++bool match_late_draw(float x, float y, float& offsetX, float& offsetY) noexcept {
++  const auto match = g_latePointerMatch.load(std::memory_order_acquire);
++  return match != nullptr && match(x, y, &offsetX, &offsetY);
++}
++
++void set_late_pointer(AuroraLatePointerMatch match, AuroraLatePointerPosition position) noexcept {
++  g_latePointerPosition.store(position, std::memory_order_release);
++  g_latePointerMatch.store(match, std::memory_order_release);
++}
++
+ bool begin_frame() {
+   ZoneScoped;
+   // pace_frame_start();
+@@ -825,6 +863,7 @@ void end_frame(EndFrameCallback callback) {
+               }
+               gx::g_interpolationEncodeSlot = -1;
+             },
++        .updateLateDraws = [&packet] { write_late_draws(packet); },
+     };
+     g_resources.stats.drawCallCount = stats.drawCallCount;
+     g_resources.stats.mergedDrawCallCount = stats.mergedDrawCallCount;
+@@ -899,3 +938,7 @@ float calculate_fps() noexcept {
+ const AuroraStats* aurora_get_stats() { return &aurora::gfx::detail::resources().stats; }
+ 
+ float aurora_get_fps() { return aurora::gfx::calculate_fps(); }
++
++void aurora_set_late_pointer(AuroraLatePointerMatch match, AuroraLatePointerPosition position) {
++  aurora::gfx::set_late_pointer(match, position);
++}
+diff --git a/lib/gfx/frame_packet.hpp b/lib/gfx/frame_packet.hpp
+index 3e36147..95e37b8 100644
+--- a/lib/gfx/frame_packet.hpp
++++ b/lib/gfx/frame_packet.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "late_draw.hpp"
+ #include "pipeline_cache.hpp"
+ #include "types.hpp"
+ #include "tex_palette_conv.hpp"
+@@ -245,6 +246,9 @@ struct FramePacket {
+   size_t stagingBuffer = 0;
+   StagingHighWater copied;
+   AuroraStats stats{};
++  // A fixed array: the render worker reads finished entries while later ones are added.
++  std::array<LateDraw, MaxLateDraws> lateDraws;
++  uint32_t lateDrawCount = 0;
+ };
+ 
+ } // namespace aurora::gfx::detail
+diff --git a/lib/gfx/late_draw.hpp b/lib/gfx/late_draw.hpp
+new file mode 100644
+index 0000000..519d8b1
+--- /dev/null
++++ b/lib/gfx/late_draw.hpp
+@@ -0,0 +1,32 @@
++#pragma once
++
++#include "../gx/gx.hpp"
++#include "resources.hpp"
++
++#include "aurora/gfx.h"
++
++#include <array>
++#include <cstdint>
++
++// The mouse pointer of the game is a 2D quad. Interpolation leaves 2D alone, so it would move at the rate of the
++// game. Its uniform block lies behind the staged range of the shared buffer instead and is written again right
++// before each image is submitted, with the newest position.
++namespace aurora::gfx {
++constexpr uint32_t MaxLateDraws = 8;
++constexpr uint32_t LateDrawStride = 4096;
++static_assert(gx::MaxUniformSize <= LateDrawStride);
++
++struct LateDraw {
++  std::array<uint8_t, gx::MaxUniformSize> uniform;
++  uint32_t uniformSize;
++  uint32_t matrixOffset; // of the 3x4 position matrix the draw uses
++  float offsetX, offsetY; // from the pointer
++};
++
++constexpr uint32_t late_draw_offset(uint32_t index) {
++  return static_cast<uint32_t>(UniformBufferSize) + index * LateDrawStride;
++}
++
++// Whether a 2D draw at this translation belongs to the pointer.
++bool match_late_draw(float x, float y, float& offsetX, float& offsetY) noexcept;
++} // namespace aurora::gfx
+diff --git a/lib/gfx/presentation.cpp b/lib/gfx/presentation.cpp
+index 7409a48..3a87d56 100644
+--- a/lib/gfx/presentation.cpp
++++ b/lib/gfx/presentation.cpp
+@@ -567,6 +567,8 @@ void aurora_set_guest_write_hooks(AuroraGuestWriteGenerationCallback generation,
+ 
+ void aurora_set_frame_interpolation_fps(uint32_t targetFps) { aurora::gx::set_frame_interpolation_fps(targetFps); }
+ 
++void aurora_set_native_retraces(uint32_t retraces) { aurora::gx::set_native_retraces(retraces); }
++
+ uint32_t aurora_get_frame_interpolation_fps() { return aurora::gx::frame_interpolation_fps(); }
+ 
+ void aurora_get_frame_interpolation_diagnostics(AuroraFrameInterpolationDiagnostics* diagnostics) {
+diff --git a/lib/gfx/recording.cpp b/lib/gfx/recording.cpp
+index c433ea8..3d457aa 100644
+--- a/lib/gfx/recording.cpp
++++ b/lib/gfx/recording.cpp
+@@ -1336,6 +1336,25 @@ std::pair<std::span<uint8_t>, Range> map_uniform(size_t length) {
+   return {std::span{uniforms.data() + range.offset, range.size}, range};
+ }
+ 
++uint32_t push_late_draw(const uint8_t* uniform, size_t size, size_t matrixOffset, float offsetX,
++                        float offsetY) noexcept {
++  if (!g_recorder.active()) {
++    return UINT32_MAX;
++  }
++  auto& frame = current_frame_packet();
++  if (frame.lateDrawCount >= MaxLateDraws || size > gx::MaxUniformSize ||
++      matrixOffset + sizeof(Mat3x4<float>) > size) {
++    return UINT32_MAX;
++  }
++  auto& draw = frame.lateDraws[frame.lateDrawCount];
++  std::memcpy(draw.uniform.data(), uniform, size);
++  draw.uniformSize = static_cast<uint32_t>(size);
++  draw.matrixOffset = static_cast<uint32_t>(matrixOffset);
++  draw.offsetX = offsetX;
++  draw.offsetY = offsetY;
++  return frame.lateDrawCount++;
++}
++
+ bool uniform_space_available(size_t length, size_t count, size_t reserve) noexcept {
+   if (!g_recorder.active()) {
+     return false;
+diff --git a/lib/gfx/recording.hpp b/lib/gfx/recording.hpp
+index 83b3e35..e3223a6 100644
+--- a/lib/gfx/recording.hpp
++++ b/lib/gfx/recording.hpp
+@@ -95,6 +95,8 @@ Range push_uniform(const uint8_t* data, size_t length);
+ std::pair<std::span<uint8_t>, Range> map_uniform(size_t length);
+ // Whether `count` more aligned uniform blocks of `length` bytes fit while leaving `reserve` bytes free.
+ bool uniform_space_available(size_t length, size_t count, size_t reserve) noexcept;
++// Keeps a uniform block for a draw that follows the pointer; UINT32_MAX when the frame has no room for it.
++uint32_t push_late_draw(const uint8_t* uniform, size_t size, size_t matrixOffset, float offsetX, float offsetY) noexcept;
+ template <typename T>
+ Range push_uniform(const T& data) {
+   return push_uniform(reinterpret_cast<const uint8_t*>(&data), sizeof(T));
+diff --git a/lib/gfx/types.hpp b/lib/gfx/types.hpp
+index 2dc045d..e2a1314 100644
+--- a/lib/gfx/types.hpp
++++ b/lib/gfx/types.hpp
+@@ -41,6 +41,8 @@ using AfterSubmitCallback = std::function<void()>;
+ struct InterpolationReplay {
+   uint32_t slots = 0;
+   std::function<void(wgpu::CommandEncoder& cmd, uint32_t slot)> encode;
++  // Moves the pointer to its newest position, for everything submitted from here on.
++  std::function<void()> updateLateDraws;
+ };
+ using EndFrameCallback =
+     std::function<void(wgpu::CommandEncoder&, std::vector<AfterSubmitCallback>, const InterpolationReplay&)>;
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+index 79a65cc..4d07217 100644
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -1,6 +1,7 @@
+ #include "command_processor.hpp"
+ 
+ #include "../gfx/presentation.hpp"
++#include "../gfx/late_draw.hpp"
+ #include "../gfx/recording.hpp"
+ #include "../gfx/resources.hpp"
+ #include "../internal.hpp"
+@@ -144,6 +145,8 @@ struct DrawCache {
+   uint32_t interpUniformBase = UINT32_MAX;
+   u32 interpCurrentMatrix = 0;
+   bool interpRecorded = false;
++  // The late draw the cached uniform block belongs to.
++  uint32_t lateDraw = UINT32_MAX;
+ };
+ DrawCache sDrawCache;
+ 
+@@ -609,6 +612,15 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, const u8*
+       cache.interpCurrentMatrix != state.currentPnMtx) {
+     uniformValid = false;
+   }
++  bool pointer = false;
++  float pointerOffsetX = 0.f, pointerOffsetY = 0.f;
++  if (!interpolate && !indexedMatrices && state.projType != GX_PERSPECTIVE && frame_interpolation_fps() != 0) {
++    const auto& matrix = state.pnMtx[std::min<size_t>(state.currentPnMtx, MaxPnMtx - 1)].pos;
++    pointer = gfx::match_late_draw(matrix.m0.w(), matrix.m1.w(), pointerOffsetX, pointerOffsetY);
++  }
++  if (uniformValid && (pointer || cache.lateDraw != UINT32_MAX)) {
++    uniformValid = false;
++  }
+   PnMtxUsage usage{};
+   const uint8_t* vertices = nullptr;
+   uint32_t vtxStride = 0;
+@@ -619,11 +631,19 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, const u8*
+   }
+   if (!uniformValid) {
+     const bool recordInterpolation = interpolate && vertices != nullptr;
+-    cache.uniformRange = recordInterpolation ? build_uniform(cache.shaderInfo, sInterpolationUniform)
++    cache.uniformRange = recordInterpolation || pointer ? build_uniform(cache.shaderInfo, sInterpolationUniform)
+                                              : build_uniform(cache.shaderInfo);
+     state.dirty &= ~DirtyUniform;
+     cache.interpUniformBase = UINT32_MAX;
+     cache.interpRecorded = false;
++    cache.lateDraw = UINT32_MAX;
++    if (pointer) {
++      const size_t positionOffset = 16 + (cache.shaderInfo.lineMode != 0 ? 16 : 0) + sizeof(Mat4x4<float>);
++      cache.lateDraw = gfx::push_late_draw(
++          sInterpolationUniform.data(), sInterpolationUniform.size(),
++          positionOffset + std::min<size_t>(state.currentPnMtx, MaxPnMtx - 1) * sizeof(Mat3x4<float>),
++          pointerOffsetX, pointerOffsetY);
++    }
+     if (recordInterpolation) {
+       const size_t projectionOffset = 16 + (cache.shaderInfo.lineMode != 0 ? 16 : 0);
+       const size_t positionOffset = projectionOffset + sizeof(Mat4x4<float>);
+@@ -686,6 +706,7 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, const u8*
+       .idxRange = idxRange,
+       .uniformRange = cache.uniformRange,
+       .interpUniformBase = cache.interpUniformBase,
++      .lateDraw = cache.lateDraw,
+       .immediateData = immediates,
+       .vtxCount = vtxCount,
+       .indexCount = numIndices,
+diff --git a/lib/gx/frame_interpolation.cpp b/lib/gx/frame_interpolation.cpp
+index a6a8ae1..eb19d24 100644
+--- a/lib/gx/frame_interpolation.cpp
++++ b/lib/gx/frame_interpolation.cpp
+@@ -284,12 +284,11 @@ constexpr uint32_t kPacingWindowFrames = 60; // ~1 second of guest frames
+ constexpr uint32_t kPacingReducePercent = 75;
+ constexpr uint32_t kPacingRestorePercent = 25;
+ 
++std::atomic_uint32_t s_nativeRetraces{1};
++
+ uint32_t maximum_interpolation_samples() noexcept {
+-  const uint32_t targetFps = frame_interpolation_fps();
+-  if (targetFps == 0) {
+-    return 0;
+-  }
+-  return std::min(targetFps / 60 - 1, MaxInterpolatedFrames);
++  const uint32_t images = frame_interpolation_fps() * s_nativeRetraces.load(std::memory_order_acquire) / 60;
++  return images <= 1 ? 0 : std::min(images - 1, MaxInterpolatedFrames);
+ }
+ 
+ constexpr float kMinimumScale = 1.0e-5f;
+@@ -952,13 +951,12 @@ FrameInterpolationDrawIdentity make_interpolation_draw_identity(HashType geometr
+ }
+ 
+ void set_frame_interpolation_fps(uint32_t targetFps) noexcept {
+-  if (targetFps != 120 && targetFps != 180 && targetFps != 240 && targetFps != 300 && targetFps != 360) {
++  if (targetFps < 60 || targetFps > 360) {
+     targetFps = 0;
+   }
+   detail::g_frameInterpolationFps.store(targetFps, std::memory_order_release);
+   // Start at the configured quality; the controller only ever backs off from here.
+-  s_interpolationSampleTarget.store(targetFps == 0 ? 0u : std::min(targetFps / 60 - 1, MaxInterpolatedFrames),
+-                                    std::memory_order_release);
++  s_interpolationSampleTarget.store(maximum_interpolation_samples(), std::memory_order_release);
+   s_dropInterpolationAtSeal.store(false, std::memory_order_release);
+   s_pacingWindowFrames.store(0, std::memory_order_release);
+   s_pacingWindowMisses.store(0, std::memory_order_release);
+@@ -970,6 +968,17 @@ void set_frame_interpolation_fps(uint32_t targetFps) noexcept {
+   s_diagLateSealDrops.store(0, std::memory_order_relaxed);
+ }
+ 
++void set_native_retraces(uint32_t retraces) noexcept {
++  retraces = std::clamp(retraces, 1u, 4u);
++  if (s_nativeRetraces.exchange(retraces, std::memory_order_acq_rel) == retraces) {
++    return;
++  }
++  // Another number of images fits between two guest frames now, and the misses counted so far mean nothing.
++  s_interpolationSampleTarget.store(maximum_interpolation_samples(), std::memory_order_release);
++  s_pacingWindowFrames.store(0, std::memory_order_release);
++  s_pacingWindowMisses.store(0, std::memory_order_release);
++}
++
+ void report_producer_paced(bool paced) noexcept {
+   const uint32_t maximumSamples = maximum_interpolation_samples();
+   if (maximumSamples == 0) {
+diff --git a/lib/gx/frame_interpolation.hpp b/lib/gx/frame_interpolation.hpp
+index b85f98d..830a3c8 100644
+--- a/lib/gx/frame_interpolation.hpp
++++ b/lib/gx/frame_interpolation.hpp
+@@ -6,10 +6,11 @@
+ 
+ #include <atomic>
+ 
+-// Frame interpolation: generates intermediate presentation frames between two consecutive 60 Hz
++// Frame interpolation: generates intermediate presentation frames between two consecutive
+ // guest frames by re-staging each perspective draw's uniform block with interpolated transforms.
+ namespace aurora::gx {
+-constexpr uint32_t MaxInterpolatedFrames = 5;
++// 360 images per second from a game that draws 30.
++constexpr uint32_t MaxInterpolatedFrames = 11;
+ 
+ // Identifies a draw across frames. `combined` includes the geometry signature and is exact but
+ // leaves the texture out, so a texture animation keeps it; `pipeline`/`texture` is the
+@@ -50,7 +51,7 @@ extern std::atomic_uint32_t g_frameInterpolationFps;
+ extern std::atomic_bool g_frameInterpolationRecording;
+ } // namespace detail
+ 
+-// 0 when interpolation is disabled; otherwise the configured target (120/180/240/300/360).
++// 0 when interpolation is disabled; otherwise the configured target (60 to 360).
+ inline uint32_t frame_interpolation_fps() noexcept {
+   return detail::g_frameInterpolationFps.load(std::memory_order_acquire);
+ }
+@@ -61,6 +62,8 @@ inline bool frame_interpolation_active() noexcept {
+ }
+ 
+ void set_frame_interpolation_fps(uint32_t targetFps) noexcept;
++// 60 Hz retraces per guest frame.
++void set_native_retraces(uint32_t retraces) noexcept;
+ 
+ // Interpolated slot being encoded on this thread, or -1 for the native frame.
+ extern thread_local int g_interpolationEncodeSlot;
+diff --git a/lib/gx/pipeline.cpp b/lib/gx/pipeline.cpp
+index 1a17d27..7626f0b 100644
+--- a/lib/gx/pipeline.cpp
++++ b/lib/gx/pipeline.cpp
+@@ -109,7 +109,9 @@ void render(const DrawData& data, const wgpu::RenderPassEncoder& pass) {
+     state.immediates = data.immediateData;
+   }
+   uint32_t uniformOffset = data.uniformRange.offset;
+-  if (const int slot = g_interpolationEncodeSlot; slot >= 0 && data.interpUniformBase != UINT32_MAX) {
++  if (data.lateDraw != UINT32_MAX) {
++    uniformOffset = gfx::late_draw_offset(data.lateDraw);
++  } else if (const int slot = g_interpolationEncodeSlot; slot >= 0 && data.interpUniformBase != UINT32_MAX) {
+     uniformOffset = data.interpUniformBase + static_cast<uint32_t>(slot) * gfx::align_uniform(data.uniformRange.size);
+   }
+   if (uniformOffset != state.uniformOffset) {
+diff --git a/lib/gx/pipeline.hpp b/lib/gx/pipeline.hpp
+index 9a6f612..b477e1f 100644
+--- a/lib/gx/pipeline.hpp
++++ b/lib/gx/pipeline.hpp
+@@ -13,6 +13,8 @@ struct DrawData {
+   gfx::Range uniformRange;
+   // First interpolated copy of the uniform block; slot k follows at k aligned block sizes.
+   uint32_t interpUniformBase = UINT32_MAX;
++  // Index of the frame's late draw (gfx/late_draw.hpp), which has its uniform block outside the staged range.
++  uint32_t lateDraw = UINT32_MAX;
+   DrawImmediateData immediateData;
+   uint32_t vtxCount;
+   uint32_t indexCount;
+diff --git a/tests/gx_frame_interpolation_test.cpp b/tests/gx_frame_interpolation_test.cpp
+index 2c88a56..6e64f3b 100644
+--- a/tests/gx_frame_interpolation_test.cpp
++++ b/tests/gx_frame_interpolation_test.cpp
+@@ -399,5 +399,41 @@ TEST(FrameInterpolationTransform, SmallShearChangingSignStillBlends) {
+   EXPECT_NEAR(output.m0.z(), 0.f, 1e-6f);
+   EXPECT_NEAR(output.m0.w(), 10.f, 1e-5f);
+ }
++uint32_t slots_for(uint32_t fps, uint32_t retraces) {
++  set_native_retraces(retraces);
++  set_frame_interpolation_fps(fps);
++  begin_frame_interpolation();
++  AuroraFrameInterpolationDiagnostics diagnostics{};
++  get_frame_interpolation_diagnostics(diagnostics);
++  finalize_frame_interpolation();
++  set_native_retraces(1);
++  return diagnostics.activeSamples;
++}
++
++TEST_F(FrameInterpolationTest, SlotsFillTheTimeOfOneGuestFrame) {
++  EXPECT_EQ(slots_for(0, 2), 0u);
++  EXPECT_EQ(slots_for(60, 1), 0u);
++  EXPECT_EQ(slots_for(60, 2), 1u);
++  EXPECT_EQ(slots_for(90, 2), 2u);
++  EXPECT_EQ(slots_for(120, 1), 1u);
++  EXPECT_EQ(slots_for(120, 2), 3u);
++  EXPECT_EQ(slots_for(144, 2), 3u);
++  EXPECT_EQ(slots_for(360, 2), 11u);
++  EXPECT_EQ(slots_for(360, 4), MaxInterpolatedFrames);
++  EXPECT_EQ(slots_for(59, 2), 0u);
++}
++
++TEST_F(FrameInterpolationTest, SwitchingTheGuestRateKeepsAllSlots) {
++  set_native_retraces(2);
++  for (int i = 0; i < 59; ++i) {
++    report_producer_paced(false);
++  }
++  set_native_retraces(1); // the misses belong to the old rate
++  report_producer_paced(true);
++  run_frame({});
++  AuroraFrameInterpolationDiagnostics diagnostics{};
++  get_frame_interpolation_diagnostics(diagnostics);
++  EXPECT_EQ(diagnostics.targetSamples, 1u);
++}
+ } // namespace
+ } // namespace aurora::gx

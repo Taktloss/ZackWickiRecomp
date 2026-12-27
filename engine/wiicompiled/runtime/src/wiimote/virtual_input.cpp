@@ -5,6 +5,7 @@
 #include "debug_rooms.h"
 #include "guest_abi/guest_region.h"
 #include "input_bindings.h"
+#include "late_pointer.h"
 #include "runtime_log.h"
 #include "virtual_bindings.h"
 #include "virtual_mouse.h"
@@ -519,6 +520,9 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     if (shake && nowUs - m_shakeUs >= SwingQueue::kStrokeUs) m_shakeUs = nowUs; // repeats while held
     const float nunchuk = m_shakeUs != 0 ? SwingQueue::Stroke(nowUs - m_shakeUs) : 0.0f;
     input.nunchuk.y += nunchuk;
+
+    LatePointer::Publish(input.pointerX, input.pointerY, input.pointerVisible,
+                         mouse.seen && input.pointerX == mouse.x && input.pointerY == mouse.y);
 
     // The motor runs for the given time only, so renew it while the game keeps it on.
     const bool wanted = rumble && PAD_HLE_RumbleEnabled();

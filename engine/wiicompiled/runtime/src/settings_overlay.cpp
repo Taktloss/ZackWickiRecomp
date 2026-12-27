@@ -15,6 +15,7 @@
 #include "debug_rooms.h"
 #include "guest_abi/guest_region.h"
 #include "input_bindings.h"
+#include "late_pointer.h"
 #include "motion_trick.h"
 #include "game_graphics_options.h"
 #include "hle_stubs.h"
@@ -115,22 +116,8 @@ bool g_audioMuted = RuntimeConfigFile::AudioMuted(false);
 int32_t g_muteHotkey = RuntimeConfigFile::MuteHotkey(SDL_SCANCODE_BACKSLASH);
 bool g_audioMixWorker = RuntimeConfigFile::AudioMixWorkerEnabled(true);
 bool g_attenuateMusicWhenMediaPlays = RuntimeConfigFile::AttenuateMusicWhenMediaPlays(false);
-int g_frameInterpolationMode = [] {
-    switch (RuntimeConfigFile::FrameInterpolationFps(0)) {
-    case 120:
-        return 1;
-    case 180:
-        return 2;
-    case 240:
-        return 3;
-    case 300:
-        return 4;
-    case 360:
-        return 5;
-    default:
-        return 0;
-    }
-}();
+// 0 like the screen, 1 off, then the listed rates (kPictureFps).
+int g_pictureFpsChoice = 0;
 int g_displayMode = [] {
     const std::string mode = RuntimeConfigFile::DisplayMode("windowed");
     if (mode == "borderless") {
@@ -228,14 +215,30 @@ constexpr std::array<ResolutionItem, 8> kResolutions = {{
     {"3x", "3x", 3.0f}, {"4x", "4x", 4.0f}, {"6x", "6x", 6.0f}, {"8x", "8x", 8.0f},
 }};
 
-constexpr std::array<uint32_t, 6> kFrameInterpolationTargetFps{0, 120, 180, 240, 300, 360};
+constexpr std::array<uint32_t, 8> kPictureFps{RuntimeConfigFile::kPictureFpsLikeScreen, 0, 60, 120, 180, 240, 300, 360};
+
+// Pictures per second, 0 for only those the game draws itself.
+uint32_t PictureFps() {
+    const uint32_t fps = kPictureFps[static_cast<size_t>(g_pictureFpsChoice)];
+    if (fps != RuntimeConfigFile::kPictureFpsLikeScreen) return fps;
+    const double screen = aurora_get_display_refresh_rate(); // 0 while unknown
+    return static_cast<uint32_t>(std::clamp(std::round(screen), 60.0, 360.0));
+}
+
+// Again now and then: the window may have moved to another screen.
+void ApplyPictureFps() {
+    const uint32_t fps = PictureFps();
+    if (fps == aurora_get_frame_interpolation_fps()) return;
+    GX_SYNC_INLINE();
+    aurora_set_frame_interpolation_fps(fps);
+}
 
 bool IsHighResolutionScale(float scale) {
     return std::fabs(scale - 6.0f) < 0.001f || std::fabs(scale - 8.0f) < 0.001f;
 }
 
 bool IsHighFrameRateMode() {
-    return kFrameInterpolationTargetFps[static_cast<size_t>(g_frameInterpolationMode)] > 60;
+    return kPictureFps[static_cast<size_t>(g_pictureFpsChoice)] > 60;
 }
 
 void SetResolutionScale(float scale) {
@@ -1164,8 +1167,10 @@ void DrawControlHints() {
     const ImVec2 size = ImGui::GetIO().DisplaySize;
     ImVec2 picture = size;
     if (RuntimeConfigFile::ForceAspectEnabled()) { // black bars around the picture
-        picture.x = std::min(picture.x, picture.y * 16.0f / 9.0f);
-        picture.y = std::min(picture.y, picture.x * 9.0f / 16.0f);
+        const float shown = aurora_get_present_aspect_ratio();
+        const float aspect = shown > 0 ? shown : 16.0f / 9.0f;
+        picture.x = std::min(picture.x, picture.y * aspect);
+        picture.y = std::min(picture.y, picture.x / aspect);
     }
     const ImVec2 min{(size.x - picture.x) * 0.5f, (size.y - picture.y) * 0.5f};
     control_hint::Draw(ImGui::GetBackgroundDrawList(), min, {min.x + picture.x, min.y + picture.y}, state, HintControls(), ImGui::GetTime());
@@ -1429,19 +1434,19 @@ void DrawGraphicsSettings() {
     setup_menu::Help(L("Leaves out the soft filter the Wii puts over the picture.", "L\xC3\xA4sst den Weichzeichner weg, den die Wii \xC3\xBC" "ber das Bild legt."));
 
     setup_menu::Section(L("Smoothness", "Fl\xC3\xBCssigkeit"));
-    if (setup_menu::Choice(L("Frames in between (experimental)", "Zwischenbilder (Versuch)"), &g_frameInterpolationMode,
-                           std::array{L("Off", "Aus"), "120 FPS", "180 FPS", "240 FPS", "300 FPS", "360 FPS"})) {
-        GX_SYNC_INLINE();
-        const uint32_t targetFps = kFrameInterpolationTargetFps[static_cast<size_t>(g_frameInterpolationMode)];
-        aurora_set_frame_interpolation_fps(targetFps);
-        RuntimeConfigFile::SetFrameInterpolationFps(targetFps);
+    if (setup_menu::Choice(L("Pictures per second", "Bilder pro Sekunde"), &g_pictureFpsChoice,
+                           std::array{L("Like the screen", "Wie der Bildschirm"), L("Original (30)", "Original (30)"), "60 FPS",
+                                      "120 FPS", "180 FPS", "240 FPS", "300 FPS", "360 FPS"})) {
+        ApplyPictureFps();
+        RuntimeConfigFile::SetPictureFps(kPictureFps[static_cast<size_t>(g_pictureFpsChoice)]);
         LimitResolutionForFrameRate();
         if (aurora_get_display_mode() == AURORA_DISPLAY_MODE_EXCLUSIVE) {
             // Re-apply exclusive mode so the display refresh tracks the new target.
             aurora_set_display_mode(AURORA_DISPLAY_MODE_EXCLUSIVE);
         }
     }
-    setup_menu::Help(L("Parts of the picture can look wrong with it.", "Teile des Bildes k\xC3\xB6nnen damit falsch aussehen."));
+    setup_menu::Help(L("The game always calculates 30 pictures per second in the stages. The pictures in between are added, the speed stays the same.",
+                       "Das Spiel rechnet in den Stufen immer 30 Bilder pro Sekunde. Die Bilder dazwischen kommen dazu, das Tempo bleibt gleich."));
     if (setup_menu::Toggle(L("Do not wait for shaders", "Nicht auf Shader warten"), &g_skipUnreadyPipelines)) {
         GX_SYNC_INLINE();
         aurora_set_skip_unready_pipelines(g_skipUnreadyPipelines);
@@ -1849,7 +1854,8 @@ void DrawRendererSection(double refreshRate, bool vsync) {
 void DrawFpsOverlay(float menuHeight) {
     AuroraPresentTiming presentTiming{};
     aurora_get_present_timing(&presentTiming);
-    const uint32_t targetFps = kFrameInterpolationTargetFps[static_cast<size_t>(g_frameInterpolationMode)];
+    if (g_presentedFrame % 64 == 0) ApplyPictureFps();
+    const uint32_t targetFps = PictureFps();
     const double refreshRate = aurora_get_display_refresh_rate();
     const bool interpolationInactive = targetFps > 60 && !aurora_display_shows_interpolation();
     static PacingWarning warning;
@@ -2173,9 +2179,11 @@ void InitializeRuntimeSettings() noexcept {
 #if defined(__APPLE__)
     aurora_set_metalfx_spatial(g_metalFxSpatialUpscaling);
 #endif
-    const uint32_t targetFps = kFrameInterpolationTargetFps[static_cast<size_t>(g_frameInterpolationMode)];
+    const auto fps = std::find(kPictureFps.begin(), kPictureFps.end(), RuntimeConfigFile::PictureFps());
+    g_pictureFpsChoice = fps == kPictureFps.end() ? 0 : static_cast<int>(fps - kPictureFps.begin());
     LimitResolutionForFrameRate();
-    aurora_set_frame_interpolation_fps(targetFps);
+    ApplyPictureFps();
+    Wiimote::LatePointer::Install();
     ApplyPictureFilter();
     aurora_set_disable_copy_filter(g_disableCopyFilter);
     aurora_set_skip_unready_pipelines(g_skipUnreadyPipelines);

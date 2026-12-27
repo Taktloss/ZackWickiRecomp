@@ -53,6 +53,8 @@ SPIELSTAND=nand_m3 VORSPULEN=44 TEMPO=4 WIICOMPILED_INPUT_SCRIPT="46:ROOM=0200" 
 WIICOMPILED_SHADER_WAIT= tools/run_game.sh foto 60   # Testlauf mit Setup-Menü vor dem Spielstart (sonst übersprungen)
 tools/test_setup_menu.sh                              # Bedienung des Setup-Menüs und Regeln der Erklärbilder ohne Spiel, wenige Sekunden
 tools/test_setup_menu.sh bilder                       # dazu Bilder beider Designs und der Erklärbilder nach work/navtest/bild
+tools/test_zwischenbilder.sh                          # Aurora-Tests der Zwischenbilder, ohne Spiel
+python3 tools/zeigerpruefung.py work/test_NAME        # offener Testlauf: Maus gegen gezeichneten Zeiger
 ./einrichten.sh <Disc>                                # alles auf einem fremden Rechner: prüfen, holen, übersetzen, bauen (README.md)
 python3 tools/live.py work/test_NAME ML M=0.4,-0.2 FOTO=x   # offenen Testlauf fernsteuern, Befehle im Dateikopf
 python3 tools/live.py work/test_NAME ROOM=0301         # im offenen Lauf in eine Stufe springen, ROOM=FFFF beendet die laufende

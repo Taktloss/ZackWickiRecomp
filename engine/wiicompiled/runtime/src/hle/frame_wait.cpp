@@ -3,6 +3,7 @@
 #include "memory.h"
 #include "ppc_runtime.h"
 #include "runtime_log.h"
+#include "virtual_mouse.h"
 
 #include <chrono>
 #include <cstdint>
@@ -69,6 +70,7 @@ extern "C" uint32_t FrameStillWaiting_ZackWiki(uint32_t wanted)
             s_reported = true;
             RT_LOG(RT_TAG_OS) << "end of frame: the 60 Hz alarm has not come for a second\n";
         }
+        Wiimote::Mouse::PumpWhileWaiting();
         std::this_thread::sleep_for(500us);
     }
     return 1;

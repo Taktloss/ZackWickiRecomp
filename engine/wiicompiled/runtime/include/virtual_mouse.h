@@ -22,4 +22,9 @@ struct State {
 void HandleEvent(const SDL_Event& event);
 State Read();
 
+// Motion counts as soon as SDL hears of it, not only when the runtime works through its events once per retrace.
+void WatchMotion();
+// Lets SDL hear of it. For waits on the thread that handles the events; does nothing before WatchMotion.
+void PumpWhileWaiting();
+
 } // namespace Wiimote::Mouse

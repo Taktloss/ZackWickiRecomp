@@ -3,6 +3,8 @@
 #include "input_bindings.h"
 #include "runtime_config.h"
 
+#include <aurora/aurora.h>
+
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
@@ -16,14 +18,13 @@
 namespace Wiimote::Mouse {
 namespace MouseDetail {
 
-constexpr float kPictureAspect = 16.0f / 9.0f;
-
 // The game looks at the buttons 30 times a second. A tap on a touch pad is shorter than that.
 constexpr Uint64 kShortestClickMs = 80;
 
 std::mutex g_mutex;
 State g_state;
 std::array<Uint64, 32> g_until{};
+bool g_watching = false;
 
 void Move(SDL_WindowID id, float x, float y) {
     int width = 0, height = 0;
@@ -31,8 +32,10 @@ void Move(SDL_WindowID id, float x, float y) {
     if (window == nullptr || !SDL_GetWindowSize(window, &width, &height) || width <= 0 || height <= 0) return;
     float pictureWidth = static_cast<float>(width), pictureHeight = static_cast<float>(height);
     if (RuntimeConfigFile::ForceAspectEnabled()) { // black bars around the picture
-        pictureWidth = std::min(pictureWidth, pictureHeight * kPictureAspect);
-        pictureHeight = std::min(pictureHeight, pictureWidth / kPictureAspect);
+        const float shown = aurora_get_present_aspect_ratio(); // 4:3 is a little wider than 4:3, as on a television
+        const float aspect = shown > 0 ? shown : 16.0f / 9.0f;
+        pictureWidth = std::min(pictureWidth, pictureHeight * aspect);
+        pictureHeight = std::min(pictureHeight, pictureWidth / aspect);
     }
     g_state.x = (2.0f * x - static_cast<float>(width)) / pictureWidth;
     g_state.y = (2.0f * y - static_cast<float>(height)) / pictureHeight;
@@ -78,6 +81,24 @@ State Read() {
         if (now < g_until[bit]) state.buttons |= 1u << bit;
     }
     return state;
+}
+
+void WatchMotion() {
+    static const bool added = SDL_AddEventWatch(
+        [](void*, SDL_Event* event) {
+            if (event->type == SDL_EVENT_MOUSE_MOTION) HandleEvent(*event);
+            return true;
+        },
+        nullptr);
+    g_watching = added;
+}
+
+void PumpWhileWaiting() {
+    static Uint64 s_last = 0;
+    const Uint64 now = SDL_GetTicks();
+    if (!g_watching || now - s_last < 2) return;
+    s_last = now;
+    SDL_PumpEvents();
 }
 
 } // namespace Wiimote::Mouse

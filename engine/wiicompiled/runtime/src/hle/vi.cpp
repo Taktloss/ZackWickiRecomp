@@ -11,6 +11,8 @@
 #include "runtime_log.h"
 #include "perf_stats.h"
 #include "late_tick_start.h"
+#include "virtual_mouse.h"
+#include "guest_abi/guest_region.h"
 
 #include <dolphin/vi.h>
 
@@ -525,6 +527,7 @@ void HoldUntil(Clock::time_point deadline) {
             // the wait are all delivered at once when the guest next reaches
             // idle, which the guest observes as AI slack jitter.
             Audio_HLE_PollDeferred();
+            Wiimote::Mouse::PumpWhileWaiting();
             continue;
         }
         SleepPreciselyUntil(deadline, true, kFinalSpinWindow);
@@ -552,6 +555,14 @@ uint32_t CurrentGuestThread() {
     return Fiber::GuestFiberManager::IsInitialized() ? Fiber::GuestFiberManager::GetCurrentGuestThread() : 0;
 }
 
+// How many retraces the game spends on one of its frames. Zack & Wiki keeps it as a setting: 0 in the title and
+// menus (60 frames a second), 1 in the stages (30).
+uint32_t NativeRetraces() {
+    constexpr uint32_t kZackFrameWait = 0x80636735;
+    if (::GuestRegion::Current() != ::GuestRegion::Id::Rtzp08) return 1;
+    return std::min<uint32_t>(Memory::Read8(kZackFrameWait), 3) + 1;
+}
+
 // Starts the next tick late enough that its controller read lands shortly before the retrace the
 // game will wait for. `retracesElapsed` describes the frame just sealed.
 void HoldForLateTickStart(uint32_t retracesElapsed) {
@@ -559,7 +570,7 @@ void HoldForLateTickStart(uint32_t retracesElapsed) {
     bool haveWork = false;
     {
         std::lock_guard<std::mutex> lock(s_lateTickMutex);
-        s_lateTickMissPenaltyMs = LateTickStart::NextMissPenalty(s_lateTickMissPenaltyMs, retracesElapsed >= 2);
+        s_lateTickMissPenaltyMs = LateTickStart::NextMissPenalty(s_lateTickMissPenaltyMs, retracesElapsed > NativeRetraces());
         haveWork = s_lateTickWork.P99(workP99Ms);
     }
     if (!haveWork) {
@@ -645,9 +656,12 @@ void VI_HLE_PresentFrame(bool presentedXfb, bool paceToRetrace) {
         // cadence, and zero only happens when production outruns VI. "Kept up" means <=1 retrace
         // elapsed; 2+ means a boundary was missed, so Aurora seals that frame without its interpolated
         // slots (a windowed backstop lowers the slot target only under sustained overload).
-        timing.missedRetrace = retracesElapsed > 1;
+        const uint32_t native = NativeRetraces();
+        // A game on two retraces counts them with its own timer, so now and then three pass and then one.
+        timing.missedRetrace = retracesElapsed > (native == 1 ? 1 : native + 1);
         timing.retracesElapsed = retracesElapsed;
         timing.slackMs = std::chrono::duration<float, std::milli>(paceDeadline - sequenceStart).count();
+        aurora_set_native_retraces(native);
         aurora_report_producer_paced(!timing.missedRetrace);
         // Stamp the sealed frame's presentation schedule so Aurora paces interpolated slots against
         // this same VI timeline. Anchor to the NEXT retrace boundary, not the period just produced,
@@ -657,11 +671,25 @@ void VI_HLE_PresentFrame(bool presentedXfb, bool paceToRetrace) {
         // monotonic: two frames sealed before lastRetrace advances would collide on one boundary and
         // burst-present, so a colliding anchor steps onto the next grid point instead of repeating it.
         uint64_t anchorNanos = baseNanos + intervalNanos;
-        if (s_lastPresentAnchorNanos != 0 && anchorNanos <= s_lastPresentAnchorNanos) {
-            anchorNanos = s_lastPresentAnchorNanos + intervalNanos;
+        uint64_t frameNanos = intervalNanos;
+        if (native == 1) {
+            if (s_lastPresentAnchorNanos != 0 && anchorNanos <= s_lastPresentAnchorNanos) {
+                anchorNanos = s_lastPresentAnchorNanos + intervalNanos;
+            }
+        } else {
+            // The game times such frames with its own 60 Hz alarm, at any phase to the retrace grid. A schedule on
+            // the grid would jump by a whole retrace now and then, so follow the game itself and smooth out how
+            // long each frame took. The lead covers those differences and the encoding.
+            constexpr uint64_t kAlarmNanos = 1'000'000'000 / 60, kLeadNanos = 5'000'000;
+            frameNanos = kAlarmNanos * native;
+            const uint64_t wanted = SteadyNanos() + kLeadNanos, next = s_lastPresentAnchorNanos + frameNanos;
+            const int64_t error = static_cast<int64_t>(wanted - next);
+            anchorNanos = std::abs(error) < static_cast<int64_t>(kAlarmNanos)
+                              ? next + static_cast<uint64_t>(error / 16)
+                              : wanted;
         }
         s_lastPresentAnchorNanos = anchorNanos;
-        aurora_set_present_schedule(anchorNanos, intervalNanos);
+        aurora_set_present_schedule(anchorNanos, frameNanos);
     } else {
         // Retrace-context presents (VI black, boot) have no display period of
         // their own to subdivide; present as soon as the frame is ready. The

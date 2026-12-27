@@ -5,7 +5,32 @@
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
-**Meilenstein M6:** vom Prüfer angenommen (Commit `6f02523`, nach einer Ablehnung). M7 wartet auf das OK des Nutzers.
+**Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
+**Meilenstein M7:** gebaut, wartet auf die Abnahme durch den Prüfer.
+
+## M7, geprüft (selbst ausgeführt, 27.12.2026)
+Alles im Testlauf ohne Fenster (gamescope, Radeon RX 9070 XT, 4 Kerne). **Nicht auf einem echten Bildschirm, nicht auf einem Steam Deck**
+- **Takt des Spiels:** Titel 60 Bilder je Sekunde, Speichermenü und Stufen 30. Die übernommenen Zwischenbilder waren für ein 60er Spiel gebaut
+  und verwarfen hier jedes Zwischenbild. Jetzt gemessen in 2/0: „60“ → 59,9 Ausgaben je Sekunde, „120“ → 119,8 (Abstand im Mittel 8,34 ms,
+  Streuung 1,14 ms), „360“ → 350 bis 356
+- **Tempo gleich:** drei Läufe nebeneinander mit 30, 60 und 120, je 20 s: Spieluhr 59,90/59,95/59,90, Bildtakte 60,00, Spielbilder 30,00 je Sekunde
+- **Rätsel gleich:** gleiche Eingaben an der Palme in 2/0, Zustandswechsel auf 1 Spieltakt gleich; Baum in 1/2 mit der Maus gefällt nach
+  211/210/211 Takten. Losschütteln am Anfang von 1/2 in allen drei Läufen. **Andere Rätsel nicht verglichen**
+- **Überlast** (zwei Läufe, 4-fach, 360 gefordert, Grafikkarte 95 %): Es fallen Zwischenbilder weg (rund 304 je Sekunde), das Spiel bleibt bei 30,00
+- **Zeiger** wird in jedem Bild neu gezeichnet, dort wo die Maus gerade ist (142 neue Stellen in 217 Bildern, das Spiel selbst liefert 43).
+  Lichtfleck am Boden, HUD und 2D-Menüs bewegen sich weiter mit 30
+- **Zeiger gegen Maus** (`tools/zeigerpruefung.py`, je 5 Stellen): 16:9, 21:9 mit Balken, 21:9 gestreckt und 4:3 auf 1 bis 2 Pixel.
+  **Dabei gefunden und behoben:** In 4:3 lief der Zeiger senkrecht 1,28-mal zu weit, gemessen bis 57 Pixel daneben (Fehler von vor M7). Auch die Erklärbilder
+  rechneten in 4:3 mit 16:9, jetzt an der Palme in 2/0 richtig gesehen
+- **Auflösung:** 1x, 2x und 4x mit 120, 8x mit SMAA mit 60 Bildern je Sekunde bei 2560×1440, Bilder angesehen, sauber. FSR 1 bei 21:9 gesehen.
+  3x und 6x nicht einzeln angesehen; MSAA gibt es nicht im Menü, nur SMAA
+- **Flackern:** 8 s bei 120 mit Laufen gefilmt, 902 Bilder. 22 auffällige, die angesehenen zeigen den Lichtfleck, der nach einem Maussprung nachgleitet
+- **Umschalten** im laufenden Spiel über F10 → BILD: 60, Original, Wie der Bildschirm, 360, 300, wirkt sofort
+- Aurora-Tests 21 von 21 (`tools/test_zwischenbilder.sh`), Menütest, Konfigurationstest, 95 Werkzeugtests. Windows gebaut und unter Wine bis zum
+  Titelbild gestartet, Bildrate dort nicht gemessen
+- **Bekannte Grenze:** Unter X11 meldet SDL keine Bildschirmrate, wenn der Pixeltakt über 2147 MHz liegt (Überlauf in `SDL_x11modes.c`, gesehen bei
+  2560×1440 mit 480 Hz, etwa ab 4K mit 240 Hz). „Wie der Bildschirm“ nimmt dann 60; eine feste Zahl wählen hilft
+- **Offen:** 90 und 144 Hz (nicht durch 30 teilbar), VRR, echter Bildschirm, Steam Deck, Gefühl der Maus
 
 ## M6, geprüft (selbst ausgeführt, 27.12.2026)
 - **Menü** neu: Piratenlook (Holz, Pergament, Zeichnung und Logo zur Laufzeit von der eigenen Disc) und schlichtes modernes Design, wählbar unter
