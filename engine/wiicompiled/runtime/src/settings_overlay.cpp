@@ -1203,6 +1203,9 @@ void DrawRemoteBindings() {
                      : layout == kPull ? L("Mouse: points, left A, right B. Hold the left button and pull to swing. The wheel turns, E shakes. Gamepad: right stick swings, L3 with the left stick tilts.",
                                            "Maus: zeigt, links A, rechts B. Linke Taste halten und ziehen schwingt. Das Rad dreht, E sch\xC3\xBCttelt. Gamepad: rechter Stick schwingt, L3 mit dem linken Stick neigt.")
                                        : L("What you changed below. It is kept when you choose another layout.", "Was du unten ge\xC3\xA4ndert hast. Bleibt gespeichert, wenn du eine andere Vorlage w\xC3\xA4hlst."));
+    if (layout != kOwn && HasOwn()) {
+        setup_menu::Note(L("Changing the swing or a key replaces your own layout.", "Wer das Schwingen oder eine Taste \xC3\xA4ndert, ersetzt damit die gespeicherte eigene Belegung."));
+    }
     int swing = SwingWithA() ? 0 : 1;
     if (setup_menu::Choice(L("Swinging with the mouse", "Schwingen mit der Maus"), &swing,
                            std::array{L("Hold A and pull", "A halten und ziehen"), L("Hold the tilt key", "Neige-Taste halten")})) {
@@ -1216,9 +1219,6 @@ void DrawRemoteBindings() {
     setup_menu::Section(L("Keys, mouse and gamepad", "Tasten, Maus und Gamepad"));
     setup_menu::Note(L("Choose a field, then press what you want there. Left and middle: keyboard or mouse. Right: gamepad.",
                        "Ein Feld w\xC3\xA4hlen, dann dr\xC3\xBC" "cken, was dort hin soll. Links und Mitte: Tastatur oder Maus. Rechts: Gamepad."));
-    if (layout != kOwn && HasOwn()) {
-        setup_menu::Note(L("Changing a key here replaces your own layout.", "Wer hier eine Taste \xC3\xA4ndert, ersetzt damit die gespeicherte eigene Belegung."));
-    }
     DrawRemoteBindingRows(false);
     setup_menu::Section(L("Feel", "Gef\xC3\xBChl"));
     float pull = std::round(Wiimote::Bindings::PullDistance() * 100.0f);

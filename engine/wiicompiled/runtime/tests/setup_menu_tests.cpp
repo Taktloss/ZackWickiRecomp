@@ -66,6 +66,7 @@ constexpr std::array<setup_menu::Page, 4> kPages{{
 int g_page = setup_menu::kHome;
 bool g_beforeGame = false;
 setup_menu::Action g_action{};
+bool g_prompt = false; // like the question for a new key
 
 void Frame(bool opened = false) {
     ImGui::NewFrame();
@@ -74,6 +75,11 @@ void Frame(bool opened = false) {
         const std::array<setup_menu::Status, 3> status{{{L("GAME", "SPIEL"), "Zack & Wiki (Europa)"}, {L("CONTROLS", "STEUERUNG"), "Maus und Tastatur"}, {"SHADER", "Bereit"}}};
         const auto action = setup_menu::Draw(kPages, g_page, opened, g_beforeGame, {}, status);
         if (action != setup_menu::Action::None) g_action = action;
+        if (g_prompt && !ImGui::IsPopupOpen("prompt")) ImGui::OpenPopup("prompt");
+        if (ImGui::BeginPopupModal("prompt")) {
+            if (!g_prompt) ImGui::CloseCurrentPopup();
+            ImGui::EndPopup();
+        }
     }
     ImGui::Render();
 }
@@ -359,6 +365,18 @@ int main(int argc, char** argv) {
         Press(ImGuiKey_GamepadFaceDown);
         Check(g_action == setup_menu::Action::Close, "where B leaves the first entry marked, and A starts the game");
         g_beforeGame = false;
+
+        for (const int late : {0, 1, 2, 3}) { // ImGui may see B only after the prompt has closed
+            Open(1);
+            Press(ImGuiKey_DownArrow);
+            const ImGuiID marked = ImGui::GetCurrentContext()->NavId;
+            g_prompt = true;
+            Frames(4);
+            g_prompt = false;
+            Frames(late);
+            Press(ImGuiKey_GamepadFaceRight);
+            Check(g_page == 1 && marked != 0 && ImGui::GetCurrentContext()->NavId == marked, "B as the new key leaves the line marked");
+        }
 
         // The mouse and the keys share one cursor.
         Open(0);

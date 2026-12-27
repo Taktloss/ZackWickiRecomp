@@ -5,7 +5,7 @@
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
-**Meilenstein M6:** einmal vom Prüfer abgelehnt, Mängel behoben, Nachprüfung steht aus.
+**Meilenstein M6:** vom Prüfer angenommen (Commit `6f02523`, nach einer Ablehnung). M7 wartet auf das OK des Nutzers.
 
 ## M6, geprüft (selbst ausgeführt, 27.12.2026)
 - **Menü** neu: Piratenlook (Holz, Pergament, Zeichnung und Logo zur Laufzeit von der eigenen Disc) und schlichtes modernes Design, wählbar unter
@@ -33,6 +33,9 @@
   (`--trotzdem` erzwingt sie), eine neu genannte Disc wird wirklich gelesen, auch mit relativem Pfad. Erklärbilder wechseln mit jedem Knopf und
   Stick zum Gamepad und mit der Maus zurück. Q belegen blättert nicht mehr um, Escape führt zurück auf EINSTELLUNGEN
 - Es gibt nur einen Platz für die eigene Belegung: Wer eine Vorlage ändert, ersetzt sie. Das steht jetzt im Menü
+- **Nach der Abnahme noch behoben**, selbst nachgestellt, nicht noch einmal vom Prüfer angesehen: B als neue Taste lässt die Markierung stehen
+  (Test vorher rot), eine schon vor dem Menü gehaltene Maustaste schwingt nicht (gemessen), der Hinweis zur eigenen Belegung nennt auch das Schwingen,
+  `einrichten.sh` räumt Reste eines abgebrochenen Lesens weg und zeigt den Fehlertext auch bei großem Protokoll
 
 ## M5, geprüft (selbst ausgeführt, 27.12.2026)
 - **Durchgespielt:** 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0: die Linse mit Testbefehlen für den Winkel)

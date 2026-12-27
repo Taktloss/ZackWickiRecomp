@@ -78,7 +78,7 @@ schritt() { # Name, Befehl …
   NR=$((NR + 1)); local AB=$SECONDS; printf '[%d/7] %s … ' "$NR" "$1"; echo "=== $1" >> "$LOG"; shift
   if ! nice -n 10 bash -euo pipefail -c "$1" >> "$LOG" 2>&1; then
     # Nur dieser Schritt, und wenn er selbst sagt, was los ist, nur das
-    echo "FEHLER"; echo; local TEXT; TEXT=$(tac "$LOG" | sed '/^=== /q' | tac | tail -n +2)
+    echo "FEHLER"; echo; local TEXT; TEXT=$(awk '/^=== /{t="";next} {t=t $0 "\n"} END{printf "%s",t}' "$LOG")
     grep -A3 '^Fehler: ' <<< "$TEXT" | cut -c1-600 || tail -n 15 <<< "$TEXT" | cut -c1-300
     ende "Das ganze Protokoll steht in $LOG"
   fi
@@ -128,7 +128,7 @@ schritt 'Werkzeuge bauen' '
   dotnet build engine/wiicompiled/translator/src/Translator.Cli/Translator.Cli.csproj -c Release -p:NuGetAudit=false'
 schritt 'Disc lesen und prüfen' '
   [ -n "$DISC" ] || { echo "Schon gelesen: work/disc"; exit 0; }
-  rm -rf work/disc.neu
+  rm -rf work/disc.neu work/disc.neu.*   # auch Reste eines abgebrochenen Laufs
   MELDUNG=$(python3 tools/disc.py "$DISC" work/disc.neu 2>&1) || { echo "$MELDUNG"; exit 1; }
   echo "$MELDUNG"
   if grep -q "^WARNUNG" <<< "$MELDUNG" && [ -z "$TROTZDEM" ]; then

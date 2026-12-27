@@ -246,6 +246,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     uint64_t controls = 0;
     VirtualInput input;
     SDL_Gamepad* pad = Pad(nowUs);
+    const auto pulling = [&] { return SwingWithA() && (m_stale & RemoteButton::A) == 0 && IsMouseButtonFor(RemoteButton::A); };
     float swingX = 0, swingY = 0, aimX = 0, aimY = 0, padX = 0, padY = 0; // padY: down is positive
     if (const uint32_t count = InputBindings::InputBlockCount(); InputBindings::InputBlocked() || count != m_blockCount) {
         m_blockCount = count;
@@ -416,7 +417,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
             else m_padCircle.Reset();
             pose.roll = 90.0f + m_heldRoll;
             pose.pitch = 0.0f;
-        } else if (SwingWithA() && IsMouseButtonFor(RemoteButton::A)) { // pulling, see below: it keeps the lean it has
+        } else if (pulling()) { // pulling, see below: it keeps the lean it has
             m_heldX = mouse.x - m_leanX;
             m_heldY = mouse.y - m_leanY;
         } else {
@@ -473,7 +474,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     // Pulling with the mouse button for A held is a swing in that direction, one for each stretch of the way.
     // In the other layout the key for tilting does it, and only a quick pull is a swing.
     const bool withA = SwingWithA();
-    if (!mouse.seen || !(withA ? IsMouseButtonFor(RemoteButton::A) : (controls & kTiltByHand) != 0)) {
+    if (!mouse.seen || !(withA ? pulling() : (controls & kTiltByHand) != 0)) {
         m_dragging = false;
         m_way.clear();
     } else if (!m_dragging || !withA) {

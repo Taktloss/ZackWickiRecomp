@@ -627,6 +627,8 @@ Action Draw(std::span<const Page> pages, int& page, bool justOpened, bool before
             if (s_focusFirst) {
                 ImGui::SetWindowFocus();
                 ImGui::SetScrollY(0);
+            } else if (!prompt && !ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) {
+                ImGui::SetWindowFocus(); // ImGui took B as "leave the page" too: back to the line that was marked
             }
             pages[static_cast<size_t>(page)].draw();
         }
