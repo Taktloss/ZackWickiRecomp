@@ -10,6 +10,8 @@ void InitializeRuntimeSettings() noexcept;
 void HandleEvents(const AuroraEvent* events) noexcept;
 void Draw() noexcept;
 bool StartupScreenVisible() noexcept;
+void OpenStartMenu() noexcept; // the setup menu before the game starts, unless it is switched off
+bool StartMenuOpen() noexcept;
 bool BootShadersReady() noexcept; // nothing left to compile, or it took too long
 void NotifyStrapInputAccepted() noexcept;
 void AdvancePresentedFrame() noexcept;

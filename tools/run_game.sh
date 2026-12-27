@@ -3,10 +3,10 @@
 # run_game.sh [Sekunden, nach denen es beendet wird]; Ausgabe zusaetzlich in work/run/letzter_lauf.log
 # PROGRAMMORDNER=ORDNER: anderes gebautes Programm als work/build-game
 # run_game.sh foto SEK [SEK ...]: ohne Fenster (gamescope) und stumm, Bilder nach SEK Sekunden in work/run/bild_SEK.png
-#   Eigener Ordner work/test mit frischem Speicherstand (Kopie von work/run/nand_grund); der Spielstand in work/run/nand
+#   Eigener Ordner work/test mit leerem Speicher; der Spielstand in work/run/nand
 #   bleibt unberuehrt. Ausgabe in work/test/lauf.log, Prozessnummer in work/test/pid
 #   TESTORDNER=work/test_NAME: mehrere Laeufe nebeneinander, Bilder und Protokoll liegen dann alle in diesem Ordner
-#   SPIELSTAND=ORDNER: anderer Speicherstand als Vorlage (Ordner in work/run)
+#   SPIELSTAND=ORDNER: Speicherstand als Vorlage (Ordner in work/run); SPIELSTAND=behalten: der vom letzten Lauf dieses Testordners
 #   VORSPULEN=SEK: bis zu dieser Spielsekunde schneller (TEMPO, sonst 4), Bilder und Tastenplan zaehlen weiter in Spielsekunden
 cd "$(dirname "$0")/.."
 HEIM=$PWD/work/run
@@ -37,9 +37,15 @@ if [ "${1:-}" = foto ]; then
   shift
   [[ "$*" =~ ^[0-9]+(\ [0-9]+)*$ ]] || { echo "foto: nur ganze Sekunden, zum Beispiel: foto 5 9"; exit 2; }
   # Frischer Speicherstand fuer jeden Testlauf
-  STAND=work/run/${SPIELSTAND:-nand_grund}
-  [ -z "${SPIELSTAND:-}" ] || [ -d "$STAND" ] || { echo "Spielstand fehlt: $STAND"; exit 2; }
-  [ -d "$STAND" ] && rsync -a --delete "$STAND/" "$HEIM/nand/"
+  if [ "${SPIELSTAND:-}" != behalten ]; then
+    if [ -n "${SPIELSTAND:-}" ]; then
+      STAND=work/run/$SPIELSTAND
+      [ -d "$STAND" ] || { echo "Spielstand fehlt: $STAND"; exit 2; }
+    else
+      STAND=$(mktemp -d); trap 'rmdir "$STAND"' EXIT
+    fi
+    rsync -a --delete "$STAND/" "$HEIM/nand/"
+  fi
   export EXE HEIM ZEITEN="$*" ZIEL=$PWD/work/run
   [ "$ORDNER" = work/test ] || ZIEL=$HEIM
   export ZIEL WIICOMPILED_NO_FATAL_POPUP=1
@@ -65,8 +71,9 @@ if [ "${1:-}" = foto ]; then
       LD_PRELOAD="$RAFFER" "$EXE" & P=$!; T=0; echo $P > "$HEIM/pid"
       for S in $ZEITEN; do
         N=$(echt "$S"); W=$((N - T)); T=$N
-        sleep "$((W / 1000)).$(printf %03d $((W % 1000)))"
-        kill -0 $P 2>/dev/null || break
+        # Endet das Spiel vorher, nicht weiter warten
+        sleep "$((W / 1000)).$(printf %03d $((W % 1000)))" & S1=$!
+        wait -n $P $S1; kill -0 $P 2>/dev/null || { kill $S1; break; }
         gamescopectl screenshot "$ZIEL/bild_$S.png"
       done
       sleep 2; kill -9 $P 2>/dev/null; wait $P; echo "Spiel beendet, Code $? (137 = vom Skript beendet)"'

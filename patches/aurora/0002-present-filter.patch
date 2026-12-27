@@ -1,0 +1,67 @@
+diff --git a/cmake/aurora_core.cmake b/cmake/aurora_core.cmake
+index f9c1ee6..6d33fc4 100644
+--- a/cmake/aurora_core.cmake
++++ b/cmake/aurora_core.cmake
+@@ -89,6 +89,7 @@ if (AURORA_ENABLE_GX)
+     target_sources(aurora_core PRIVATE
+             lib/webgpu/gpu.cpp
+             lib/webgpu/gpu_cache.cpp
++            ${MKW_AURORA_EXTRA_SOURCES}
+             lib/webgpu/gpu_prof.cpp
+             lib/gfx/presentation.cpp
+             lib/dawn/BackendBinding.cpp
+diff --git a/lib/aurora.cpp b/lib/aurora.cpp
+index 2256832..72f4f01 100644
+--- a/lib/aurora.cpp
++++ b/lib/aurora.cpp
+@@ -614,7 +614,10 @@ void end_frame_gx(imgui::DrawData imguiDrawData) noexcept {
+         } else {
+           presentBindGroup = upscale_presentation(encoder, presentSource, viewport, metalfxEnabled);
+           if (!presentBindGroup) {
+-            const auto& resampledSource = webgpu::resample_present_source(encoder, viewport, presentSource);
++            const auto presentFilter = webgpu::g_presentFilter.load(std::memory_order_acquire);
++            const auto& resampledSource = presentFilter != nullptr
++                                              ? presentFilter(encoder, viewport, presentSource)
++                                              : webgpu::resample_present_source(encoder, viewport, presentSource);
+             presentBindGroup = webgpu::create_copy_bind_group(resampledSource);
+           }
+         }
+diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
+index f4d6a4e..aa707d4 100644
+--- a/lib/webgpu/gpu.cpp
++++ b/lib/webgpu/gpu.cpp
+@@ -1209,6 +1209,9 @@ void shutdown() {
+   g_initialized = false;
+   gfx::gpu_synchronize();
+   gpu_prof::shutdown();
++  if (g_presentFilterShutdown != nullptr) {
++    g_presentFilterShutdown();
++  }
+   g_CopyBindGroupLayout = {};
+   g_CopyPipeline = {};
+   g_CopyDimmedPipeline = {};
+diff --git a/lib/webgpu/gpu.hpp b/lib/webgpu/gpu.hpp
+index e0163bf..7bf1750 100644
+--- a/lib/webgpu/gpu.hpp
++++ b/lib/webgpu/gpu.hpp
+@@ -6,6 +6,7 @@
+ #include "wgpu.hpp"
+ 
+ #include <array>
++#include <atomic>
+ #include <cstdint>
+ #include <string_view>
+ 
+@@ -85,6 +86,12 @@ Viewport calculate_present_viewport_for_aspect(uint32_t surface_width, uint32_t
+                                                float content_aspect) noexcept;
+ const TextureWithSampler& resample_present_source(const wgpu::CommandEncoder& encoder, const Viewport& viewport,
+                                                   const TextureWithSampler& source);
++// Optional replacement for resample_present_source, called on the render worker.
++using PresentFilter = const TextureWithSampler& (*)(const wgpu::CommandEncoder& encoder, const Viewport& viewport,
++                                                    const TextureWithSampler& source);
++inline std::atomic<PresentFilter> g_presentFilter{nullptr};
++// Releases the filter's GPU objects before the device goes away.
++inline void (*g_presentFilterShutdown)() = nullptr;
+ void draw_clear(const wgpu::RenderPassEncoder& pass, bool clearColor, bool clearAlpha, bool clearDepth,
+                 const Vec4<float>& clearColorValue, float clearDepthValue);
+ 

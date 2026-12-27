@@ -350,7 +350,11 @@ else()
     endif()
 
     # Isolate aurora build products to a subdirectory under the main build dir.
+    set(MKW_AURORA_EXTRA_SOURCES "${CMAKE_CURRENT_LIST_DIR}/src/present_filter.cpp")
     add_subdirectory(${MKW_AURORA_DIR} ${CMAKE_BINARY_DIR}/aurora-build EXCLUDE_FROM_ALL)
+    # Only possible once the directory is known.
+    set_source_files_properties(${MKW_AURORA_EXTRA_SOURCES} DIRECTORY "${MKW_AURORA_DIR}" PROPERTIES
+        INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/include;${MKW_AURORA_DIR}/lib")
     set(CMAKE_DISABLE_PRECOMPILE_HEADERS OFF)
     if(APPLE AND NOT has_jthread)
         target_compile_definitions(aurora_core PRIVATE _LIBCPP_ENABLE_EXPERIMENTAL)
@@ -414,6 +418,8 @@ endif()
 # a registration file is silently never compiled and never errors. The stale-glob
 # failure mode is worth far more than the milliseconds.
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
+# Compiled into Aurora, see MKW_AURORA_EXTRA_SOURCES.
+list(FILTER SOURCES EXCLUDE REGEX "/present_filter\\.cpp$")
 if(MKW_PLATFORM_MACOS)
     list(REMOVE_ITEM SOURCES "${CMAKE_CURRENT_LIST_DIR}/src/guest_flat_memory.cpp")
     if(MKW_PLATFORM_MACOS_ARM64)

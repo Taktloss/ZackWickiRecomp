@@ -50,6 +50,8 @@ WIICOMPILED_INPUT_SCRIPT="8:A" tools/run_game.sh foto 15 60   # ohne Fenster, Bi
 tools/build_and_photo.sh 5 10                         # bauen, starten, Bilder, Protokollauszug
 WIICOMPILED_INPUT_SCRIPT="4:A" tools/flicker.sh 22  # dichte Bildfolge auf Flackern prüfen
 SPIELSTAND=nand_m3 VORSPULEN=44 TEMPO=4 WIICOMPILED_INPUT_SCRIPT="46:ROOM=0200" tools/run_game.sh foto 60   # vorspulen; Stufensprung (hex Gebiet, Nummer), wirkt erst in einer laufenden Stufe
+WIICOMPILED_SHADER_WAIT= tools/run_game.sh foto 60   # Testlauf mit Setup-Menü vor dem Spielstart (sonst übersprungen)
+tools/test_setup_menu.sh                              # Bedienung des Setup-Menüs ohne Spiel, wenige Sekunden
 python3 tools/live.py work/test_NAME ML M=0.4,-0.2 FOTO=x   # offenen Testlauf fernsteuern, Befehle im Dateikopf
 python3 tools/mem.py work/test_NAME 0x80625534 4      # Spielspeicher eines offenen Testlaufs lesen
 python3 tools/tonpruefung.py work/test_ton/ton.raw 32000   # Mitschnitt (WIICOMPILED_AUDIO_RECORD=DATEI) auf Lücken prüfen

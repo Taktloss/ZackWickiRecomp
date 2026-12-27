@@ -1,6 +1,9 @@
+#include "virtual_bindings.h"
 #include "settings_overlay.h"
 #include "virtual_mouse.h"
 #include "settings_scale.h"
+#include "present_filter.h"
+#include "setup_menu.h"
 #include "gx_worker.h"
 #include "audio_backend.h"
 #include "aurora_events.h"
@@ -83,6 +86,11 @@ const char* GraphicsApiDisplayName() {
 }
 
 bool g_topBarVisible = false;
+int g_setupPage = 0;
+bool g_setupOpened = false;
+bool g_popupOpen = false;
+std::atomic_bool g_startMenu = false; // the menu is up before the game has started
+bool g_startMenuWanted = RuntimeConfigFile::Get().startMenu.value_or(true);
 bool g_exitPromptOpen = false;
 bool g_restartPromptOpen = false;
 bool g_rumbleEnabled = RuntimeConfigFile::RumbleEnabled(true);
@@ -125,6 +133,9 @@ int g_displayMode = [] {
     return static_cast<int>(AURORA_DISPLAY_MODE_WINDOWED);
 }();
 bool g_skipUnreadyPipelines = RuntimeConfigFile::SkipUnreadyPipelines();
+bool g_smaa = RuntimeConfigFile::Get().smaa.value_or(false);
+bool g_fsr1 = RuntimeConfigFile::Get().fsr1.value_or(false);
+float g_sharpness = RuntimeConfigFile::Get().sharpness.value_or(0.0f);
 bool g_vsync = RuntimeConfigFile::Vsync();
 bool g_disableCopyFilter = RuntimeConfigFile::DisableCopyFilter(true);
 bool g_showFps = RuntimeConfigFile::ShowFps(true);
@@ -273,6 +284,8 @@ void SetTopBarVisible(bool visible) {
         return;
     }
     g_topBarVisible = visible;
+    g_setupOpened = visible;
+    if (!visible) g_startMenu.store(false, std::memory_order_release);
 }
 
 void ApplyConfiguredMappings() {
@@ -465,7 +478,7 @@ const char* KeyBindingName(int scancode) {
     }
 }
 
-enum class RebindKind { KeyboardButton, KeyboardAxis, Controller, MuteHotkey };
+enum class RebindKind { KeyboardButton, KeyboardAxis, Controller, MuteHotkey, RemoteKey, RemotePad };
 struct RebindState {
     bool active = false;
     bool openPopup = false;
@@ -482,6 +495,18 @@ struct RebindState {
     std::array<bool, SDL_GAMEPAD_AXIS_COUNT> axesReady{};
 } g_rebind;
 
+// The virtual remote listens to the first gamepad.
+SDL_Gamepad* FirstGamepad() {
+    int count = 0;
+    SDL_JoystickID* ids = SDL_GetGamepads(&count);
+    SDL_Gamepad* pad = nullptr;
+    for (int i = 0; ids != nullptr && i < count && pad == nullptr; ++i) pad = SDL_GetGamepadFromID(ids[i]);
+    SDL_free(ids);
+    return pad;
+}
+
+bool IsRemote(RebindKind kind) { return kind == RebindKind::RemoteKey || kind == RebindKind::RemotePad; }
+
 void BeginRebind(RebindKind kind, uint16_t target, const char* label, bool secondary = false) {
     g_rebind = {};
     g_rebind.active = true;
@@ -497,8 +522,8 @@ void BeginRebind(RebindKind kind, uint16_t target, const char* label, bool secon
     std::copy_n(keys, std::min(count, static_cast<int>(g_rebind.keys.size())), g_rebind.keys.begin());
     g_rebind.mouse = SDL_GetMouseState(nullptr, nullptr);
     const int index = PADGetIndexForPort(g_rebind.port);
-    if (kind == RebindKind::Controller && index >= 0) {
-        if (auto* pad = PADGetSDLGamepadForIndex(index)) {
+    if (kind == RebindKind::RemotePad || (kind == RebindKind::Controller && index >= 0)) {
+        if (auto* pad = kind == RebindKind::RemotePad ? FirstGamepad() : PADGetSDLGamepadForIndex(index)) {
             g_rebind.instance = SDL_GetGamepadID(pad);
             for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i)
                 g_rebind.buttons[i] = SDL_GetGamepadButton(pad, static_cast<SDL_GamepadButton>(i));
@@ -510,6 +535,12 @@ void BeginRebind(RebindKind kind, uint16_t target, const char* label, bool secon
 
 void CompleteRebind(uint32_t value) {
     const auto& capture = g_rebind;
+    if (IsRemote(capture.kind)) { // target is action * 4 + slot
+        Wiimote::Bindings::Set(capture.target / 4, static_cast<Wiimote::Bindings::Slot>(capture.target % 4),
+                               static_cast<int>(value));
+        g_rebind.active = false;
+        return;
+    }
     if (capture.kind == RebindKind::Controller) {
         const int index = PADGetIndexForPort(capture.port);
         auto* pad = index >= 0 ? PADGetSDLGamepadForIndex(index) : nullptr;
@@ -558,24 +589,32 @@ void DrawRebindPrompt() {
     }
     if (g_rebind.active) {
         ImGui::Text("Rebind: %s", g_rebind.label.c_str());
-        ImGui::TextUnformatted(g_rebind.kind == RebindKind::Controller
+        const bool remote = IsRemote(g_rebind.kind);
+        const bool gamepad = g_rebind.kind == RebindKind::Controller || g_rebind.kind == RebindKind::RemotePad;
+        ImGui::TextUnformatted(g_rebind.kind == RebindKind::RemoteKey
+            ? "Press a key, click a mouse button or turn the wheel."
+            : g_rebind.kind == RebindKind::RemotePad
+            ? (g_rebind.instance == 0 ? "No gamepad connected." : "Press a gamepad button or pull a trigger.")
+            : g_rebind.kind == RebindKind::Controller
             ? "Press a controller button, pull a trigger, or move a stick."
             : g_rebind.kind == RebindKind::MuteHotkey
                 ? "Press a keyboard key."
                 : "Press a keyboard key or click a mouse button.");
-        ImGui::TextUnformatted("Release any held input first. Backspace or Delete clears the mapping.");
+        ImGui::TextUnformatted("Release any held input first. The button below clears the mapping.");
         ImGui::TextUnformatted("Escape can be bound. F10 is reserved for settings.");
         const float remaining = std::chrono::duration<float>(g_rebind.deadline - Clock::now()).count();
-        ImGui::Text("Unmapped in %d seconds", std::max(0, static_cast<int>(std::ceil(remaining))));
+        ImGui::Text(remote ? "Stays as it is in %d seconds" : "Unmapped in %d seconds", std::max(0, static_cast<int>(std::ceil(remaining))));
         const bool clear = ImGui::Button("Clear mapping");
         ImGui::SameLine();
         if (ImGui::Button("Cancel")) g_rebind.active = false;
         // UI clicks must not become mouse bindings (buttons activate on release).
         const bool overControl = ImGui::IsAnyItemHovered();
-        if (g_rebind.active && (clear || remaining <= 0.0f)) {
+        if (g_rebind.active && remote && !clear && remaining <= 0.0f) {
+            g_rebind.active = false;
+        } else if (g_rebind.active && (clear || remaining <= 0.0f)) {
             CompleteRebind(g_rebind.kind == RebindKind::Controller ? PAD_NATIVE_BUTTON_DISABLED
                                                                   : static_cast<uint32_t>(PAD_KEY_INVALID));
-        } else if (g_rebind.active && SDL_GetKeyboardFocus() != nullptr && g_rebind.kind != RebindKind::Controller) {
+        } else if (g_rebind.active && SDL_GetKeyboardFocus() != nullptr && !gamepad) {
             int count = 0;
             const bool* keys = SDL_GetKeyboardState(&count);
             for (int i = 1; i < std::min(count, static_cast<int>(SDL_SCANCODE_COUNT)) && g_rebind.active; ++i) {
@@ -583,11 +622,13 @@ void DrawRebindPrompt() {
                 g_rebind.keys[i] = keys[i];
             }
             const uint32_t mouse = SDL_GetMouseState(nullptr, nullptr);
+            constexpr int kImGuiButton[] = {0, 2, 1, 3, 4}; // SDL counts left, middle, right
             for (int i = 1; i <= 5 && g_rebind.active; ++i)
                 if (!overControl && g_rebind.kind != RebindKind::MuteHotkey &&
-                    (mouse & ~g_rebind.mouse & (1u << (i - 1))) != 0) CompleteRebind(static_cast<uint32_t>(-i - 1));
+                    // A tap can be over before this looks at the button, ImGui counts it from the events.
+                    ((mouse & ~g_rebind.mouse & (1u << (i - 1))) != 0 || ImGui::IsMouseClicked(kImGuiButton[i - 1]))) CompleteRebind(static_cast<uint32_t>(-i - 1));
             g_rebind.mouse = mouse;
-        } else if (g_rebind.active && SDL_GetKeyboardFocus() != nullptr && g_rebind.kind == RebindKind::Controller) {
+        } else if (g_rebind.active && SDL_GetKeyboardFocus() != nullptr && gamepad) {
             auto* pad = SDL_GetGamepadFromID(g_rebind.instance);
             if (pad != nullptr) {
                 for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT && g_rebind.active; ++i) {
@@ -598,8 +639,10 @@ void DrawRebindPrompt() {
                 for (int i = 0; i < SDL_GAMEPAD_AXIS_COUNT && g_rebind.active; ++i) {
                     const int value = SDL_GetGamepadAxis(pad, static_cast<SDL_GamepadAxis>(i));
                     if (std::abs(value) < 8000) g_rebind.axesReady[i] = true;
+                    const bool trigger = i == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || i == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+                    if (remote && !trigger) continue; // the sticks have their own use
                     if (g_rebind.axesReady[i] && std::abs(value) >= 16384)
-                        CompleteRebind(PADEncodeAxisButton(i, value < 0));
+                        CompleteRebind(remote ? static_cast<uint32_t>(Wiimote::Bindings::kPadAxis + i) :PADEncodeAxisButton(i, value < 0));
                 }
             }
         }
@@ -1017,7 +1060,7 @@ void DrawPlayerRow(uint32_t port) {
     if (ImGui::RadioButton(label.c_str(), g_controllerPort == static_cast<int>(port))) {
         g_controllerPort = static_cast<int>(port);
     }
-    ImGui::SameLine(ImGui::CalcTextSize("Player 0").x + ImGui::GetFrameHeight() + Scaled(16.0f));
+    ImGui::SameLine(ImGui::GetStyle().WindowPadding.x + ImGui::CalcTextSize("Player 0").x + ImGui::GetFrameHeight() + Scaled(16.0f));
     ImGui::SetNextItemWidth(-FLT_MIN);
     if (ImGui::BeginCombo("##device", preview.c_str())) {
         g_controllerPort = static_cast<int>(port);
@@ -1052,7 +1095,72 @@ void DrawPlayerRow(uint32_t port) {
     ImGui::PopID();
 }
 
+void DrawRemoteBindingRows(bool nunchuk) {
+    if (!ImGui::BeginTable(nunchuk ? "nunchuk keys" : "remote keys", 4, ImGuiTableFlags_SizingFixedFit)) return;
+    ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, Scaled(125.0f));
+    for (const char* title : {"Key or mouse", "Second", "Gamepad"}) ImGui::TableSetupColumn(title);
+    ImGui::TableHeadersRow();
+    const auto& actions = Wiimote::Bindings::Actions();
+    for (int a = 0; a < static_cast<int>(actions.size()); ++a) {
+        const auto& action = actions[static_cast<size_t>(a)];
+        if (action.nunchuk != nunchuk) continue;
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(action.label);
+        for (int slot = 0; slot < Wiimote::Bindings::kSlotCount; ++slot) {
+            ImGui::TableNextColumn();
+            ImGui::PushID(a * 4 + slot);
+            const auto which = static_cast<Wiimote::Bindings::Slot>(slot);
+            const int code = Wiimote::Bindings::Get(a, which);
+            const std::string name = Wiimote::Bindings::Label(which, code);
+            if (ImGui::Button((name + "##key").c_str(), ImVec2(Scaled(125.0f), 0.0f))) {
+                BeginRebind(slot == Wiimote::Bindings::kPad ? RebindKind::RemotePad : RebindKind::RemoteKey,
+                            static_cast<uint16_t>(a * 4 + slot), action.label);
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::EndTable();
+}
+
+// Keys, mouse and gamepad for the virtual Wii Remote.
+void DrawRemoteBindings() {
+    if (!ImGui::CollapsingHeader("Wii Remote on mouse, keyboard and gamepad", ImGuiTreeNodeFlags_DefaultOpen)) return;
+    ImGui::Indent();
+    ImGui::TextDisabled("Choose a field, then press what you want there. The mouse always points.");
+    DrawRemoteBindingRows(false);
+    ImGui::Spacing();
+    ImGui::SetNextItemWidth(Scaled(220.0f));
+    float pull = Wiimote::Bindings::PullDistance() * 100.0f;
+    static float s_pull = 0, s_wheel = 0;
+    static bool s_pullHeld = false, s_wheelHeld = false;
+    if (!s_pullHeld) s_pull = pull;
+    ImGui::SliderFloat("Pull for one swing", &s_pull, 10.0f, 150.0f, "%.0f%%", ImGuiSliderFlags_AlwaysClamp);
+    s_pullHeld = ImGui::IsItemActive();
+    if (ImGui::IsItemDeactivatedAfterEdit()) Wiimote::Bindings::SetPullDistance(s_pull / 100.0f);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Hold the mouse button for A and pull this far, 100%% is half the height of the picture.");
+    ImGui::SetNextItemWidth(Scaled(220.0f));
+    if (!s_wheelHeld) s_wheel = Wiimote::Bindings::WheelDegrees();
+    ImGui::SliderFloat("Turn per wheel notch", &s_wheel, 1.0f, 90.0f, "%.0f degrees", ImGuiSliderFlags_AlwaysClamp);
+    s_wheelHeld = ImGui::IsItemActive();
+    if (ImGui::IsItemDeactivatedAfterEdit()) Wiimote::Bindings::SetWheelDegrees(s_wheel);
+    if (ImGui::Button("Reset all to defaults")) Wiimote::Bindings::ResetAll();
+    if (ImGui::TreeNode("Nunchuk")) {
+        DrawRemoteBindingRows(true);
+        ImGui::TreePop();
+    }
+    ImGui::Unindent();
+}
+
 void DrawControllerSettings() {
+    if (::GuestRegion::IsOtherGame(::GuestRegion::Current())) { // plays with Wii Remotes only
+        if (const Wiimote::SlotInfo remote = Wiimote::Slot(0); remote.attached) DrawWiiRemoteDetails(0, remote);
+        DrawRemoteBindings();
+        DrawWiiRemoteSetup();
+        DrawRumbleSettings();
+        return;
+    }
     ImGui::Dummy(ImVec2(Scaled(460.0f), 0.0f));
     for (uint32_t port = 0; port < PAD_MAX_CONTROLLERS; ++port) {
         DrawPlayerRow(port);
@@ -1101,7 +1209,6 @@ void DrawControllerSettings() {
 }
 
 void DrawAudioSettings() {
-    ImGui::SetNextItemWidth(Scaled(220.0f));
     if (ImGui::SliderInt("Master", &g_audioVolumePercent, 0, 100, "%d%%")) {
         const float volume = static_cast<float>(g_audioVolumePercent) / 100.0f;
         AudioBackend::Instance().SetMasterVolume(volume);
@@ -1244,7 +1351,7 @@ void DrawGraphicsSettings() {
     const char* currentFrameInterpolationMode =
         kFrameInterpolationModes[static_cast<size_t>(g_frameInterpolationMode)];
     bool frameInterpolationModeChanged = false;
-    if (ImGui::BeginCombo("Race frame interpolation (experimental)", currentFrameInterpolationMode)) {
+    if (ImGui::BeginCombo("Frame interpolation (experimental)", currentFrameInterpolationMode)) {
         for (int mode = 0; mode < static_cast<int>(kFrameInterpolationModes.size()); ++mode) {
             const bool selected = g_frameInterpolationMode == mode;
             if (ImGui::Selectable(kFrameInterpolationModes[static_cast<size_t>(mode)], selected)) {
@@ -1808,56 +1915,17 @@ void DrawShaderCompilationStatus(float menuHeight) {
     ImGui::PopStyleVar();
 }
 
+setup_menu::Progress ShaderProgress() {
+    if (!g_bootShaderNotice || g_bootShadersReady.load(std::memory_order_relaxed)) return {};
+    return {g_bootShaderTotal - std::min(g_bootShaderTotal, aurora_get_queued_pipeline_count()), g_bootShaderTotal};
+}
+
 void DrawStartupScreen() {
-    if (!StartupScreenVisible()) {
+    if (!StartupScreenVisible() || g_topBarVisible) {
         return;
     }
 
-    const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(viewport->Pos, ImGuiCond_Always);
-    ImGui::SetNextWindowSize(viewport->Size, ImGuiCond_Always);
-    ImGui::SetNextWindowBgAlpha(1.0f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0, 0, 0, 255));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoDecoration |
-                                        ImGuiWindowFlags_NoFocusOnAppearing |
-                                        ImGuiWindowFlags_NoInputs |
-                                        ImGuiWindowFlags_NoMove |
-                                        ImGuiWindowFlags_NoNav |
-                                        ImGuiWindowFlags_NoSavedSettings |
-                                        ImGuiWindowFlags_NoBringToFrontOnFocus;
-    if (ImGui::Begin("Wiicompiled Startup", nullptr, kFlags)) {
-        ImGui::SetWindowFontScale(1.25f);
-        constexpr const char* kTitle = "WiiCompiled";
-        const ImVec2 titleSize = ImGui::CalcTextSize(kTitle);
-        const float titleX = std::max(0.0f, (viewport->Size.x - titleSize.x) * 0.5f);
-        const float startY = std::max(0.0f, (viewport->Size.y - titleSize.y) * 0.5f);
-        ImGui::SetCursorPos(ImVec2(titleX, startY));
-        ImGui::TextUnformatted(kTitle);
-        float nextY = startY + titleSize.y + 12.0f;
-        if (g_bootShaderNotice && !g_bootShadersReady.load(std::memory_order_relaxed)) {
-            ImGui::SetWindowFontScale(0.9f);
-            const uint32_t total = std::max(g_bootShaderTotal, 1u);
-            const uint32_t done = total - std::min(total, aurora_get_queued_pipeline_count());
-            char line[96];
-            std::snprintf(line, sizeof(line), "Preparing shaders: %u of %u", done, total);
-            const float lineX = std::max(0.0f, (viewport->Size.x - ImGui::CalcTextSize(line).x) * 0.5f);
-            ImGui::SetCursorPos(ImVec2(lineX, startY + titleSize.y * 1.8f));
-            ImGui::TextUnformatted(line);
-            const float barWidth = viewport->Size.x * 0.4f;
-            ImGui::SetCursorPosX((viewport->Size.x - barWidth) * 0.5f);
-            ImGui::ProgressBar(static_cast<float>(done) / static_cast<float>(total), ImVec2(barWidth, 10.0f), "");
-            nextY = ImGui::GetCursorPosY() + 4.0f;
-        }
-        constexpr const char* kHint = "Press F10 to open settings";
-        ImGui::SetWindowFontScale(0.8f);
-        const ImVec2 hintSize = ImGui::CalcTextSize(kHint);
-        ImGui::SetCursorPos(ImVec2(std::max(0.0f, (viewport->Size.x - hintSize.x) * 0.5f), nextY));
-        ImGui::TextUnformatted(kHint);
-    }
-    ImGui::End();
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor();
+    setup_menu::DrawStartScreen(ShaderProgress());
 }
 
 void UpdateBootShaderState() {
@@ -1903,122 +1971,94 @@ void DrawRestartPrompt() {
     ImGui::EndPopup();
 }
 
-float DrawTopBar() {
-    if (!g_topBarVisible) {
-        return 0.0f;
-    }
+void ApplyPictureFilter() { present_filter::Set({g_smaa, g_fsr1, g_sharpness}); }
 
-    const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    ImGui::GetBackgroundDrawList()->AddRectFilled(viewport->Pos,
-        ImVec2(viewport->Pos.x + viewport->Size.x, viewport->Pos.y + viewport->Size.y),
-        IM_COL32(0, 0, 0, 70));
-    const float hintMargin = Scaled(10.0f);
-    ImGui::SetNextWindowPos(ImVec2(viewport->Pos.x + viewport->Size.x * 0.5f,
-                                 viewport->Pos.y + ImGui::GetFrameHeight() + hintMargin),
-                            ImGuiCond_Always, ImVec2(0.5f, 0.0f));
-    ImGui::SetNextWindowBgAlpha(0.55f);
-    if (ImGui::Begin("Settings input hint", nullptr,
-                     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
-                     ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
-                     ImGuiWindowFlags_NoFocusOnAppearing)) {
-        for (const char* line : {"Settings open - game controls disabled.",
-                                 "Press F10 to return to the game."}) {
-            ImGui::SetCursorPosX((ImGui::GetWindowWidth() - ImGui::CalcTextSize(line).x) * 0.5f);
-            ImGui::TextUnformatted(line);
-        }
-    }
-    ImGui::End();
-    if (!ImGui::BeginMainMenuBar()) return 0.0f;
-    const float barScale = MenuBarScale(viewport->Size.x);
-    ImGui::SetWindowFontScale(barScale);
-    const auto beginMenu = [barScale](const char* label) {
-        if (!ImGui::BeginMenu(label)) return false;
-        // Popups inherit the compact bar font but use full-sized controls.
-        ImGui::SetWindowFontScale(1.0f / barScale);
-        return true;
-    };
-
-    ImGui::TextUnformatted("WiiCompiled");
-    ImGui::Separator();
-    const auto resolutionIt = std::find_if(kResolutions.begin(), kResolutions.end(), [](const ResolutionItem& item) {
+void DrawResolutionSetting() {
+    const auto current = std::find_if(kResolutions.begin(), kResolutions.end(), [](const ResolutionItem& item) {
         return std::fabs(item.scale - g_resolutionScale) < 0.001f;
     });
-    const char* resolutionLabel = resolutionIt != kResolutions.end() ? resolutionIt->label : "Custom";
-    const std::string resolutionMenuLabel = std::string("Resolution: ") + resolutionLabel;
-    if (beginMenu(resolutionMenuLabel.c_str())) {
-        for (const auto& resolution : kResolutions) {
-            const bool selected = std::fabs(resolution.scale - g_resolutionScale) < 0.001f;
-            const bool disabled = IsHighFrameRateMode() && IsHighResolutionScale(resolution.scale);
-            ImGui::BeginDisabled(disabled);
-            const bool clicked = ImGui::MenuItem(resolution.label, nullptr, selected);
-            ImGui::EndDisabled();
-            if (clicked) {
-                SetResolutionScale(resolution.scale);
-            }
+    if (!ImGui::BeginCombo("Resolution", current != kResolutions.end() ? current->label : "Custom")) return;
+    for (const auto& resolution : kResolutions) {
+        ImGui::BeginDisabled(IsHighFrameRateMode() && IsHighResolutionScale(resolution.scale));
+        if (ImGui::Selectable(resolution.label, current != kResolutions.end() && &resolution == &*current)) {
+            SetResolutionScale(resolution.scale);
         }
-        ImGui::EndMenu();
+        ImGui::EndDisabled();
     }
+    ImGui::EndCombo();
+}
 
-    if (beginMenu("Graphics")) {
-        DrawGraphicsSettings();
-        ImGui::EndMenu();
+void DrawPictureSettings() {
+    if (ImGui::Checkbox("SMAA edge smoothing", &g_smaa)) {
+        RuntimeConfigFile::SetSmaa(g_smaa);
+        ApplyPictureFilter();
     }
-
-    ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, viewport->Size.y * 0.75f));
-    if (beginMenu("Controller settings")) {
-        DrawControllerSettings();
-        // Nest capture under this menu so opening/closing the modal preserves
-        // the settings popup and its current port and scroll position.
-        DrawRebindPrompt();
-        ImGui::EndMenu();
+    if (ImGui::Checkbox("FSR 1 upscaling", &g_fsr1)) {
+        RuntimeConfigFile::SetFsr1(g_fsr1);
+        ApplyPictureFilter();
     }
+    ImGui::TextDisabled("Only acts while the resolution above is lower than the window.");
+    if (ImGui::SliderFloat("Sharpening", &g_sharpness, 0.0f, 1.0f, "%.2f")) ApplyPictureFilter();
+    if (ImGui::IsItemDeactivatedAfterEdit()) RuntimeConfigFile::SetSharpness(g_sharpness);
+    ImGui::Separator();
+}
 
-    const std::string audioLabel = g_audioMuted
-        ? "Audio: Muted"
-        : "Audio: " + std::to_string(g_audioVolumePercent) + "%";
-    // Keep the popup ID stable while the Master slider changes the visible
-    // label. Without the ### suffix, ImGui treats every new percentage as a
-    // different menu and closes the popup on the first drag update.
-    const std::string audioMenuLabel = audioLabel + "###AudioSettingsMenu";
-    if (beginMenu(audioMenuLabel.c_str())) {
-        DrawAudioSettings();
-        DrawRebindPrompt();
-        ImGui::EndMenu();
-    }
-
-    ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, viewport->Size.y * 0.75f));
+void DrawDebugSettings() {
     // The level list reads and writes the variables of MadWorld or Zack & Wiki.
-    if (::GuestRegion::IsOtherGame(::GuestRegion::Current()) && beginMenu("Debug")) {
-        ImGui::TextUnformatted("Jump to a level (for testing, progress in the current one is lost)");
-        ImGui::Separator();
-        const uint32_t current = DebugRooms::Current();
-        const bool ready = DebugRooms::Ready();
-        if (!ready) ImGui::TextUnformatted("Start or load a game first and leave the pause menu.");
-        for (const DebugRooms::Room& room : DebugRooms::List()) {
-            char label[64];
-            std::snprintf(label, sizeof(label), "%03X  %s", room.id, room.name.c_str());
-            if (ImGui::MenuItem(label, nullptr, room.id == current, ready)) {
-                DebugRooms::Request(room.id);
-                SetTopBarVisible(false);
-            }
+    if (!::GuestRegion::IsOtherGame(::GuestRegion::Current())) return;
+    ImGui::TextUnformatted("Jump to a level (for testing, progress in the current one is lost)");
+    ImGui::Separator();
+    const uint32_t current = DebugRooms::Current();
+    const bool ready = DebugRooms::Ready();
+    if (!ready) ImGui::TextUnformatted("Start or load a game first and leave the pause menu.");
+    for (const DebugRooms::Room& room : DebugRooms::List()) {
+        char label[64];
+        std::snprintf(label, sizeof(label), "%03X  %s", room.id, room.name.c_str());
+        if (ImGui::MenuItem(label, nullptr, room.id == current, ready)) {
+            DebugRooms::Request(room.id);
+            SetTopBarVisible(false);
         }
-        ImGui::EndMenu();
     }
+}
 
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const float hideWidth = ImGui::CalcTextSize("Hide (F10)").x + style.FramePadding.x * 2.0f;
-    const float exitWidth = ImGui::CalcTextSize("X").x + style.FramePadding.x * 2.0f;
-    ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(),
-                                  ImGui::GetWindowWidth() - hideWidth - exitWidth - style.ItemSpacing.x - Scaled(8.0f)));
-    if (ImGui::MenuItem("Hide (F10)")) {
-        SetTopBarVisible(false);
+void DrawGameSettings() {
+    struct Language { const char* code; const char* name; };
+    static constexpr Language kLanguages[] = {{"", "Like the system"}, {"de", "Deutsch"}, {"en", "English"},
+                                              {"fr", "Fran\xC3\xA7" "ais"}, {"it", "Italiano"}, {"es", "Espa\xC3\xB1ol"}};
+    const std::string current = RuntimeConfigFile::Get().language.value_or("");
+    const auto selected = std::find_if(std::begin(kLanguages), std::end(kLanguages),
+                                       [&](const Language& language) { return current == language.code; });
+    if (ImGui::BeginCombo("Language of the game", selected != std::end(kLanguages) ? selected->name : current.c_str())) {
+        for (const Language& language : kLanguages) {
+            if (ImGui::Selectable(language.name, current == language.code)) RuntimeConfigFile::SetLanguage(language.code);
+        }
+        ImGui::EndCombo();
     }
-    if (ImGui::MenuItem("X")) {
-        g_exitPromptOpen = true;
+    if (!g_startMenu.load(std::memory_order_acquire)) {
+        ImGui::TextDisabled("A new language is used the next time the game starts.");
     }
-    const float height = ImGui::GetWindowHeight();
-    ImGui::EndMainMenuBar();
-    return height;
+    if (ImGui::Checkbox("Show this menu before the game starts", &g_startMenuWanted)) {
+        RuntimeConfigFile::SetStartMenu(g_startMenuWanted);
+    }
+}
+
+constexpr std::array<setup_menu::Page, 5> kSetupPages{{
+    {"GAME", DrawGameSettings},
+    {"GRAPHICS", [] { DrawResolutionSetting(); DrawPictureSettings(); DrawGraphicsSettings(); }},
+    // The rebind prompt belongs to the page that opens it, so the page stays behind it.
+    {"SOUND", [] { DrawAudioSettings(); DrawRebindPrompt(); }},
+    {"CONTROLS", [] { DrawControllerSettings(); DrawRebindPrompt(); }},
+    {"DEBUG", DrawDebugSettings},
+}};
+
+void DrawSetupMenu() {
+    if (!g_topBarVisible) return;
+    switch (setup_menu::Draw(kSetupPages, g_setupPage, std::exchange(g_setupOpened, false),
+                             g_startMenu.load(std::memory_order_acquire), ShaderProgress())) {
+    case setup_menu::Action::Close: SetTopBarVisible(false); break;
+    case setup_menu::Action::Quit: g_exitPromptOpen = true; break;
+    case setup_menu::Action::None: break;
+    }
 }
 
 // Steam's desktop layout maps B to Escape on Valve controllers.
@@ -2089,6 +2129,7 @@ void ApplyInputBlockState() {
 } // namespace
 
 void InitializeRuntimeSettings() noexcept {
+    setup_menu::LoadFonts();
     PAD_HLE_SetRumbleEnabled(g_rumbleEnabled);
     InputBindings::Reload();
     controller_mapping_wizard::LoadPersistedMappings();
@@ -2109,9 +2150,11 @@ void InitializeRuntimeSettings() noexcept {
     aurora_set_frame_interpolation_fps(targetFps);
     aurora_set_display_mode(static_cast<AuroraDisplayMode>(g_displayMode));
     g_displayMode = static_cast<int>(aurora_get_display_mode());
+    ApplyPictureFilter();
     aurora_set_disable_copy_filter(g_disableCopyFilter);
     aurora_set_skip_unready_pipelines(g_skipUnreadyPipelines);
     VI_HLE_SetLateTickStart(g_lateTickStart);
+    Wiimote::Bindings::Load();
     aurora_set_vblank_paced_presents(g_vblankPacedPresents);
     g_strapInputAccepted.store(false, std::memory_order_relaxed);
     g_startupDismissFrame.store(UINT64_MAX, std::memory_order_relaxed);
@@ -2135,7 +2178,7 @@ void HandleEvents(const AuroraEvent* events) noexcept {
             continue;
         }
         controller_mapping_wizard::HandleSdlEvent(ev->sdl);
-        if (g_rebind.active && (IsToggleKey(ev->sdl, SDL_SCANCODE_BACKSPACE) ||
+        if (g_rebind.active && !IsRemote(g_rebind.kind) && (IsToggleKey(ev->sdl, SDL_SCANCODE_BACKSPACE) ||
                                 IsToggleKey(ev->sdl, SDL_SCANCODE_DELETE))) {
             CompleteRebind(g_rebind.kind == RebindKind::Controller ? PAD_NATIVE_BUTTON_DISABLED
                                                                   : static_cast<uint32_t>(PAD_KEY_INVALID));
@@ -2156,13 +2199,17 @@ void HandleEvents(const AuroraEvent* events) noexcept {
             } else if (g_exitPromptOpen) {
                 g_exitPromptOpen = false;
             } else if (g_topBarVisible) {
-                SetTopBarVisible(false);
-            } else if (!ValveControllerConnected()) {
+                // An open list or prompt closes first; ImGui handles that itself.
+                if (!g_popupOpen) SetTopBarVisible(false);
+            } else if (!ValveControllerConnected() && !Wiimote::Bindings::IsBound(SDL_SCANCODE_ESCAPE)) {
                 g_exitPromptOpen = true;
             }
             ApplyInputBlockState();
         }
         Wiimote::Mouse::HandleEvent(ev->sdl);
+        if (g_rebind.active && g_rebind.kind == RebindKind::RemoteKey && ev->sdl.type == SDL_EVENT_MOUSE_WHEEL && ev->sdl.wheel.y != 0) {
+            CompleteRebind(static_cast<uint32_t>(ev->sdl.wheel.y > 0 ? Wiimote::Bindings::kWheelUp : Wiimote::Bindings::kWheelDown));
+        }
         if (IsMouseActivity(ev->sdl)) {
             g_lastMouseActivity = Clock::now();
         }
@@ -2197,32 +2244,34 @@ void Draw() noexcept {
     PersistDisplayModeIfChanged();
     UpdateCursorAutoHide();
     UpdateBootShaderState();
-    float menuHeight = 0.0f;
     if (g_topBarVisible || g_exitPromptOpen || g_restartPromptOpen || controller_mapping_wizard::IsActive() ||
         ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup)) {
-        ImGuiIO& io = ImGui::GetIO();
-        const float scale = SettingsScale(io.DisplaySize.x, io.DisplaySize.y, aurora_get_window_size().scale,
-                                          io.DisplayFramebufferScale.x);
-        const ImGuiStyle originalStyle = ImGui::GetStyle();
-        const float originalScale = io.FontGlobalScale;
-        ImGui::GetStyle().ScaleAllSizes(scale);
-        io.FontGlobalScale *= scale;
-        ImGui::PushFont(ImGui::GetFont());
-        menuHeight = DrawTopBar();
+        const setup_menu::Theme theme;
+        DrawSetupMenu();
         DrawExitPrompt();
         DrawRestartPrompt();
         controller_mapping_wizard::Draw();
-        io.FontGlobalScale = originalScale;
-        ImGui::PopFont();
-        ImGui::GetStyle() = originalStyle;
+        g_popupOpen = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup);
     }
-    if (!StartupScreenVisible()) {
-        DrawShaderCompilationStatus(menuHeight);
+    // While a key is asked for, it must not press a button of the prompt.
+    constexpr ImGuiConfigFlags kNavigation = ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
+    ImGuiConfigFlags& flags = ImGui::GetIO().ConfigFlags;
+    flags = g_topBarVisible && !g_rebind.active ? flags | kNavigation : flags & ~kNavigation;
+    if (!g_topBarVisible) {
+        if (!StartupScreenVisible()) DrawShaderCompilationStatus(0.0f);
+        DrawFpsOverlay(0.0f);
     }
-    DrawFpsOverlay(menuHeight);
     ApplyInputBlockState();
     DrawStartupScreen();
 }
+
+void OpenStartMenu() noexcept {
+    if (!g_startMenuWanted) return;
+    SetTopBarVisible(true);
+    g_startMenu.store(true, std::memory_order_release);
+}
+
+bool StartMenuOpen() noexcept { return g_startMenu.load(std::memory_order_acquire); }
 
 bool BootShadersReady() noexcept { return g_bootShadersReady.load(std::memory_order_acquire); }
 

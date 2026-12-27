@@ -1,3 +1,9 @@
+#include <string_view>
+#include <iterator>
+#include <atomic>
+#include <algorithm>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_locale.h>
 #include "hle_stubs.h"
 
 #include "console_identity.h"
@@ -142,3 +148,26 @@ extern "C" uint32_t OS__CheckInstall(uint32_t requiredBlocks, uint32_t titleIdHi
 }
 
 PPC_NATIVE_OVERRIDE(801AD1D4, OS__CheckInstall, uint32_t, (uint32_t requiredBlocks, uint32_t titleIdHi, uint32_t titleIdLo, uint32_t outFlagsPtr), (requiredBlocks, titleIdHi, titleIdLo, outFlagsPtr));
+
+// 0x802D6F50 (Zack & Wiki) -> SCGetLanguage(), the console's language setting. The game asks while it starts.
+extern "C" uint32_t SCGetLanguage_HLE()
+{
+    static constexpr const char* kCodes[] = {"ja", "en", "de", "fr", "es", "it", "nl"};
+    const auto find = [](std::string_view code) -> int {
+        const auto it = std::find(std::begin(kCodes), std::end(kCodes), code);
+        return it != std::end(kCodes) ? static_cast<int>(it - std::begin(kCodes)) : -1;
+    };
+    int language = find(RuntimeConfigFile::Get().language.value_or(""));
+    if (language < 0) {
+        int count = 0;
+        SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+        for (int i = 0; locales != nullptr && i < count && language < 0; ++i) language = find(locales[i]->language);
+        SDL_free(locales);
+    }
+    // Neither Japanese nor Dutch texts are on the European disc.
+    if (language <= 0 || language > 5) language = 1;
+    static std::atomic_int s_logged{-1};
+    if (s_logged.exchange(language) != language) RT_LOG(RT_TAG_CONFIG) << "SCGetLanguage=" << kCodes[language] << std::endl;
+    return static_cast<uint32_t>(language);
+}
+PPC_NATIVE_OVERRIDE(E02D6F50, SCGetLanguage_HLE, uint32_t, (), ());

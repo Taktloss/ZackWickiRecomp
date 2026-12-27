@@ -17,3 +17,6 @@
 | 27.12.2026 | Links halten und ziehen löst einen Schwung in Zugrichtung aus, je 0,4 halbe Bildhöhen einen | der Hebel im Flugzeug gehört zum Weg ins erste Level, Kippen allein bewegt ihn nicht; Feinabstimmung in M4 | gilt |
 | 27.12.2026 | Shader-Vorrat gepackt im Repo, nur Grafikzustände | 12 MB werden 96 kB, keine Texturen und kein Spielcode | gilt |
 | 27.12.2026 | GitHub: privates Repo, Commits nur mit der anonymen GitHub-Adresse | Wunsch des Nutzers | gilt |
+| 27.12.2026 | Setup-Menü schon in M4 statt M6, übernommen aus MadWorldRecomp, zusätzlich vor dem Spielstart | Wunsch des Nutzers; die Einrichtung auf fremden Rechnern bleibt M6 | gilt |
+| 27.12.2026 | Eine Taste gehört immer nur zu einer Aktion | sonst löst ein Klick unbemerkt zweierlei aus | gilt |
+| 27.12.2026 | Spielsprache: Auswahl im Menü, sonst die des Rechners, sonst Englisch | ersetzt die Spracheinstellung der Wii (`SCGetLanguage`) | gilt |

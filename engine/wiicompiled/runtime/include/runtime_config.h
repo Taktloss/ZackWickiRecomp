@@ -50,6 +50,11 @@ struct RuntimeUserConfig {
     std::optional<uint32_t> frameInterpolationFps;
     std::optional<bool> metalFxSpatialUpscaling;
     std::optional<bool> skipUnreadyPipelines;
+    std::optional<std::string> language; // "de", "en", ...; the language of the system without it
+    std::optional<bool> startMenu; // the setup menu before the game starts
+    std::optional<bool> smaa;
+    std::optional<bool> fsr1;
+    std::optional<float> sharpness;
     std::optional<bool> vsync;
     std::optional<bool> gxWorker;
     std::optional<bool> disableCopyFilter;
@@ -110,6 +115,8 @@ struct RuntimeUserConfig {
     std::optional<int32_t> motionTrickSensitivity;
     std::optional<int32_t> muteHotkey;
     std::map<std::string, std::string> controllerExpressions;
+    // [remote]: keys, mouse and gamepad for the virtual Wii Remote (virtual_bindings.h), every value a string.
+    std::map<std::string, std::string> remoteSettings;
 };
 
 namespace RuntimeConfigFile {
@@ -407,6 +414,12 @@ inline void AppendOverlayRoots(RuntimeUserConfig& config, const std::string& roo
 inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
     RuntimeUserConfig config;
 
+    if (document.contains("remote") && document.at("remote").is_table()) {
+        for (const auto& [key, value] : document.at("remote").as_table()) {
+            if (value.is_string()) config.remoteSettings[key] = value.as_string();
+        }
+    }
+
     static constexpr std::array<std::string_view, 12> buttonKeys = {
         "a", "b", "x", "y", "start", "z", "l", "r", "up", "down", "left", "right",
     };
@@ -489,6 +502,13 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
     config.metalFxSpatialUpscaling =
         FindConfigValue<bool>(document, "video", "metalfx_spatial_upscaling");
     config.skipUnreadyPipelines = FindConfigValue<bool>(document, "video", "skip_unready_pipelines");
+    config.language = FindConfigValue<std::string>(document, "game", "language");
+    config.startMenu = FindConfigValue<bool>(document, "video", "start_menu");
+    config.smaa = FindConfigValue<bool>(document, "video", "smaa");
+    config.fsr1 = FindConfigValue<bool>(document, "video", "fsr1");
+    if (auto value = FindConfigFloat(document, "video", "sharpness"); value && *value >= 0.0f && *value <= 1.0f) {
+        config.sharpness = *value;
+    }
     config.vsync = FindConfigValue<bool>(document, "video", "vsync");
     config.gxWorker = FindConfigValue<bool>(document, "video", "gx_worker");
     config.disableCopyFilter = FindConfigValue<bool>(document, "video", "disable_copy_filter");
@@ -700,6 +720,11 @@ inline std::string FormatString(std::string_view value) {
     return toml::format(toml::value(std::string(value)));
 }
 
+inline bool SetRemoteSetting(const std::string& key, const std::string& value) {
+    Mutable().remoteSettings[key] = value;
+    return WriteSetting("remote", key, FormatString(value));
+}
+
 inline bool SetResolutionMultiplier(float value) {
     Mutable().resolutionMultiplier = value;
     std::ostringstream formatted;
@@ -758,6 +783,33 @@ inline bool SetGraphicsApi(std::string value) {
 inline bool SetSkipUnreadyPipelines(bool value) {
     Mutable().skipUnreadyPipelines = value;
     return WriteSetting("video", "skip_unready_pipelines", value ? "true" : "false");
+}
+
+inline bool SetLanguage(const std::string& value) {
+    Mutable().language = value;
+    return WriteSetting("game", "language", FormatString(value));
+}
+
+inline bool SetStartMenu(bool value) {
+    Mutable().startMenu = value;
+    return WriteSetting("video", "start_menu", value ? "true" : "false");
+}
+
+inline bool SetSmaa(bool value) {
+    Mutable().smaa = value;
+    return WriteSetting("video", "smaa", value ? "true" : "false");
+}
+
+inline bool SetFsr1(bool value) {
+    Mutable().fsr1 = value;
+    return WriteSetting("video", "fsr1", value ? "true" : "false");
+}
+
+inline bool SetSharpness(float value) {
+    Mutable().sharpness = value;
+    std::ostringstream formatted;
+    formatted << value;
+    return WriteSetting("video", "sharpness", formatted.str());
 }
 
 inline bool SetVsync(bool value) {

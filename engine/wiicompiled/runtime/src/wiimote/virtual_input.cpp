@@ -6,6 +6,7 @@
 #include "guest_abi/guest_region.h"
 #include "input_bindings.h"
 #include "runtime_log.h"
+#include "virtual_bindings.h"
 #include "virtual_mouse.h"
 
 #include <SDL3/SDL_gamepad.h>
@@ -28,41 +29,13 @@ extern "C" bool PAD_HLE_RumbleEnabled();
 namespace Wiimote {
 namespace VirtualInputDetail {
 
-constexpr float kDragSwing = 0.4f; // 1 is half the height of the picture
 constexpr float kDeadZone = 0.2f;
 constexpr float kFlick = 0.7f, kFlickRelease = 0.4f;
 constexpr uint64_t kPressUs = 200'000;
 constexpr float kRollGlideSeconds = 0.06f;
 
-// Extra controls beyond the remote's own buttons.
-enum : uint32_t {
-    kC = 1u << 16, kZ = 1u << 17, kStickUp = 1u << 18, kStickDown = 1u << 19, kStickLeft = 1u << 20,
-    kStickRight = 1u << 21, kSwingUp = 1u << 22, kSwingDown = 1u << 23, kSwingLeft = 1u << 24,
-    kSwingRight = 1u << 25, kThrust = 1u << 26, kNunchukShake = 1u << 27,
-};
-
-struct PadButton { SDL_GamepadButton button; uint32_t control; };
-constexpr PadButton kPadButtons[] = {
-    {SDL_GAMEPAD_BUTTON_SOUTH, RemoteButton::A},          {SDL_GAMEPAD_BUTTON_EAST, kNunchukShake},
-    {SDL_GAMEPAD_BUTTON_WEST, kThrust},                   {SDL_GAMEPAD_BUTTON_NORTH, RemoteButton::One},
-    {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, kC},               {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, RemoteButton::Two},
-    {SDL_GAMEPAD_BUTTON_START, RemoteButton::Plus},       {SDL_GAMEPAD_BUTTON_BACK, RemoteButton::Minus},
-    {SDL_GAMEPAD_BUTTON_GUIDE, RemoteButton::Home},       {SDL_GAMEPAD_BUTTON_DPAD_UP, RemoteButton::Up},
-    {SDL_GAMEPAD_BUTTON_DPAD_DOWN, RemoteButton::Down},   {SDL_GAMEPAD_BUTTON_DPAD_LEFT, RemoteButton::Left},
-    {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, RemoteButton::Right},
-};
-
-struct Key { SDL_Scancode key; uint32_t control; };
-constexpr Key kKeys[] = {
-    {SDL_SCANCODE_W, kStickUp},       {SDL_SCANCODE_S, kStickDown},     {SDL_SCANCODE_A, kStickLeft},
-    {SDL_SCANCODE_D, kStickRight},    {SDL_SCANCODE_SPACE, RemoteButton::A}, {SDL_SCANCODE_LSHIFT, RemoteButton::B},
-    {SDL_SCANCODE_Q, kC},             {SDL_SCANCODE_E, kZ},             {SDL_SCANCODE_UP, kSwingUp},
-    {SDL_SCANCODE_DOWN, kSwingDown},  {SDL_SCANCODE_LEFT, kSwingLeft},  {SDL_SCANCODE_RIGHT, kSwingRight},
-    {SDL_SCANCODE_F, kThrust},        {SDL_SCANCODE_R, kNunchukShake},  {SDL_SCANCODE_RETURN, RemoteButton::Plus},
-    {SDL_SCANCODE_BACKSPACE, RemoteButton::Minus}, {SDL_SCANCODE_HOME, RemoteButton::Home},
-    {SDL_SCANCODE_1, RemoteButton::One}, {SDL_SCANCODE_2, RemoteButton::Two}, {SDL_SCANCODE_I, RemoteButton::Up},
-    {SDL_SCANCODE_K, RemoteButton::Down}, {SDL_SCANCODE_J, RemoteButton::Left}, {SDL_SCANCODE_L, RemoteButton::Right},
-};
+using namespace Bindings;
+constexpr float kMaxTilt = 180.0f, kTiltPerSecond = 120.0f; // a held key turns it this fast
 
 const std::map<std::string, uint32_t> kNames = {
     {"A", RemoteButton::A}, {"B", RemoteButton::B}, {"1", RemoteButton::One}, {"2", RemoteButton::Two},
@@ -71,6 +44,7 @@ const std::map<std::string, uint32_t> kNames = {
     {"RIGHT", RemoteButton::Right}, {"C", kC}, {"Z", kZ}, {"SUP", kStickUp}, {"SDOWN", kStickDown},
     {"SLEFT", kStickLeft}, {"SRIGHT", kStickRight}, {"SWUP", kSwingUp}, {"SWDOWN", kSwingDown},
     {"SWLEFT", kSwingLeft}, {"SWRIGHT", kSwingRight}, {"THRUST", kThrust}, {"SHAKE", kNunchukShake},
+    {"TURNLEFT", kTiltLeft}, {"TURNRIGHT", kTiltRight}, {"LEVEL", kLevel},
 };
 
 float Axis(SDL_Gamepad* pad, SDL_GamepadAxis axis) {
@@ -161,6 +135,26 @@ SDL_Gamepad* VirtualInputSource::Pad(uint64_t nowUs) {
     return found;
 }
 
+// How far the bound keys turn the remote. A notch of the wheel is one step, a held key turns on.
+static float TiltStep(uint32_t controls, float notches, float seconds) {
+    float step = 0;
+    for (int a = 0; a < kActionCount; ++a) {
+        const uint32_t control = Actions()[static_cast<size_t>(a)].control;
+        if (control != kTiltLeft && control != kTiltRight) continue;
+        const float sign = control == kTiltRight ? 1.0f : -1.0f;
+        bool wheel = false;
+        for (const Slot s : {kKey1, kKey2}) {
+            const int code = Get(a, s);
+            if (code != kWheelUp && code != kWheelDown) continue;
+            const float turned = code == kWheelUp ? notches : -notches;
+            if (turned > 0) step += sign * turned * WheelDegrees();
+            wheel |= turned != 0 || Mouse::Read().Held(code);
+        }
+        if (!wheel && (controls & control) != 0) step += sign * kTiltPerSecond * seconds;
+    }
+    return step;
+}
+
 VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     if (m_startUs == 0) m_startUs = nowUs;
     uint32_t controls = 0;
@@ -169,11 +163,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     float swingX = 0, swingY = 0;
     if (!InputBindings::InputBlocked()) {
         if (pad != nullptr) {
-            for (const PadButton& b : kPadButtons) {
-                if (SDL_GetGamepadButton(pad, b.button)) controls |= b.control;
-            }
-            if (Axis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 0.3f) controls |= RemoteButton::B;
-            if (Axis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 0.3f) controls |= kZ;
+            controls |= ReadPad(pad);
             const float x = Axis(pad, SDL_GAMEPAD_AXIS_LEFTX), y = -Axis(pad, SDL_GAMEPAD_AXIS_LEFTY);
             const float length = std::hypot(x, y);
             if (length > kDeadZone) {
@@ -184,11 +174,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
             swingX = Axis(pad, SDL_GAMEPAD_AXIS_RIGHTX);
             swingY = -Axis(pad, SDL_GAMEPAD_AXIS_RIGHTY);
         }
-        int count = 0;
-        const bool* keys = SDL_GetKeyboardState(&count);
-        for (const Key& k : kKeys) {
-            if (keys != nullptr && k.key < count && keys[k.key]) controls |= k.control;
-        }
+        controls |= ReadKeyboardAndMouse();
     }
     for (Press& press : m_script) {
         const uint64_t t = nowUs - m_startUs;
@@ -200,15 +186,21 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     const Live live = ReadLive();
     controls |= live.controls;
 
-    // The mouse points, the wheel turns the remote around its long axis. A script goes first.
+    const float seconds = static_cast<float>(std::min<uint64_t>(nowUs - m_rollUs, 100'000)) / 1e6f;
+    m_rollUs = nowUs;
+
+    // The mouse points, the wheel (or whatever is bound to it) turns the remote around its long axis.
+    // A script goes first.
     const Mouse::State mouse = Mouse::Read();
-    float roll = mouse.tiltDegrees;
+    // Scrolling in the menu does not turn the remote.
+    m_tilt += TiltStep(controls, InputBindings::InputBlocked() ? 0.0f : mouse.notches - m_notches, seconds);
+    m_notches = mouse.notches;
+    m_tilt = (controls & kLevel) != 0 ? 0.0f : std::clamp(m_tilt, -kMaxTilt, kMaxTilt);
+    float roll = m_tilt;
     if (mouse.seen && !InputBindings::InputBlocked()) {
         input.pointerX = mouse.x;
         input.pointerY = mouse.y;
         input.pointerVisible = mouse.inside;
-        if (mouse.left) controls |= RemoteButton::A;
-        if (mouse.right) controls |= RemoteButton::B;
     }
     for (const Aim& aim : m_aims) {
         if (nowUs - m_startUs < aim.startUs) continue;
@@ -229,8 +221,6 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     float pitch = 0; // 90 points at the ceiling
     if (live.pitched) pitch = live.pitch;
     // Glide to the new angle, a real hand does not jump either.
-    const float seconds = static_cast<float>(std::min<uint64_t>(nowUs - m_rollUs, 100'000)) / 1e6f;
-    m_rollUs = nowUs;
     const float glide = 1.0f - std::exp(-seconds / kRollGlideSeconds);
     m_roll += (roll - m_roll) * glide;
     if (std::fabs(roll - m_roll) < 0.05f) m_roll = roll;
@@ -265,15 +255,15 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         direction.z += swingY / flick;
     }
     m_swingHeld = pressed;
-    // Pulling with the left button held is a swing in that direction, one for each stretch of the way.
-    if (!mouse.left || !mouse.seen) {
+    // Pulling with the mouse button for A held is a swing in that direction, one for each stretch of the way.
+    if (!mouse.seen || !IsMouseButtonFor(RemoteButton::A)) {
         m_dragging = false;
     } else if (!m_dragging) {
         m_dragging = true;
         m_dragX = mouse.x;
         m_dragY = mouse.y;
     } else if (const float dx = (mouse.x - m_dragX) * 16.0f / 9.0f, dy = m_dragY - mouse.y, way = std::hypot(dx, dy);
-               way > kDragSwing) {
+               way > PullDistance()) {
         start = true;
         direction.x += dx / way;
         direction.z += dy / way;

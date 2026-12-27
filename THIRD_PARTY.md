@@ -4,6 +4,12 @@
 Lizenztexte und Hinweise liegen im Ordner. `patches/aurora/` enthält kurze Aurora-Ausschnitte (MIT).
 `ref/` liegt nur lokal und ist in `.gitignore`.
 
+Bildfilter in `runtime/src/present_filter.cpp` (aus MadWorldRecomp): SMAA 1x (Jimenez u. a., MIT) nach WGSL übertragen, die beiden Tabellen
+unverändert in `runtime/third_party/smaa`, Lizenztext in `engine/wiicompiled/licenses/SMAA.txt`. FSR 1 (AMD, EASU und RCAS, MIT) ohne Vorlage
+neu in WGSL geschrieben, Lizenztext in `engine/wiicompiled/licenses/FSR1.txt`.
+Schrift im Setup-Menü: Roboto 3.009 (The Roboto Project Authors, OFL-1.1), auf lateinische Zeichen verkleinert in
+`runtime/src/setup_menu_fonts.inc`, Lizenztext in `engine/wiicompiled/licenses/Roboto-OFL.txt`.
+
 | Projekt | Commit | Lizenz | Nutzung |
 |---|---|---|---|
 | patchzyy/Wiicompiled | `c097908` | GPL-3.0 | Basis, in `engine/wiicompiled/` |

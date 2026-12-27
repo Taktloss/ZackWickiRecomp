@@ -2,21 +2,34 @@
 
 **Meilenstein M1:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung).
-**Meilenstein M3:** fertig zur Abnahme, noch nicht geprüft.
+**Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
+**Meilenstein M4:** läuft.
+
+## M4, geprüft (selbst ausgeführt, 27.12.2026)
+- **Setup-Menü** nach dem Vorbild von MadWorldRecomp, vor dem Spielstart (mit „PLAY“, abschaltbar) und mit F10 im Spiel. Seiten GAME, GRAPHICS,
+  SOUND, CONTROLS, DEBUG. Titellogo wird zur Laufzeit aus `files/opening.bnr` der eigenen Disc gelesen. Mit Maus und Pfeiltasten bedient,
+  nicht mit dem Gamepad. SMAA, FSR 1 und Schärfen sind übernommen, hier aber noch nicht im Bild verglichen
+- **Sprache:** Auswahl unter GAME (Deutsch, Englisch, Französisch, Italienisch, Spanisch), sonst die des Rechners. Deutsch gesehen: Warnhinweis,
+  Speichermenü, Dialog, Ladebild. Die anderen Sprachen und Hinweisbilder in den Stufen nicht angesehen
+- **Belegung** der nachgebildeten Fernbedienung unter CONTROLS: 26 Aktionen, je zwei Tasten oder Maustasten (auch Rad) und eine Gamepad-Taste,
+  dazu Zugweite je Schwung und Grad je Radraste. Mit echten Ereignissen geprüft: Taste, Mittelklick, linke Maustaste, Rad und Escape belegt,
+  doppelte Belegung wird frei, übersteht den Neustart, wirkt im Spiel. Gamepad-Belegung ungeprüft (kein Gerät am Testbildschirm)
 
 ## M3, geprüft (selbst ausgeführt, 27.12.2026)
 - **Zeiger:** liegt genau unter der Maus (Abweichung höchstens 0,005 der halben Bildbreite, `tools/pointer_probe.py`)
 - **Bis ins erste Level** ohne Sprung (Stufe 1/0 → 1/1). Menüs, Dialoge, „B halten und Zeiger bewegen“, Kamerasymbol und der Hebel mit
-  echten Mausereignissen (`tools/live.py`, `ML`, `MR`, `MZU`), in mehreren Läufen; der letzte Schritt durch die Luke über die Testdatei (`A`, `POS`).
-  Noch kein Mensch hat die Maus in der Hand gehabt
+  echten Mausereignissen (`tools/live.py`, `ML`, `MR`, `MZU`), in mehreren Läufen; der Prüfer kam nur mit der Maus durch die Luke bis 1/1.
+  Der Nutzer hat 4,5 min mit der Maus gespielt
 - **Hebel:** links halten und nach unten ziehen („Smart! 5000/5000“ mit Testbefehl `SWDOWN`, mit der Maus geht die Luke auf). Andere Gesten folgen in M4
-- **Speicherstand** übersteht einen Neustart (`work/run/nand_m3`)
+- **Speicherstand** übersteht einen Neustart (Prüfer: Stand nach Stufe 1/5 mit 00:28:19 wieder da; `nand_m3` selbst enthält keinen Fortschritt).
+  Offen: ob ein regulär beendetes Level einen Neustart übersteht (M4)
 - **Stufensprung:** F10 → Debug, 34 Ziele. Alle angesprungen; 09_02 und 99_99 liegen nur in Teilen auf der Disc, stürzen beim Laden ab und
   stehen nicht in der Liste. Nur die ersten rund 20 Spielsekunden je Stufe gesehen, nicht gespielt
-- **Shader-Vorrat:** 2.987 Rezepte aus allen Stufen (nur Grafikzustände), vor dem ersten Spielbefehl kompiliert, mit Balken.
-  Kaltstart ohne Treiberspeicher auf vier Kernen: 2.981 Shader in 9,2 s. Weitere Shader tief in den Stufen sind möglich, dann wartet das Bild kurz
+- **Shader-Vorrat:** 3.286 Rezepte aus allen Stufen (nur Grafikzustände), vor dem ersten Spielbefehl kompiliert, mit Balken.
+  Kaltstart ohne Treiberspeicher auf vier Kernen: 2.981 Shader in 9,2 s. Der Prüfer fand beim Spielen
+  97 weitere, schon weit vor Stufe 1/1; sie sind nachgetragen. Neue Stellen bringen weiter neue Shader, dann wartet das Bild kurz
 - **Ton:** 60 s Mitschnitt hinter dem Mischer ohne Aussetzer; an der echten Ausgabe (PipeWire, stumm) kein Leerlauf und kein verworfener Block.
-  Niemand hat ihn angehört
+  Der Nutzer hat ihn beim Spielen gehört und nichts bemängelt
 
 ## M3, behoben
 | Fehler | Wirkung |
@@ -26,6 +39,8 @@
 | Mausklicks unter einem Bildtakt gingen verloren | kurze Klicks (Touchpad) ohne Wirkung; jetzt mindestens 80 ms |
 
 ## Offen aus M3
+- Rückmeldung des Nutzers nach 4,5 min Spiel mit Maus und Ton (27.12.2026): „okay“, Rest „super“. Eine gute Voreinstellung für 1 und 2
+  sucht er selbst über das Setup-Menü; seine Belegung wird dann zur Voreinstellung
 - Ton des Lautsprechers in der Fernbedienung wird nicht abgespielt (`STUBS.md`)
 - Bei stummem Testtreiber (`dummy`) melden Läufe „output ran dry“ und „output queue full“: der Treiber nimmt den Ton nicht genau im Takt ab
 
@@ -53,7 +68,6 @@
 - Bei 854 × 480 ist die rechte Pixelspalte schwarz
 - Kein Vergleich der Bilder mit Dolphin
 - Systemschrift fehlt. Ob das Spiel sie irgendwo sichtbar braucht, ist offen. Dolphins freie Ersatzschrift wäre möglich, Lizenz vorher prüfen
-- Sprache ist Englisch, weil die Laufzeit keine Systemsprache liefert (`SCGetLanguage`, `802D6F50`). Deutsch wäre eine Einstellung
 - Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Zeigen, Drehen, Schütteln und echte Wiimote ungetestet
 - Zum Testen: kein fertiger Debug-Modus gefunden (Stufensprung selbst gebaut, siehe M3)
 - `tools/find_mmio.py` nennt 42 Funktionen mit Hardwarezugriff ohne Ersatz (Fehlerbildschirm, Debugger, Herunterfahren, GameCube-Pad …).

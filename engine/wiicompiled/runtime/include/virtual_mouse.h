@@ -13,8 +13,10 @@ struct State {
     bool seen = false;        // the mouse was used at least once
     bool inside = false;      // it is over the game picture
     float x = 0, y = 0;       // -1..1 across the picture, right and down are positive
-    bool left = false, right = false;
-    float tiltDegrees = 0;    // where the wheel wants the remote to be
+    uint32_t buttons = 0;     // held now, bit n is the code -n of virtual_bindings.h
+    float notches = 0;        // the wheel so far, up is positive
+
+    bool Held(int code) const { return code < 0 && code > -32 && (buttons >> -code & 1u) != 0; }
 };
 
 void HandleEvent(const SDL_Event& event);

@@ -721,14 +721,16 @@ void VI_HLE_PresentFrame(bool presentedXfb, bool paceToRetrace) {
     }
 }
 
-// Shows the start screen until the known shaders are compiled. Runs before the first guest instruction, so the
+// Shows the setup menu until PLAY, then the start screen until the known shaders are compiled. Runs before the first guest instruction, so the
 // game misses nothing. WIICOMPILED_SHADER_WAIT=0 starts at once (test runs count their seconds from the start).
 void VI_HLE_CompileShadersBeforeGame() {
     const char* wait = std::getenv("WIICOMPILED_SHADER_WAIT");
     const uint32_t total = aurora_get_queued_pipeline_count();
-    if (total == 0 || (wait != nullptr && *wait == '0')) return;
+    if (wait != nullptr && *wait == '0') return;
+    settings_overlay::OpenStartMenu();
+    if (total == 0 && !settings_overlay::StartMenuOpen()) return;
     const auto start = Clock::now();
-    while (!settings_overlay::BootShadersReady()) {
+    while (settings_overlay::StartMenuOpen() || !settings_overlay::BootShadersReady()) {
         UpdateAuroraAndProcessEvents();
         if (g_auroraFrameActive.load(std::memory_order_acquire) || BeginAuroraFrame()) {
             settings_overlay::Draw();
