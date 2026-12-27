@@ -13,6 +13,8 @@ import zlib
 from pathlib import Path
 
 CHUNK = 1 << 20
+MAX_DISC = 9 << 30          # zweilagige Wii-Disc: 8,5 GB
+MAX_SYSTEM = 64 << 20      # main.dol, Dateitabelle und Apploader sind viel kleiner
 
 
 class DiscError(Exception):
@@ -42,7 +44,7 @@ class GczImage:
         self.start = 32 + 12 * count
         if not self.block or count != -(-self.size // self.block):
             raise DiscError("Der GCZ-Kopf ist beschädigt.")
-        if self.raw.size < self.start + packed:
+        if self.raw.size < self.start + packed or self.size > MAX_DISC:
             raise DiscError(f"Die GCZ-Datei ist unvollständig: {self.start + packed - self.raw.size} Byte fehlen.")
         self.pointers = struct.unpack(f"<{count}Q", self.raw.read(32, 8 * count)) + (packed,)
         self.hashes = struct.unpack(f"<{count}I", self.raw.read(32 + 8 * count, 4 * count))
@@ -52,7 +54,7 @@ class GczImage:
         if self.cached[0] != index:
             at, end = (p & ~(1 << 63) for p in self.pointers[index:index + 2])
             damaged = DiscError(f"Die GCZ-Datei ist beschädigt (Block {index}).")
-            if end < at: raise damaged
+            if end < at or end - at > 2 * self.block: raise damaged
             data = self.raw.read(self.start + at, end - at)
             if zlib.adler32(data) != self.hashes[index]: raise damaged
             if not self.pointers[index] >> 63:
@@ -72,12 +74,18 @@ class GczImage:
         return b"".join(parts)
 
 
+def small(size):
+    """Groesse aus einem Kopf, die unsinnig gross waere, bedeutet einen Schaden."""
+    if size > MAX_SYSTEM: raise DiscError("Die Disc ist beschädigt: unsinnige Größe im Kopf.")
+    return size
+
+
 class Partition:
     def __init__(self, image, start):
         self.image, self.start = image, start
         size, self.tmd_at, cert, cert_at, _, data_at, _ = struct.unpack(">7I", image.read(start + 0x2A4, 28))
-        self.tmd = image.read(start + self.tmd_at * 4, size)
-        self.cert = image.read(start + cert_at * 4, cert)
+        self.tmd = image.read(start + self.tmd_at * 4, small(size))
+        self.cert = image.read(start + cert_at * 4, small(cert))
         self.ticket = image.read(start, 0x2A4)
         self.data = start + data_at * 4
 
@@ -146,15 +154,15 @@ class Disc:
 
     def main_dol(self):
         head = self.partition.read(self.dol_at, 0x100)
-        return self.partition.read(self.dol_at, max(struct.unpack_from(">I", head, 4 * i)[0] +
-                                                    struct.unpack_from(">I", head, 0x90 + 4 * i)[0] for i in range(18)))
+        return self.partition.read(self.dol_at, small(max(struct.unpack_from(">I", head, 4 * i)[0] +
+                                                    struct.unpack_from(">I", head, 0x90 + 4 * i)[0] for i in range(18))))
 
     def apploader(self):
         size, trailer = struct.unpack(">II", self.partition.read(0x2454, 8))
-        return self.partition.read(0x2440, 0x20 + size + trailer)
+        return self.partition.read(0x2440, small(0x20 + size + trailer))
 
     def fst(self):
-        return self.partition.read(self.fst_at, self.fst_size)
+        return self.partition.read(self.fst_at, small(self.fst_size))
 
     def files(self):
         return table_files(self.fst())

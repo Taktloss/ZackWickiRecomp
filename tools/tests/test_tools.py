@@ -3,6 +3,7 @@
 Aufruf: python3 -m unittest discover tools/tests
 """
 import contextlib
+import hashlib
 import io
 import os
 import struct
@@ -11,10 +12,12 @@ import tempfile
 import subprocess
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TOOLS = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(TOOLS), str(TOOLS / "cputest")]
 import check_jump_tables  # noqa: E402
+import check_repo  # noqa: E402
 import check_wide_paired  # noqa: E402
 import find_spin_loops as spin  # noqa: E402
 import compile_translated  # noqa: E402
@@ -107,7 +110,20 @@ class JumpTables(unittest.TestCase):
         return check_jump_tables.check(dol, [0x80004000], lambda start: "".join(f"case 0x{c:08X}u:" for c in cases))
 
     def test_complete_table_passes(self):
-        self.assertEqual(self.check([0x80004020, 0x80004024]), (1, 2, []))
+        self.assertEqual(self.check([0x80004020, 0x80004024]), (1, 2, [], []))
+
+    def through_r12(self, first, starts):
+        # wie CODE, aber lwzx r12 und mtctr r12; Eintraege der Tabelle frei waehlbar
+        code = list(self.CODE); code[5], code[6] = 0x7D84182E, 0x7D8903A6
+        dol = FunctionMap.dol(self, code, [first, first])
+        return check_jump_tables.check(dol, starts, lambda start: "")
+
+    def test_table_through_r12_is_no_exception(self):
+        count, total, errors, calls = self.through_r12(0x80004020, [0x80004000])
+        self.assertEqual((count, total, len(errors), calls), (1, 2, 1, []))
+
+    def test_function_pointers_through_r12_are_listed(self):
+        self.assertEqual(self.through_r12(0x80004024, [0x80004000, 0x80004024]), (0, 0, [], [0x8000401C]))
 
     def test_missing_case_is_reported(self):
         self.assertIn("1 von 2 Zielen fehlen, zuerst ['80004024']", self.check([0x80004020])[2][0])
@@ -199,6 +215,39 @@ class VirtualRemote(unittest.TestCase):
                             str(runtime / "src/wiimote/wiimote_ext_crypto.cpp"), "-o", str(program)], check=True)
             result = subprocess.run([str(program)], capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout.strip()), (0, "ok"), result.stdout + result.stderr)
+
+
+class CheckRepo(unittest.TestCase):
+    CODE = b"MKW_TRANSLATED_" + b"ENTRY(func_80004000)"
+
+    def found(self, name, data): return list(check_repo.problems(name, data))
+
+    def test_names(self):
+        for name in ("a.dol", "x/b.brres", "c.ssd", "d.nkit.gcz", "e.wbf1", "work/a.txt", "ref/a.txt", "func_80004000.cpp", "keys.bin"):
+            self.assertIn("verbotener Name", self.found(name, b"text"), name)
+
+    def test_magic(self):
+        for magic in (b"WBFS", b"bres", b"RSAR", b"U\xaa8-"):
+            self.assertTrue(any("Spielformat" in f for f in self.found("harmlos.txt", magic + b"text")), magic)
+
+    def test_translated_code_in_any_file(self):
+        for name in ("a.cpp", "a.py", "engine/wiicompiled/a.cs"): self.assertEqual(self.found(name, self.CODE), ["uebersetzter Spielcode"], name)
+
+    def test_binary_in_engine_needs_the_list(self):
+        self.assertEqual(self.found("engine/wiicompiled/fst.bin", b"a\0b"), ["unbekannte Binaerdatei"])
+        name = "engine/wiicompiled/runtime/assets/dsp/dsp_coef.bin"
+        data = (TOOLS.parent / name).read_bytes()
+        self.assertEqual(self.found(name, data), [])
+        self.assertEqual(self.found(name, data + b"\0"), ["unbekannte Binaerdatei"])
+
+    def test_text_file_from_the_disc(self):
+        with mock.patch.object(check_repo, "GAME_FILES", {hashlib.sha1(b"Spieltext").hexdigest()}):
+            self.assertEqual(self.found("notiz.txt", b"Spieltext"), ["Datei von der Disc"])
+
+    def test_too_big(self):
+        self.assertTrue(any("zu gross" in f for f in self.found("a.txt", b"a" * 2_000_001)))
+
+    def test_harmless(self): self.assertEqual(self.found("README.md", b"# Hallo"), [])
 
 
 class CheckRepoPictures(unittest.TestCase):

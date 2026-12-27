@@ -4,7 +4,7 @@
 check_repo.py            prueft den Index (Exitcode 1 bei Fund)
 check_repo.py --install  richtet das Skript als pre-commit-Hook ein
 """
-import re, subprocess, sys
+import hashlib, re, subprocess, sys
 from pathlib import Path
 
 BAD_NAME = re.compile(r"\.(wbfs|wbf\d|iso|gcm|nfs|rvz|wia|gcz|ciso|dol|rso|rel|sel|thp|rsd|rsp|cpk|brsar|arc|brres|ssd|mds|whd|bnr|tpl|wad|nkit.*)$"
@@ -13,7 +13,11 @@ BAD_NAME = re.compile(r"\.(wbfs|wbf\d|iso|gcm|nfs|rvz|wia|gcz|ciso|dol|rso|rel|s
 MAGIC = [(0, b"WBFS"), (0, b"RVZ\x01"), (0, b"WIA\x01"), (0, b"CISO"), (0, b"THP\0"), (0, b"CPK "), (0, b"RSAR"), (0, b"bres"), (0, b"EGGS"), (0, b"\x01\xc0\x0b\xb1"), (0, b"Yaz0"),
          (0, b"U\xaa8-"), (0, b"\0\x20\xaf\x30"), (0x18, b"\x5d\x1c\x9e\xa3"), (0, b"DAT\0")]
 BIG = 2_000_000
-BINARY_OK = ("engine/wiicompiled/",)          # von Upstream, einmalig geprueft; Magie und Namen gelten trotzdem
+HERE = Path(__file__).resolve().parent
+def checksums(path): return {tuple(line.split("  ", 1)) for line in path.read_text(encoding="utf-8").splitlines()}
+BINARY_OK = checksums(HERE / "erlaubte_binaerdateien.sha1")              # von Upstream: genau dieser Inhalt unter genau diesem Namen
+GAME_FILES = {digest for digest, _ in checksums(HERE.parent / "projects/rtzp08/dateien.sha1")}
+TRANSLATED_OK = ("engine/wiicompiled/translator/tests/Translator.Tests/TranslatedBodyAbiTests.cs",)
 SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----")
 TRANSLATED = re.compile(rb"MKW_TRANSLATED_ENTRY\(func_8[0-9A-F]{7}\)")
 
@@ -24,14 +28,17 @@ def screenshot(name, data):
 
 
 def problems(name, data):
+    digest = hashlib.sha1(data).hexdigest()
+    binary_ok = (digest, name) in BINARY_OK
+    if data and digest in GAME_FILES: yield "Datei von der Disc"
     if BAD_NAME.search(name): yield "verbotener Name"
     for offset, magic in MAGIC:
         if data[offset:offset + len(magic)] == magic: yield f"Spielformat {magic!r}"
     if len(data) > 0x100 and data[:4] == b"\0\0\1\0" and data[0x48:0x4a] == b"\x80\0": yield "sieht aus wie ein DOL"
-    if len(data) > BIG and not name.startswith(BINARY_OK): yield f"zu gross ({len(data)} Byte)"
-    if b"\0" in data[:8192] and not name.startswith(BINARY_OK) and not screenshot(name, data): yield "unbekannte Binaerdatei"
-    if not name.startswith(BINARY_OK) and SECRET.search(data): yield "privater Schluessel"
-    if not name.endswith((".cs", ".py")) and TRANSLATED.search(data): yield "uebersetzter Spielcode"
+    if len(data) > BIG and not binary_ok: yield f"zu gross ({len(data)} Byte)"
+    if b"\0" in data[:8192] and not binary_ok and not screenshot(name, data): yield "unbekannte Binaerdatei"
+    if SECRET.search(data): yield "privater Schluessel"
+    if name not in TRANSLATED_OK and TRANSLATED.search(data): yield "uebersetzter Spielcode"
 
 
 def main():

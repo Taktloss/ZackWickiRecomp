@@ -69,8 +69,6 @@ def main(root, jobs, module=()):
     if not functions:
         sys.exit("keine uebersetzten Funktionen gefunden")
     wanted = expected_functions(root, module)
-    if not module:
-        print("HINWEIS: ohne <modul.rso> <Ladeadresse> wird die Vollstaendigkeit des Moduls nicht geprueft")
     absent = sorted(wanted - {int(path.stem[5:13], 16) for path in functions})
     print(f"erwartet: {len(wanted)} Funktionen, nicht uebersetzt: {len(absent)} {[f'{at:08X}' for at in absent[:10]]}")
     if absent:

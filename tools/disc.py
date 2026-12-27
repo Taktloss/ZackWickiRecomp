@@ -36,7 +36,9 @@ def detect(path):
         head = stream.read(0x440)
         if head[:4] in MAGIC: return MAGIC[head[:4]]
         packed = head[:4] == struct.pack("<I", nkit.GczImage.MAGIC)
-        if packed: head = nkit.open_image(stream).read(0, 0x440)
+        if packed:
+            try: head = nkit.open_image(stream).read(0, 0x440)
+            except (struct.error, OverflowError, MemoryError): raise DiscError("Der GCZ-Kopf ist beschädigt.") from None
     if head[0x18:0x1C] == WII:
         if head[0x200:0x208] == b"NKIT v01": return "NKit 1"
         return "GCZ" if packed else "ISO"
@@ -64,6 +66,13 @@ def check_files(folder):
     return count
 
 
+def read_nkit(stream, target):
+    try:
+        nkit.extract(nkit.Disc(nkit.open_image(stream)), target)
+    except (struct.error, IndexError, ValueError, OverflowError, MemoryError) as error:
+        raise DiscError(f"Die NKit-Datei ist beschädigt ({type(error).__name__}).") from error
+
+
 def damaged_files(folder):
     """Dateien, deren Inhalt von der Pruefsummenliste abweicht. Grundlage der Liste ist eine einzige Disc, darum nur ein Hinweis."""
     result = []
@@ -78,6 +87,7 @@ def damaged_files(folder):
 
 def check_version(folder):
     boot, dol = (folder / "sys/boot.bin").read_bytes(), (folder / "sys/main.dol").read_bytes()
+    if len(boot) < 0x440: raise DiscError("Der Disc-Kopf (sys/boot.bin) ist beschädigt.")
     if hashlib.sha256(dol).hexdigest() != MAIN_DOL:
         found = f"{boot[:6].decode('ascii', 'replace')} Revision {boot[7]}"
         reason = "Die main.dol ist verändert." if found == f"{GAME_ID} Revision {GAME_REVISION}" else f"Gefunden: {found}."
@@ -89,6 +99,8 @@ def read(source, target, any_version=False):
     source, target = Path(source), Path(target)
     if not source.exists(): raise DiscError(f"Nicht gefunden: {source}")
     if target.exists(): raise DiscError(f"Den Zielordner gibt es schon: {target}")
+    if source.is_dir() and target.resolve().is_relative_to(source.resolve()):
+        raise DiscError("Der Zielordner darf nicht im Quellordner liegen.")
     kind = detect(source)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=target.name + ".", dir=target.parent) as folder:
@@ -96,7 +108,7 @@ def read(source, target, any_version=False):
         if kind == "Ordner":
             shutil.copytree(source, work)
         elif kind == "NKit 1":
-            with open(source, "rb") as stream: nkit.extract(nkit.Disc(nkit.open_image(stream)), work)
+            with open(source, "rb") as stream: read_nkit(stream, work)
         else:
             nod(source, work)
         if not any_version: check_version(work)
@@ -115,6 +127,7 @@ def main(arguments):
     except (DiscError, OSError) as error:
         return f"Fehler: {error}"
     print(f"{kind}: {count} Dateien nach {paths[1]} entpackt")
+    if options: print("HINWEIS: fremde Fassung, der Inhalt der Dateien wurde nicht mit Prüfsummen verglichen.")
     if damaged:
         print(f"WARNUNG: {len(damaged)} Dateien weichen von der bekannten Disc ab, vermutlich ist das Image beschädigt: "
               + ", ".join(damaged[:5]) + (" …" if len(damaged) > 5 else ""))

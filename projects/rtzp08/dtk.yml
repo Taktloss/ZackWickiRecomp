@@ -1,0 +1,9 @@
+# Aufruf im Projektordner: dtk dol split projects/rtzp08/dtk.yml work/dtk/out
+object: work/disc/sys/main.dol
+hash: 6671dcc213864b2a319c1c7469788f63d79e7df1
+symbols: work/dtk/symbols.txt
+splits: work/dtk/splits.txt
+mw_comment_version: 14
+detect_objects: true
+detect_strings: true
+write_asm: false

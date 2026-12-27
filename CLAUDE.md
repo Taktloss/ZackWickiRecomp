@@ -7,7 +7,8 @@ Plan und Reihenfolge: `PLAN.md`. Stand: `STATUS.md`. Vorlage ist `~/Projects/Mad
 - Skill `wii-recomp` bei jeder Aufgabe laden, `fehlerfaelle.md` zuerst lesen. Neue allgemeine Befunde dort nachtragen.
 - Nichts behaupten, was nicht geprüft ist. "Kompiliert" heißt nicht "läuft".
 - Nie ins Repo: Disc, extrahierte Dateien, Texturen, Schlüssel, übersetzter Spielcode.
-  `tools/check_repo.py` prüft das vor jedem Commit (`--install` richtet den Hook ein).
+  `tools/check_repo.py` prüft das vor jedem Commit (`--install` richtet den Hook ein). Neue Binärdateien der Engine
+  nur nach Prüfung in `tools/erlaubte_binaerdateien.sha1` eintragen.
 - Übersetzten Code nie von Hand ändern. Übersetzer, Konfiguration oder Hooks anpassen.
 - Jeder Stub loggt sich und steht in `STUBS.md`.
 - Nach drei erfolglosen Versuchen stoppen und Befunde aufschreiben.
@@ -27,7 +28,8 @@ Plan und Reihenfolge: `PLAN.md`. Stand: `STATUS.md`. Vorlage ist `~/Projects/Mad
 ```bash
 (cd ref/nod && cargo build --release -p nodtool)      # einmalig, ref/nod = encounter/nod ebd80ca
 python3 tools/disc.py <eigene Disc> work/disc         # jedes Format, prüft die Fassung
-(cd work/dtk && ./dtk dol split config.yml out)       # Funktionsliste von decomp-toolkit
+mkdir -p work/dtk && touch work/dtk/symbols.txt work/dtk/splits.txt   # einmalig
+dtk dol split projects/rtzp08/dtk.yml work/dtk/out    # Funktionsliste, dtk = encounter/decomp-toolkit 3eb7314, hier work/dtk/dtk
 python3 tools/make_function_map.py work/dtk/symbols.txt work/disc/sys/main.dol projects/rtzp08/keine_funktionen.txt work/rtzp08/MAP.txt
 (cd engine/wiicompiled/translator && dotnet build Translator.sln -c Release)
 (cd engine/wiicompiled/translator && dotnet test tests/Translator.Tests/Translator.Tests.csproj -c Release --no-build)   # etwa 1 min

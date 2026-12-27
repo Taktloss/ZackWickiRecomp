@@ -87,6 +87,20 @@ class Nkit(unittest.TestCase):
         data = bytearray(gcz(image())); data[32 + 12 * 36 + 5] ^= 1   # im ersten Block
         self.fails(bytes(data), "beschädigt")
 
+    def test_flipped_bit_in_unpacked_block(self):
+        # Block 3 ist ungepackt: Nur die Adler-Summe kann den Schaden zeigen, zlib nicht.
+        data = bytearray(gcz(image())); count = 36
+        data[32 + 12 * count + struct.unpack_from("<Q", data, 32 + 8 * 3)[0] % (1 << 63) + 9] ^= 1
+        with self.assertRaisesRegex(nkit.DiscError, "beschädigt .Block 3"): nkit.open_image(io.BytesIO(bytes(data))).read(3 * 0x4000, 16)
+
+    def test_wild_block_pointer(self):
+        data = bytearray(gcz(image())); struct.pack_into("<Q", data, 32 + 8, (1 << 62) + 5)
+        self.fails(bytes(data), "beschädigt")
+
+    def test_huge_table(self):
+        data = bytearray(image()); struct.pack_into(">I", data, DATA + 0x428, 0x3FFFFFFF)
+        self.fails(bytes(data), "unsinnige Größe")
+
     def test_not_nkit(self): self.fails(image().replace(b"NKIT v01", b"\0" * 8), "kein NKit")
 
     def test_other_file(self): self.fails(b"PK\3\4" + bytes(5000), "keine Wii-Disc")
