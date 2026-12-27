@@ -4,7 +4,8 @@
 **Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung).
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
-**Meilenstein M5:** in Arbeit, auf Wunsch des Nutzers verkürzt (`DECISIONS.md`). Vom Prüfer einmal abgelehnt (Balancieren am Gamepad), behoben, zweite Abnahme steht aus.
+**Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
+**Meilenstein M6:** in Arbeit, zuerst das Menü.
 
 ## M5, geprüft (selbst ausgeführt, 27.12.2026)
 - **Durchgespielt:** 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0: die Linse mit Testbefehlen für den Winkel)
@@ -29,6 +30,11 @@
 - **Windows:** gebaut (`tools/build_windows.sh`) und unter Wine 11.23 gestartet (`tools/run_windows_test.sh`): Warnhinweis, Speichermenü, Ladebild,
   Sprung nach 7/0 mit Dialog, 30 FPS im Spiel, Grafik über Vulkan (Direct3D meldete unter Wine Fehler). Ton gab das Programm aus (vom Nutzer gehört).
   **Nicht auf echtem Windows getestet**, dort auch keine Eingabegeräte
+
+## Offen aus M5
+- Der Stufensprung hängt beim Laden, wenn er gleich nach dem Laden des Spielstands in 1/0 gegeben wird (Prüfer, zweimal, `VORSPULEN=38`, `38:ROOM=0801`):
+  Endlosschleife in `8026B7EC`, wartet auf eine Tongruppe. Ursache vermutet: Ton der alten Stufe noch nicht fertig. Betrifft nur den Testbefehl
+- Seiltanz in 8/0 nicht gespielt; echtes Windows, echte Fernbedienung, Klang nach Gehör; ob jedes Rätsel ab 3/1 lösbar ist
 
 ## M4, geprüft (selbst ausgeführt, 27.12.2026)
 - **Setup-Menü** nach dem Vorbild von MadWorldRecomp, vor dem Spielstart (mit „PLAY“, abschaltbar) und mit F10 im Spiel. Seiten GAME, GRAPHICS,
