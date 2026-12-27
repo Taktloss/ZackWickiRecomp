@@ -58,6 +58,8 @@ python3 tools/hinweise.py                             # Lösungshinweise und Ges
 python3 tools/msg.py 'Säge' GER                      # Spieltexte nach Kennung oder Inhalt suchen
 WIICOMPILED_TEST_PAD=1 …                              # Test-Gamepad im Programm, Befehle P:, PL=, PR= in tools/live.py
 SPIELSTAND=nand_m3 STUFE=0102 tools/dolphin_lauf.sh work/test_dolphin 1500   # Dolphin unsichtbar, eigener Ordner, steuerbar mit tools/live.py; Stufe optional
+tools/build_windows.sh                                # Windows-Fassung nach work/build-windows, Voraussetzungen im Dateikopf
+WIICOMPILED_INPUT_SCRIPT="8:A" tools/run_windows_test.sh 10 25   # Windows-Fassung unter Wine, stumm, Bilder und lauf.log in work/test_win
 python3 tools/bildvergleich.py                        # Bild und Tempo gegen Dolphin, Ablauf im Dateikopf
 python3 tools/mem.py work/test_NAME 0x80625534 4      # Spielspeicher eines offenen Testlaufs lesen
 python3 tools/tonpruefung.py work/test_ton/ton.raw 32000   # Mitschnitt (WIICOMPILED_AUDIO_RECORD=DATEI) auf Lücken prüfen

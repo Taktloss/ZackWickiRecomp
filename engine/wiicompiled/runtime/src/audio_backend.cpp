@@ -1,4 +1,7 @@
 #include "audio_backend.h"
+#include "remote_speaker.h"
+
+#include <string>
 
 #include "runtime_log.h"
 
@@ -169,13 +172,16 @@ void AudioBackend::RefillEmptyQueueLocked() {
     }
 }
 
-// WIICOMPILED_AUDIO_RECORD=file keeps what the game mixed, before the output device touches it.
-void AudioBackend::RecordLocked(const int16_t* samples, int bytes) {
-    static std::FILE* const file = [] {
+// WIICOMPILED_AUDIO_RECORD=file keeps the sound before the output device touches it, file.game the same without
+// the loudspeaker of the Wii Remote.
+void AudioBackend::RecordLocked(const int16_t* samples, int bytes, bool complete) {
+    static const auto open = [](const char* suffix) {
         const char* path = std::getenv("WIICOMPILED_AUDIO_RECORD");
-        return path != nullptr && *path != 0 ? std::fopen(path, "wb") : nullptr;
-    }();
-    if (file != nullptr) std::fwrite(samples, 1, static_cast<size_t>(bytes), file);
+        return path != nullptr && *path != 0 ? std::fopen((std::string(path) + suffix).c_str(), "wb") : nullptr;
+    };
+    static std::FILE* const all = open("");
+    static std::FILE* const game = open(".game");
+    if (std::FILE* file = complete ? all : game; file != nullptr) std::fwrite(samples, 1, static_cast<size_t>(bytes), file);
 }
 
 bool AudioBackend::PushWiiAiSamplesBE16(const uint8_t* data, size_t bytes) {
@@ -210,7 +216,9 @@ bool AudioBackend::PushWiiAiSamplesBE16(const uint8_t* data, size_t bytes) {
     }
 
     const int lenBytes = static_cast<int>(frameCount * 2 * sizeof(int16_t));
-    RecordLocked(m_convertBuffer.data(), lenBytes);
+    RecordLocked(m_convertBuffer.data(), lenBytes, false);
+    Wiimote::TheRemoteSpeaker().Mix(m_convertBuffer.data(), frameCount, static_cast<uint32_t>(m_spec.freq));
+    RecordLocked(m_convertBuffer.data(), lenBytes, true);
     if (!QueueHasCapacityLocked(lenBytes)) {
         return true;
     }
@@ -234,7 +242,7 @@ bool AudioBackend::PushSamplesLE16(const int16_t* samples, size_t sampleCount) {
     }
 
     const int lenBytes = static_cast<int>(sampleCount * sizeof(int16_t));
-    RecordLocked(samples, lenBytes);
+    RecordLocked(samples, lenBytes, true);
     if (!QueueHasCapacityLocked(lenBytes)) {
         return true;
     }

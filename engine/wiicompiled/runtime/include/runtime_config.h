@@ -72,7 +72,9 @@ struct RuntimeUserConfig {
     std::optional<float> audioSoundEffectsVolume;
     std::optional<float> audioUiVolume;
     std::optional<float> audioVoicesVolume;
+    std::optional<float> audioRemoteVolume;
     std::optional<bool> audioMuted;
+    std::optional<bool> audioRemoteOnPc;
     std::optional<bool> audioMixWorker;
     std::optional<bool> attenuateMusicWhenMediaPlays;
     // Real Wii Remotes passed through to the game's own Bluetooth stack. Off hands
@@ -326,7 +328,9 @@ inline void EnsureConfigFile() {
               "sound_effects_volume = 1.0\n"
               "ui_volume = 1.0\n"
               "voices_volume = 1.0\n"
+              "remote_volume = 0.7\n"
               "muted = false\n"
+              "remote_on_pc = false\n"
               "attenuate_music_when_media_plays = false\n"
               "# Runs the AX/DSP voice mix on its own thread, joined before the\n"
               "# guest can observe it. Set to false to mix inline on the guest\n"
@@ -533,7 +537,9 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
     config.audioSoundEffectsVolume = readVolume("sound_effects_volume");
     config.audioUiVolume = readVolume("ui_volume");
     config.audioVoicesVolume = readVolume("voices_volume");
+    config.audioRemoteVolume = readVolume("remote_volume");
     config.audioMuted = FindConfigValue<bool>(document, "audio", "muted");
+    config.audioRemoteOnPc = FindConfigValue<bool>(document, "audio", "remote_on_pc");
     config.audioMixWorker = FindConfigValue<bool>(document, "audio", "mix_worker");
     config.attenuateMusicWhenMediaPlays =
         FindConfigValue<bool>(document, "audio", "attenuate_music_when_media_plays");
@@ -976,6 +982,19 @@ inline bool SetVoicesVolume(float value) {
     return WriteSetting("audio", "voices_volume", formatted.str());
 }
 
+inline bool SetRemoteVolume(float value) {
+    value = std::clamp(value, 0.0f, 1.0f);
+    Mutable().audioRemoteVolume = value;
+    std::ostringstream formatted;
+    formatted << value;
+    return WriteSetting("audio", "remote_volume", formatted.str());
+}
+
+inline bool SetRemoteOnPc(bool value) {
+    Mutable().audioRemoteOnPc = value;
+    return WriteSetting("audio", "remote_on_pc", value ? "true" : "false");
+}
+
 inline bool SetAudioMuted(bool value) {
     Mutable().audioMuted = value;
     return WriteSetting("audio", "muted", value ? "true" : "false");
@@ -1065,6 +1084,14 @@ inline float UiVolume(float fallback = 1.0f) {
 inline float VoicesVolume(float fallback = 1.0f) {
     return std::clamp(Get().audioVoicesVolume.value_or(fallback), 0.0f, 1.0f);
 }
+
+// The loudspeaker of the Wii Remote, played on the PC.
+inline float RemoteVolume(float fallback = 0.7f) {
+    return std::clamp(Get().audioRemoteVolume.value_or(fallback), 0.0f, 1.0f);
+}
+
+// Off: a real Wii Remote plays its sounds itself.
+inline bool RemoteOnPc() { return Get().audioRemoteOnPc.value_or(false); }
 
 inline bool AudioMuted(bool fallback = false) {
     return Get().audioMuted.value_or(fallback);

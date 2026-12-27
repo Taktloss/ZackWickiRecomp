@@ -24,32 +24,32 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | UMDREH | aufrecht halten und nach oben rucken | Q halten, links halten und Maus nach oben | LB halten, rechter Stick nach oben | geht mit der Maus (2/5, 3/0), Gamepad offen |
 | KIPP | drehen, bis es herausfällt, oder werfen | Mausrad, 11 bis 12 Rasten | L3 + linker Stick | geht mit der Maus (2/1), Gamepad offen |
 | HEB | mit Kraft nach oben | E halten oder links halten, Maus nach oben | B oder rechter Stick nach oben | geht mit der Maus (2/1), Gamepad offen |
-| SEITLICH | aufrecht, nach links und rechts schwingen | links halten, Maus seitlich | rechter Stick seitlich | da, ungeprüft |
+| SEITLICH | aufrecht, nach links und rechts schwingen | links halten, Maus seitlich | rechter Stick seitlich | gemessen, im Spiel offen |
 | BOGEN | im großen Bogen nach links oder rechts | links halten, Maus seitlich | rechter Stick seitlich | geht mit der Maus (2/4, 3/0), Gamepad offen |
-| WISCH | zeigen und schütteln | Maus, E | linker Stick, B | da, ungeprüft |
-| SCHAUFEL | nach vorn stechen, zur Seite werfen | F, dann A oder D | LT, rechter Stick seitlich | da, ungeprüft |
-| SCHLAG | im richtigen Moment schwingen | links halten, Maus seitlich | rechter Stick | da, ungeprüft |
-| WEDEL | hoch und runter wedeln | links halten, Maus hoch/runter | rechter Stick | da, ungeprüft |
-| ZIEHZURÜCK | zu sich ziehen | links halten, Maus nach unten | rechter Stick nach unten | da, ungeprüft |
-| FLASCHE | gerade hoch und runter | links halten, Maus hoch/runter | rechter Stick | da, ungeprüft |
+| WISCH | zeigen und schütteln | Maus, E | linker Stick, B | gemessen, im Spiel offen |
+| SCHAUFEL | nach vorn stechen, zur Seite werfen | F, dann A oder D | LT, rechter Stick seitlich | gemessen, im Spiel offen |
+| SCHLAG | im richtigen Moment schwingen | links halten, Maus seitlich | rechter Stick | gemessen, im Spiel offen |
+| WEDEL | hoch und runter wedeln | links halten, Maus hoch/runter | rechter Stick | gemessen, im Spiel offen |
+| ZIEHZURÜCK | zu sich ziehen | links halten, Maus nach unten | rechter Stick nach unten | gemessen, im Spiel offen |
+| FLASCHE | gerade hoch und runter | links halten, Maus hoch/runter | rechter Stick | gemessen, im Spiel offen |
 | ANGEL | auswerfen, beim Biss anschlagen, einholen | E kurz zum Auswerfen, E halten, solange LOS! dasteht | B ebenso | geht mit der Maus (2/2), Gamepad offen |
-| SCHWERT | aufrecht oder quer halten und schlagen | Q oder X halten, dazu ziehen | LB oder LT, dazu rechter Stick | da, ungeprüft |
-| PARADE | quer gegen Hieb von oben, aufrecht gegen Hieb von der Seite | X oder Q halten | LT oder LB halten | da, ungeprüft |
+| SCHWERT | aufrecht oder quer halten und schlagen | Q oder X halten, dazu ziehen | LB oder LT, dazu rechter Stick | gemessen, im Spiel offen |
+| PARADE | quer gegen Hieb von oben, aufrecht gegen Hieb von der Seite | X oder Q halten | LT oder LB halten | gemessen, im Spiel offen |
 | QUERWURF | an beiden Enden quer halten, nach oben rucken | X halten, dazu E oder links halten und Maus nach oben | LT halten, dazu B | geht mit der Maus (2/2, 2/5), Gamepad offen |
-| QUERSTOSS | quer halten, nach vorn stoßen | X halten, dazu F | LT halten, rechter Stick nach oben | da, ungeprüft |
+| QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
 | PUMP | quer halten, hoch und runter | X halten, links halten, Maus hoch/runter | LT halten, rechter Stick hoch/runter | geht (5/0, Maus und Gamepad) |
-| BALANCE | quer halten, ausbalancieren | X halten, Mausrad | LT halten | da, ungeprüft |
+| BALANCE | quer halten, ausbalancieren | X halten, Mausrad | LT halten | gemessen, im Spiel offen |
 | KURBEL | quer halten, im Kreis drehen | Mausrad oder X halten und Maus kreisen | LT halten, linker Stick kreisen | geht mit der Maus (2/1), Gamepad offen |
-| WIRBEL | aufrecht, kreisen, dann zeigen | Q halten, Maus kreisen | LB halten, linker Stick kreisen | da, ungeprüft |
-| GIESS | aufrecht halten, nach links neigen | Q halten, Maus nach links | LB halten, linker Stick nach links | da, ungeprüft |
+| WIRBEL | aufrecht, kreisen, dann zeigen | Q halten, Maus kreisen | LB halten, linker Stick kreisen | gemessen, im Spiel offen |
+| GIESS | aufrecht halten, nach links neigen | Q halten, Maus nach links | LB halten, linker Stick nach links | gemessen, im Spiel offen |
 | NEIG | hoch/runter und links/rechts neigen | Strg halten, Maus bewegen | L3 halten, linker Stick | Steuerung geht (Geschütz 7/0, Maus und Gamepad); Linse in 3/0 nur mit Testbefehlen gelöst |
 | ZIEL | aufrecht, drehen und neigen, A feuert | Q und Strg halten, Maus bewegen, links feuert | LB und L3 halten, linker Stick, A feuert | geht (7/0, Maus und Gamepad) |
-| OHR | quer, dann ans Ohr | offen | offen | **fehlt** |
+| OHR | ans Ohr halten | Strg halten, Maus nach unten und so bleiben; umdrehen legt auf | L3 halten, linker Stick nach unten | geht (6/2, Maus und Gamepad) |
 
 ## Gemessen: Maus und Gamepad geben dem Spiel dieselben Werte (27.12.2026)
 
 Echte Mausereignisse und Test-Gamepad in 3/0, gelesen aus dem Spielspeicher (Beschleunigung in g). Das zeigt, dass beide Wege
-gleich ankommen, nicht, dass jede einzelne Stelle im Spiel damit lösbar ist.
+gleich ankommen, nicht, dass jede einzelne Stelle im Spiel damit lösbar ist. Für M5 genügt das auf Entscheidung des Nutzers.
 
 | Eingabe | Maus | Gamepad |
 |---|---|---|
@@ -62,7 +62,7 @@ gleich ankommen, nicht, dass jede einzelne Stelle im Spiel damit lösbar ist.
 | quer, kurbeln | ax und ay −0,95 bis 0,90 | gleich |
 | aufrecht, seitlich neigen | ax bis 0,93 | ax bis 0,94 |
 | neigen von Hand | ax bis −0,74, az bis 0,52 (soweit bewegt) | ax bis −0,55, az bis 0,54 (nach 1 s) |
-| quer, stoßen mit F / rechtem Stick | nur ay ±3,3 | ax und ay ±3,3 (Unterschied, in 3/2 und 4/3 zu prüfen) |
+| quer, ziehen nach oben / rechter Stick nach oben | ax und ay ±3,3 | gleich |
 
 ## Je Stufe
 
@@ -121,8 +121,8 @@ Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle o
 | 3/2 | 03_02_03 | Säge | SÄGE |  |  |
 | 3/2 | 03_02_04 | Zange | GREIF |  |  |
 | 3/2 | 03_02_05 | Totem | QUERWURF |  |  |
-| 3/2 | 03_02_06 | Kugel stoßen | QUERSTOSS |  |  |
-| 3/2 | 03_02_10 | Kung-Fu-Stoß | QUERSTOSS |  |  |
+| 3/2 | 03_02_06 | Kugel stoßen | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
+| 3/2 | 03_02_10 | Kung-Fu-Stoß | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
 | 3/2 | 03_02_11 | schwerer Block | HEB |  |  |
 | 3/5 | 03_05_00 | Eisstück einpassen | DREHEN+A |  |  |
 | 3/5 | 03_05_10 | Eisreflektor | DREH |  |  |
@@ -139,8 +139,8 @@ Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle o
 | 4/2 | 04_02_12 | Hebel | ZIEH |  |  |
 | 4/2 | 04_02_13 | Drehschloss | DREH |  |  |
 | 4/3 | 04_03_00 | Schläger | SCHLAG |  |  |
-| 4/3 | 04_03_01_0 | Totem anschieben | QUERSTOSS |  |  |
-| 4/3 | 04_03_01_1 | Totem ins Loch | QUERSTOSS |  |  |
+| 4/3 | 04_03_01_0 | Totem anschieben | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
+| 4/3 | 04_03_01_1 | Totem ins Loch | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
 | 4/3 | 04_03_02 | Nagel herausdrehen | DREH |  |  |
 | 4/3 | 04_03_10 | Hebel | ZIEH |  |  |
 | 4/3 | 04_03_11 | Statue drehen | DREH |  |  |
@@ -171,7 +171,7 @@ Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle o
 | 6/2 | 06_02_01 | Kurbel | KURBEL |  |  |
 | 6/2 | 06_02_10 | Vorhang | SEITLICH |  |  |
 | 6/2 | 06_02_11 | Hörer abnehmen | HEB |  |  |
-| 6/2 | 06_02_12 | Hörer ans Ohr | OHR |  |  |
+| 6/2 | 06_02_12 | Hörer ans Ohr | OHR | ✓ | ✓ |
 | 6/3 | 06_03_00 | Flasche 1 gießen | GIESS |  |  |
 | 6/3 | 06_03_01_0 | Flasche 2 öffnen | FLASCHE |  |  |
 | 6/3 | 06_03_01_1 | Flasche 2 gießen | GIESS |  |  |

@@ -1,3 +1,4 @@
+#include "remote_speaker.h"
 #include "wiimote_host.h"
 
 #include "input_bindings.h"
@@ -235,9 +236,18 @@ void Manager::SendOutputReport(size_t slot, const uint8_t* report, size_t size) 
     remote->extensionState.ObserveOutput(report, size);
     const bool rumble = size >= 2 && (report[1] & 0x01) != 0;
     const bool rumbleChanged = size >= 2 && remote->gameRumble.exchange(rumble) != rumble;
-    // PC Bluetooth cannot feed the speaker smoothly enough to sound right, but
+    // Bluetooth may not keep up with the speaker: rather lose samples than let them hold up everything else.
     // WPAD may carry a rumble change only on speaker data.
     if (report[0] == kReportSpeakerData) {
+        constexpr size_t kMostWaiting = 8; // about 100 ms
+        if (!TheRemoteSpeaker().OnPc(true)) {
+            std::lock_guard<std::mutex> lock(remote->writeMutex);
+            if (remote->writes.size() < kMostWaiting) {
+                remote->writes.emplace_back(report, report + size);
+                remote->writeCv.notify_one();
+                return;
+            }
+        }
         if (rumbleChanged) Queue(*remote, {0x10, static_cast<uint8_t>(rumble ? 0x01 : 0x00)});
         return;
     }
@@ -810,15 +820,17 @@ public:
         return m_remote.NextReport(m_input, now, report);
     }
     void SendOutputReport(size_t slot, const uint8_t* report, size_t size) override {
+        const bool onPc = TheRemoteSpeaker().OnPc(!Virtual(slot));
+        if (slot == 0) TheRemoteSpeaker().Output(report, size, onPc);
+        if (slot == 0 && size >= 1 && report[0] == 0x18 && m_speakerLogged != (onPc ? 1 : 2)) {
+            m_speakerLogged = onPc ? 1 : 2;
+            RT_LOG(RT_TAG_HLE) << "Wii Remote: speaker sounds play on the " << (onPc ? "PC" : "remote") << std::endl;
+        }
         if (!Virtual(slot)) {
             TheManager().SendOutputReport(slot, report, size);
             return;
         }
         m_remote.HandleOutput(report, size);
-        if (size >= 1 && report[0] == 0x18 && !m_speakerLogged) {
-            m_speakerLogged = true;
-            RT_LOG(RT_TAG_HLE) << "virtual Wii Remote: speaker data (stubbed): not played" << std::endl;
-        }
         if (m_remote.KeyRejected() && !m_keyLogged) {
             m_keyLogged = true;
             RT_LOG(RT_TAG_HLE) << "virtual Wii Remote: unknown Nunchuk encryption key, sending plain data" << std::endl;
@@ -883,7 +895,8 @@ private:
     uint64_t m_inputUs = 0;
     float m_play = 0, m_sensitivity = 1;
     bool m_virtual = true, m_wake = true, m_asleep = false, m_ready = false;
-    bool m_speakerLogged = false, m_keyLogged = false;
+    int m_speakerLogged = 0; // 1 PC, 2 remote
+    bool m_keyLogged = false;
 };
 
 } // namespace HostDetail

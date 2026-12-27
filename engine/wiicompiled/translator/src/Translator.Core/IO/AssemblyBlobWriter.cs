@@ -23,14 +23,14 @@ internal static class AssemblyBlobWriter
         var assembly = new StringBuilder();
         foreach (var header in headerLines) assembly.AppendLine(header);
         // PE/COFF (Windows), Mach-O (macOS), and ELF (Linux) spell a read-only data section
-        // differently in GNU-as syntax. The build always targets
-        // whichever platform the translator itself runs on (there is no cross-compilation
-        // support), so that's what this picks the section syntax from.
+        // differently in GNU-as syntax. This picks the platform the translator runs on, except that
+        // a file written on Linux also builds for Windows (tools/build_windows.sh): it is a .S, so
+        // the C preprocessor sees it first.
         assembly.AppendLine(OperatingSystem.IsWindows()
             ? ".section .rdata,\"dr\""
             : OperatingSystem.IsMacOS()
                 ? ".section __TEXT,__const"
-                : ".section .rodata,\"a\",@progbits");
+                : "#ifdef _WIN32\n.section .rdata,\"dr\"\n#else\n.section .rodata,\"a\",@progbits\n#endif");
         assembly.AppendLine();
 
         foreach (var blob in blobs)
@@ -64,7 +64,7 @@ internal static class AssemblyBlobWriter
             // object linked into the binary already does (the norm on modern toolchains, just not
             // producible without an explicit section since this file is hand-assembled, not
             // compiler-emitted).
-            assembly.AppendLine(".section .note.GNU-stack,\"\",@progbits");
+            assembly.AppendLine("#ifndef _WIN32\n.section .note.GNU-stack,\"\",@progbits\n#endif");
         }
         FileOutput.WriteTextIfChanged(assemblyPath, assembly.ToString());
     }

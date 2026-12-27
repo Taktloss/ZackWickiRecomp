@@ -4,7 +4,7 @@
 **Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung).
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
-**Meilenstein M5:** in Arbeit, auf Wunsch des Nutzers verkürzt (`DECISIONS.md`). Offen: Windows-Fassung, mehrere Gestenarten im Spiel.
+**Meilenstein M5:** in Arbeit, auf Wunsch des Nutzers verkürzt (`DECISIONS.md`). Abnahme durch den Prüfer steht aus.
 
 ## M5, geprüft (selbst ausgeführt, 27.12.2026)
 - **Durchgespielt:** 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0: die Linse mit Testbefehlen für den Winkel)
@@ -18,7 +18,14 @@
 - **Gesten:** Stand je Art in `GESTEN.md`. Neu im Spiel bestätigt mit Maus und Gamepad: quer halten und drücken (5/0), Geschütz (7/0)
 - **Shader-Vorrat:** 7.502 statt 3.286 Rezepte, aus allen Testläufen. Start bis ins Spiel im Testlauf rund 34 s mit Vorspulen und Sprung,
   die reine Bauzeit des größeren Vorrats ist nicht gemessen
-- **Windows:** nicht gebaut. Es fehlen llvm-mingw 20260616 (82,2 MB) und Dawn für Windows (14,2 MB); Herunterladen braucht das OK des Nutzers
+- **Töne der Fernbedienung** kommen aus den PC-Lautsprechern (vorher verworfen). Gemessen an der Glocke in 3/0: 6000 Werte je Sekunde (150 Pakete
+  zu 40), oberes Halbbyte zuerst. Pegel −26 dB gegen −14,5 dB des Spiels, keine Übersteuerung. Eine Lücke von 30 ms beim Öffnen der Pause
+  steckt schon im Spielton. Regler „Wii Remote speaker“ (70 %) und Auswahl „Wii Remote sounds“ (Automatic / Always PC speakers) unter SOUND.
+  „Automatic“ nimmt die echte Fernbedienung, sobald eine verbunden ist. **Nicht geprüft:** Klang nach Gehör, echte Fernbedienung, Bedienung der Auswahl im Menü
+- **Telefon in 6/2** (Hörer ans Ohr, auflegen) mit Maus und Gamepad im Spiel bestätigt
+- **Windows:** gebaut (`tools/build_windows.sh`) und unter Wine 11.23 gestartet (`tools/run_windows_test.sh`): Warnhinweis, Speichermenü, Ladebild,
+  Sprung nach 7/0 mit Dialog, 30 FPS im Spiel, Grafik über Vulkan (Direct3D meldete unter Wine Fehler). Ton gab das Programm aus (vom Nutzer gehört).
+  **Nicht auf echtem Windows getestet**, dort auch keine Eingabegeräte
 
 ## M4, geprüft (selbst ausgeführt, 27.12.2026)
 - **Setup-Menü** nach dem Vorbild von MadWorldRecomp, vor dem Spielstart (mit „PLAY“, abschaltbar) und mit F10 im Spiel. Seiten GAME, GRAPHICS,
@@ -86,7 +93,6 @@
 ## Offen aus M3
 - Rückmeldung des Nutzers nach 4,5 min Spiel mit Maus und Ton (27.12.2026): „okay“, Rest „super“. Eine gute Voreinstellung für 1 und 2
   sucht er selbst über das Setup-Menü; seine Belegung wird dann zur Voreinstellung
-- Ton des Lautsprechers in der Fernbedienung wird nicht abgespielt (`STUBS.md`)
 - Bei stummem Testtreiber (`dummy`) melden Läufe „output ran dry“ und „output queue full“: der Treiber nimmt den Ton nicht genau im Takt ab
 
 ## M2, geprüft (selbst ausgeführt, 27.12.2026)
@@ -159,4 +165,4 @@
   Schleifen, die eine Abfragefunktion aufrufen (wie das Bildende), findet das Werkzeug nicht
 - 265 Zugriffe auf Systemregister ohne Wirkung, siehe `STUBS.md`
 - Einige der 43 Zusatzfunktionen liegen mitten im Code (`802C0000`, `802D0000`, `80390000`). Vermutlich harmlos, nichts ruft sie auf
-- Die Tests laufen nur unter Linux, Windows ist ungeprüft
+- Die Tests laufen nur unter Linux. Die Windows-Fassung ist nur unter Wine gestartet

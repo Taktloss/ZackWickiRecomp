@@ -12,7 +12,8 @@
 #include <mutex>
 #include <thread>
 
-#if defined(_WIN32)
+#if defined(_WIN32) && __has_include(<winrt/base.h>)
+#define MKW_WINRT_MEDIA 1 // the C++/WinRT headers do not come with llvm-mingw
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -179,7 +180,7 @@ bool ShouldAttenuate() noexcept {
            g_externalMediaPlaying.load(std::memory_order_acquire);
 }
 
-#if defined(_WIN32)
+#if defined(MKW_WINRT_MEDIA)
 void MonitorWindowsMediaSessions() noexcept {
     using namespace winrt::Windows::Media::Control;
     using namespace std::chrono_literals;
@@ -482,7 +483,7 @@ void MonitorMacOSAudio() noexcept {
 #endif
 
 void StartMonitor() noexcept {
-#if defined(_WIN32)
+#if defined(MKW_WINRT_MEDIA)
     // The process owns this monitor for its remaining lifetime. Keeping it
     // detached avoids shutdown ordering between WinRT and static audio state.
     std::thread(MonitorWindowsMediaSessions).detach();
@@ -492,6 +493,7 @@ void StartMonitor() noexcept {
 #elif defined(__APPLE__)
     std::thread(MonitorMacOSAudio).detach();
 #else
+    std::cerr << "[audio] watching other players (stubbed): built without C++/WinRT" << std::endl;
     g_mediaControlAvailable.store(false, std::memory_order_release);
     g_mediaControlInitializationComplete.store(true, std::memory_order_release);
 #endif

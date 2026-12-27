@@ -1,3 +1,4 @@
+#include "remote_speaker.h"
 #include "virtual_bindings.h"
 #include "settings_overlay.h"
 #include "virtual_mouse.h"
@@ -101,6 +102,7 @@ int g_musicVolumePercent = static_cast<int>(std::lround(RuntimeConfigFile::Music
 int g_soundEffectsVolumePercent =
     static_cast<int>(std::lround(RuntimeConfigFile::SoundEffectsVolume(1.0f) * 100.0f));
 int g_uiVolumePercent = static_cast<int>(std::lround(RuntimeConfigFile::UiVolume(1.0f) * 100.0f));
+int g_remoteVolumePercent = static_cast<int>(std::lround(RuntimeConfigFile::RemoteVolume() * 100.0f));
 int g_voicesVolumePercent = static_cast<int>(std::lround(RuntimeConfigFile::VoicesVolume(1.0f) * 100.0f));
 bool g_audioMuted = RuntimeConfigFile::AudioMuted(false);
 int32_t g_muteHotkey = RuntimeConfigFile::MuteHotkey(SDL_SCANCODE_BACKSLASH);
@@ -1240,6 +1242,20 @@ void DrawAudioSettings() {
         MusicAttenuation::SetVoicesVolume(volume);
         RuntimeConfigFile::SetVoicesVolume(volume);
     }
+    if (ImGui::SliderInt("Wii Remote speaker", &g_remoteVolumePercent, 0, 100, "%d%%")) {
+        const float volume = static_cast<float>(g_remoteVolumePercent) / 100.0f;
+        Wiimote::TheRemoteSpeaker().SetVolume(volume);
+        RuntimeConfigFile::SetRemoteVolume(volume);
+    }
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Volume on the PC. A real Wii Remote has its own in the HOME menu.");
+    int remoteSounds = RuntimeConfigFile::RemoteOnPc() ? 1 : 0;
+    if (ImGui::Combo("Wii Remote sounds", &remoteSounds, "Automatic\0Always PC speakers\0")) {
+        Wiimote::TheRemoteSpeaker().SetAlwaysPc(remoteSounds == 1);
+        RuntimeConfigFile::SetRemoteOnPc(remoteSounds == 1);
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Automatic: from the Wii Remote when a real one is connected, otherwise from the PC speakers.");
+    }
     const float labelColumn = ImGui::GetCursorPosX() + ImGui::CalcItemWidth();
     if (ImGui::Checkbox("Mute", &g_audioMuted)) {
         AudioBackend::Instance().SetMuted(g_audioMuted);
@@ -2152,6 +2168,8 @@ void InitializeRuntimeSettings() noexcept {
     MusicAttenuation::SetSoundEffectsVolume(static_cast<float>(g_soundEffectsVolumePercent) / 100.0f);
     MusicAttenuation::SetUiVolume(static_cast<float>(g_uiVolumePercent) / 100.0f);
     MusicAttenuation::SetVoicesVolume(static_cast<float>(g_voicesVolumePercent) / 100.0f);
+    Wiimote::TheRemoteSpeaker().SetVolume(static_cast<float>(g_remoteVolumePercent) / 100.0f);
+    Wiimote::TheRemoteSpeaker().SetAlwaysPc(RuntimeConfigFile::RemoteOnPc());
     MusicAttenuation::SetEnabled(g_attenuateMusicWhenMediaPlays);
     RuntimeGameGraphicsOptions::SetDisabledPostProcessingPaths(g_disabledPostProcessingPaths);
 #if defined(__APPLE__)

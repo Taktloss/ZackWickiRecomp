@@ -15,6 +15,8 @@ Schrift im Setup-Menü: Roboto 3.009 (The Roboto Project Authors, OFL-1.1), auf 
 | patchzyy/Wiicompiled | `c097908` | GPL-3.0 | Basis, in `engine/wiicompiled/` |
 | darkuni/zak-wiki-recomp | `4a1fee9` | MIT, Copyright (c) 2026 darkuni | SDK-Namen in `projects/rtzp08/sdk_map.txt`, Notizen; `src/gen` nicht übernommen |
 | encounter/nod | `ebd80ca` | MIT/Apache-2.0 | `nodtool` liest die Standardformate, nur lokal |
+| mstorsjo/llvm-mingw | `20260616` | Apache-2.0 mit LLVM-Ausnahme u. a. | Compiler der Windows-Fassung, nur lokal; Lizenztexte für ein Paket in M9 noch prüfen |
+| encounter/dawn (Windows) | `v20260807.225922` | BSD-3-Clause | Grafikbibliothek der Windows-Fassung, nur lokal; mitgelieferte `dxcompiler.dll`/`dxil.dll` für M9 noch prüfen |
 | encounter/decomp-toolkit | `3eb7314` | MIT/Apache-2.0 | Funktionsliste, nur lokal |
 
 MIT-Text zu darkuni/zak-wiki-recomp:

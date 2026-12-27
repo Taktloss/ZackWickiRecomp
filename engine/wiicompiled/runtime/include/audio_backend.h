@@ -34,7 +34,7 @@ private:
     bool EnsureInitializedLocked(uint32_t sampleRate, uint32_t channels);
     bool QueueHasCapacityLocked(int incomingBytes);
     void RefillEmptyQueueLocked();
-    void RecordLocked(const int16_t* samples, int bytes);
+    void RecordLocked(const int16_t* samples, int bytes, bool complete);
     uint32_t QueueLimitBytesLocked() const;
     float EffectiveGainLocked() const;
     void ApplyGainLocked();
