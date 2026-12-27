@@ -211,17 +211,18 @@ void VirtualRemote::UpdateExtension(const VirtualInput& input) {
                                           (input.z ? 0 : 1));
 }
 
-// Both ends of the sensor bar as the camera sees them. KPAD turns the middle between them into the position:
-// pos = kPosScale * (kBarOffset - middle), in units of 512 camera pixels (read_kpad_dpd, KPADInit).
+// Both ends of the sensor bar as the camera sees them. KPAD turns the middle between them into the position
+// (read_kpad_dpd, KPADInit), in units of 512 camera pixels: x = -kPosScale * middle, y = kPosScale * (middle + 0.2),
+// as for a bar on top of the television. Measured in Zack & Wiki: -1..1 is exactly the picture, y down.
 void VirtualRemote::AppendIr(std::vector<uint8_t>& report, bool extended, const VirtualInput& input) const {
     constexpr float kHalfBar = 100, kUnit = 512, kCentreX = 512, kCentreY = 384;
-    constexpr float kPosScale = 1.25f / 0.55f;
+    constexpr float kPosScale = 1.25f / 0.55f, kBarOffset = 0.2f;
     const size_t size = extended ? 12 : 10;
     std::array<uint8_t, 12> ir;
     ir.fill(0xFF);
     if (m_cameraOn && input.pointerVisible) {
         const float middleX = -input.pointerX / kPosScale * kUnit;
-        const float middleY = -input.pointerY / kPosScale * kUnit;
+        const float middleY = (input.pointerY / kPosScale - kBarOffset) * kUnit;
         const float roll = input.rollDegrees * 3.14159265f / 180.0f;
         std::array<uint16_t, 2> x{}, y{};
         std::array<bool, 2> seen{};

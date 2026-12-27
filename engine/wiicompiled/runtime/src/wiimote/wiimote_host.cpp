@@ -785,6 +785,7 @@ public:
             const bool wanted = !TheManager().IsAttached(0);
             if (wanted != m_virtual) {
                 m_virtual = wanted;
+                if (!m_virtual) DampPointer(true);
                 m_wake = true;
             }
             if (m_virtual) {
@@ -804,6 +805,7 @@ public:
         if (now - m_inputUs >= 2'000) {
             m_input = m_source.Read(now, m_remote.Rumble());
             m_inputUs = now;
+            DampPointer(false);
         }
         return m_remote.NextReport(m_input, now, report);
     }
@@ -851,6 +853,24 @@ public:
 
 private:
     bool Virtual(size_t slot) const { return slot == 0 && m_virtual; }
+
+    // The game lets the pointer lag behind to hide a trembling hand (KPADSetPosParam: play radius, sensitivity).
+    // A mouse does not tremble, so it gets none of that; a real remote gets the game's values back.
+    void DampPointer(bool damp) {
+        if (::GuestRegion::Current() != ::GuestRegion::Id::Rtzp08) return;
+        constexpr uint32_t kPlay = 0x806B6524, kSensitivity = kPlay + 4; // KPAD channel 0 (0x806B64A0) + 0x84
+        const float play = Memory::ReadFloat32(kPlay), sensitivity = Memory::ReadFloat32(kSensitivity);
+        const bool off = play == 0.0f && sensitivity == 1.0f;
+        if (!damp && !off) {
+            m_play = play;
+            m_sensitivity = sensitivity;
+            Memory::WriteFloat32(kPlay, 0.0f);
+            Memory::WriteFloat32(kSensitivity, 1.0f);
+        } else if (damp && off) {
+            Memory::WriteFloat32(kPlay, m_play);
+            Memory::WriteFloat32(kSensitivity, m_sensitivity);
+        }
+    }
     static uint64_t NowUs() {
         return static_cast<uint64_t>(
             std::chrono::duration_cast<std::chrono::microseconds>(Clock::now().time_since_epoch()).count());
@@ -861,6 +881,7 @@ private:
     VirtualInputSource m_source;
     VirtualInput m_input;
     uint64_t m_inputUs = 0;
+    float m_play = 0, m_sensitivity = 1;
     bool m_virtual = true, m_wake = true, m_asleep = false, m_ready = false;
     bool m_speakerLogged = false, m_keyLogged = false;
 };
