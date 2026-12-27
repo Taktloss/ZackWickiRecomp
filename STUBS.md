@@ -1,11 +1,15 @@
 # Stubs und bewusste Lücken
 
 Jeder Stub soll sich zur Laufzeit melden; wo das noch fehlt, steht "keine".
-Die Stubs der übernommenen Laufzeit stehen in `STUBS.md` von MadWorldRecomp. Hierher kommen sie in M2, sobald feststeht, welche das Spiel erreicht.
+Weitere Stubs der übernommenen Laufzeit stehen in `STUBS.md` von MadWorldRecomp; hier stehen die, die Zack & Wiki bis zum Titel erreicht.
 
 | Stelle | Was fehlt | Meldung | Betrifft das Spiel |
 |---|---|---|---|
-| Übersetzer, `mfspr`/`mtspr` | 265 Zugriffe auf Systemregister in 33 Funktionen haben keine Wirkung (Leistungszähler, BAT, L2CR, WPAR, DMA, SRR, SPRG) | keine, nur Kommentar im erzeugten Code | nur Funktionen aus SDK und Debugger (`80289xxx` bis `802CDxxx`); wichtig sind Schreibpuffer (`PPCMtwpar`), Locked-Cache-DMA (`8028BDF0`, `8028BE14`) und `PPCMtdec`: in M2 ersetzen |
+| Übersetzer, `mfspr`/`mtspr` | 265 Zugriffe auf Systemregister in 33 Funktionen haben keine Wirkung (Leistungszähler, BAT, L2CR, WPAR, DMA, SRR, SPRG) | keine, nur Kommentar im erzeugten Code | nur Funktionen aus SDK und Debugger (`80289xxx` bis `802CDxxx`); wichtig sind Schreibpuffer (`PPCMtwpar`), Locked-Cache-DMA (`8028BDF0`, `8028BE14`) und `PPCMtdec`: sind in M2 ersetzt |
 | `runtime/src/fpu_helpers.cpp`, `ApplyFpscr` | FPSCR[RN]: gerechnet wird immer mit Rundung zur nächsten Zahl | `[stub] FPSCR[RN]=… requested` | offen, welche Funktionen FPSCR ganz schreiben |
 | `bso`/`bns` | der Übersetzer lehnt die Funktion ab | Meldung beim Übersetzen | nein, kommt nicht vor (Maschinencode gezählt) |
-| Region `Rtzp08` | fehlt in der Laufzeit (`guest_region.h`), Adresstabelle leer | Übersetzer ersetzt nichts; `compile_translated.py` nennt 60 offene Laufzeitsymbole | ja, erster Schritt in M2 |
+| `gx_fatal_stubs.cpp`, `GXPoke…` (8) und `GXSetBreakPtCallback` | ohne Wirkung | `[gx] … called (stubbed, no effect)` | nein: kein direkter Zugriff der CPU auf den Bildspeicher im Code; Haltepunkte nur beim Beenden gelöscht |
+| `os_init.cpp`, `__OSReadROM` | kein Boot-ROM, liest Nullen | `[os] __OSReadROM (stubbed)` | ja: keine Systemschrift, das Spiel schaltet diese Textausgabe ab |
+| `gx_stubs.cpp`, `GXSetDrawSync`/`GXReadDrawSync` | Etikett gilt sofort als erreicht, der Interrupt kommt nicht | keine | ja, unkritisch: Das Spiel tauscht die Bildpuffer dann selbst (`8024D660`) |
+| `vi.cpp`, `VIGetDTVStatus` | immer 0, kein Komponentenkabel | keine | ja: Bildmodus 480 Zeilen, 60 Hz |
+| EXI (`EXIImm`, `EXIDma`, `EXISync` …), `SIInit`, Leistungszähler, HID, Speicherschutz | ohne Wirkung | `[os] … called (stubbed)` | beim Start, ohne sichtbare Folge |

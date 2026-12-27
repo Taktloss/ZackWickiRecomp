@@ -6,6 +6,7 @@
 #include "controller_button_names.h"
 #include "controller_mapping_wizard.h"
 #include "debug_rooms.h"
+#include "guest_abi/guest_region.h"
 #include "input_bindings.h"
 #include "motion_trick.h"
 #include "game_graphics_options.h"
@@ -1979,7 +1980,8 @@ float DrawTopBar() {
     }
 
     ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, viewport->Size.y * 0.75f));
-    if (beginMenu("Debug")) {
+    // The level list reads and writes MadWorld's own variables.
+    if (::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p && beginMenu("Debug")) {
         ImGui::TextUnformatted("Jump to a level (for testing, progress in the current one is lost)");
         ImGui::Separator();
         const uint32_t current = DebugRooms::Current();

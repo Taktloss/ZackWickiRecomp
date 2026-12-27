@@ -43,10 +43,21 @@ python3 -m unittest discover tools/tests              # Gegentests der Werkzeuge
 python3 tools/formattest.py <andere Wii-Disc> <Zack & Wiki NKit> work/disc_dolphin/DATA work/formate
 python3 tools/map_us_eu.py ref/zak-wiki-recomp/config/symbols.txt work/dtk/symbols.txt work/disc/sys/main.dol projects/rtzp08/sdk_map.txt
 python3 tools/find_spin_loops.py work/disc/sys/main.dol   # Warteschleifen, die der Compiler entfernen könnte
+python3 tools/match_sdk.py ~/Projects/MadWorldRecomp work/sdk   # Zuordnung der Ersatzfunktionen über gleichen Maschinencode
+tools/build_game.sh                                   # alles übersetzen und bauen -> work/build-game/WiiCompiled
+tools/run_game.sh                                     # spielen
+WIICOMPILED_INPUT_SCRIPT="8:A" tools/run_game.sh foto 15 60   # ohne Fenster, Bilder in work/run/bild_SEK.png, Protokoll work/test/lauf.log
+tools/build_and_photo.sh 5 10                         # bauen, starten, Bilder, Protokollauszug
+WIICOMPILED_INPUT_SCRIPT="4:A" tools/flicker.sh 3 40  # dichte Bildfolge auf Flackern prüfen
+tools/stack.sh 8                                      # Aufrufketten nach 8 s
+tools/crash_stack.sh 40                               # Aufrufkette bei Speicherverletzung und Absturz
+python3 tools/find_mmio.py                            # Funktionen mit Hardwarezugriff ohne Ersatz
 python3 tools/refs.py <Adresse|Name>                  # Datenzugriffe und Aufrufe einer Funktion
 ```
 
 ## Ersatzfunktionen (natives)
-- Angemeldet wird mit der Adresse von Mario Kart Wii PAL; `guest_versions.inc` übersetzt sie je Region.
-- Zack & Wiki ist Region `Rtzp08`, bisher nur im Übersetzer und ohne Zeilen in der Tabelle: Es wird nichts ersetzt. Eintragen ist M2.
+- Angemeldet wird mit der Adresse von Mario Kart Wii PAL; `guest_versions.inc` übersetzt sie je Region. Nur in Zack & Wiki: `0xE0…` statt `0x80…`.
+- Zuordnung: `projects/rtzp08/natives_map.txt` (aus `match_sdk.py`), Variablen `sdk_data.txt`, Ausnahmen `nicht_ersetzen.txt`. `build_game.sh` trägt sie ein.
 - Eine unbekannte Spielkennung behandelt der Übersetzer still wie Mario Kart Wii. Kennung deshalb nie ändern, ohne die Region anzulegen.
+- Eine neue Ersatzfunktion baut etwa 110 Teile neu (mehrere Minuten): Änderungen sammeln.
+- Nebenan läuft oft MadWorldRecomp mit gleichnamigem Programm: Prozesse nie nach Namen beenden.

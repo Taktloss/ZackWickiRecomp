@@ -3,6 +3,7 @@
 #include "virtual_input.h"
 
 #include "debug_rooms.h"
+#include "guest_abi/guest_region.h"
 #include "input_bindings.h"
 #include "runtime_log.h"
 
@@ -165,7 +166,8 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     }
     for (Press& press : m_script) {
         const uint64_t t = nowUs - m_startUs;
-        if (press.room != 0 && t >= press.startUs) DebugRooms::Request(std::exchange(press.room, 0));
+        if (press.room != 0 && t >= press.startUs &&
+            ::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p) DebugRooms::Request(std::exchange(press.room, 0));
         if (t >= press.startUs && t < press.endUs) controls |= press.control;
     }
 

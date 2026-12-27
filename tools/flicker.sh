@@ -14,12 +14,4 @@ taskset -c 0-3 timeout -k 5 $((BIS + 20)) gamescope --backend headless -W 1280 -
     for _ in $(seq 40); do [ -s "$B" ] && break; sleep 0.01; done; N=$((N + 1))
   done
   sleep 1; kill -9 $P' > "$H/lauf.log" 2>&1
-python3 - "$H/dicht" <<'P'
-import subprocess, sys, glob
-files = sorted(glob.glob(sys.argv[1] + "/*.png"))
-out = subprocess.run(["magick", "identify", "-format", "%[fx:mean] ", *files], capture_output=True, text=True).stdout.split()
-mean = [float(x) for x in out]
-bad = [(files[i][-9:], round(mean[i], 3)) for i in range(1, len(mean) - 1)
-       if min(abs(mean[i] - mean[i - 1]), abs(mean[i] - mean[i + 1])) > 0.03 and (mean[i] - mean[i - 1]) * (mean[i] - mean[i + 1]) > 0]
-print(f"{len(mean)} Bilder, Helligkeit {min(mean):.3f} bis {max(mean):.3f}, Ausreisser: {len(bad)}", *bad[:20])
-P
+python3 tools/flicker_eval.py "$H/dicht"

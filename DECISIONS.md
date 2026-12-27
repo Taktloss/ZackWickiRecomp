@@ -9,3 +9,7 @@
 | 27.12.2026 | Die Fassung entscheidet der Hash der `main.dol` | der äußere Disc-Kopf nennt Revision 1, Spielpartition und TMD nennen 0 | gilt |
 | 27.12.2026 | Werkzeuge zum Bauen, Starten und Zuordnen (`match_sdk.py`, `build_game.sh`, `run_game.sh` …) erst in M2 übernehmen | sie enthalten MadWorld-Adressen und lassen sich vorher nicht prüfen | gilt |
 | 27.12.2026 | CPU-Abweichungen und NaN-Verhalten wie in MadWorldRecomp | gleiche Engine; Regeln stehen in `tools/cputest/run.py` | übernommen |
+| 27.12.2026 | Ersatzfunktionen, die es nur in Zack & Wiki gibt, melden sich unter `0xE0…` an (MadWorld: `0xF0…`) | eine Datei der Laufzeit bleibt für alle Spiele gleich | gilt |
+| 27.12.2026 | Gezeigt wird jede fertige Bildkopie aus `8027AC5C`; die Löschkopie `8027AD2C` geht nur in den Bildspeicher | sonst Flackern mit halbfertigen Bildern (Befund von darkuni) | gilt |
+| 27.12.2026 | Bildmodus 480 Zeilen bei 60 Hz | die Laufzeit meldet 60 Hz erlaubt und kein Komponentenkabel | gilt |
+| 27.12.2026 | Skripte beenden nur Prozesse, die sie selbst gestartet haben | ein MadWorld-Lauf wurde versehentlich beendet | gilt |

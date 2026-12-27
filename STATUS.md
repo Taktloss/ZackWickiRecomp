@@ -1,8 +1,39 @@
 # STATUS
 
-**Meilenstein M1:** vom unabhängigen Prüfer am 27.12.2026 angenommen (Commit `0f1cf84`), mit Nacharbeiten. Diese sind erledigt und
-selbst geprüft, dem Prüfer aber nicht noch einmal vorgelegt.
-M2 beginnt erst nach dem OK des Nutzers. Das Spiel wurde noch nicht gestartet: "Kompiliert" heißt nicht "läuft".
+**Meilenstein M1:** angenommen (Prüfer, 27.12.2026).
+**Meilenstein M2:** fertig, Abnahme durch den Prüfer steht aus. M3 beginnt erst nach dem OK des Nutzers.
+
+## M2, geprüft (selbst ausgeführt, 27.12.2026)
+- **Start:** Sicherheitshinweis, Capcom-Logo, 3D-Titel; danach auch Fernseh-Einstellungen und die Frage nach dem Speicherstand.
+  Eingabe bisher nur A-Taste über die nachgebildete Fernbedienung (`WIICOMPILED_INPUT_SCRIPT`)
+- **Dauer:** 330 s am Titel ohne Absturz, Bild bewegt sich bis zum Schluss (Kamerafahrt durch vier Welten)
+- **Flackern:** 461 Bilder von Sekunde 3 bis 40 (Hinweis, Logo, Titel), kein Ausreißer (`tools/flicker.sh`, etwa 12 Bilder pro Sekunde, also eine
+  Stichprobe). Gegenprobe mit einem untergeschobenen schwarzen Bild schlägt an
+- **SDK-Zuordnung** (`tools/match_sdk.py`): 345 Ersatzfunktionen der Laufzeit zugeordnet, 100 ohne Gegenstück im Spiel, 0 Widersprüche, 0 doppelte Ziele
+- **Drei Bildpuffer:** Das Spiel kopiert mitten im Bild nur zum Löschen (`8027AD2C`) und einmal am Ende das fertige Bild (`8027AC5C`).
+  Gezeigt wird nur die zweite Kopie
+
+## M2, behoben
+| Fehler | Wirkung |
+|---|---|
+| Fernsehnorm `0x800000CC` war 0 (NTSC) | Absturz beim Lesen des Videochips (`OSGetFontEncode`); jetzt PAL |
+| Bildende wartet in `802819EC` auf einen 60-Hz-Wecker, den nichts zustellte | Spiel stand nach dem ersten Bild |
+| `GXReadDrawSync` (`802B4DB4`) las über einen Nullzeiger | Spiel hielt die Grafik für beschäftigt und zeichnete nicht |
+| Kein Boot-ROM: `__OSReadROM` meldete Fehler | Schrift-Leser wiederholte endlos; jetzt leeres ROM, das Spiel schaltet die Systemschrift ab |
+| `stack.sh` suchte das Spiel nach dem Namen | beendete einen Testlauf von MadWorldRecomp; jetzt nur der eigene Prozess |
+
+## Offen aus M2
+- Kein Vergleich der Bilder mit Dolphin, kein Ton angehört (Läufe stumm)
+- Systemschrift fehlt. Ob das Spiel sie irgendwo sichtbar braucht, ist offen. Dolphins freie Ersatzschrift wäre möglich, Lizenz vorher prüfen
+- Sprache ist Englisch, weil die Laufzeit keine Systemsprache liefert (`SCGetLanguage`, `802D6F50`). Deutsch wäre eine Einstellung
+- Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Zeigen, Drehen, Schütteln und echte Wiimote ungetestet
+- Zum Testen: kein fertiger Debug-Modus gefunden, aber 41 Stufen samt `STAGE_TEST` (`STG_00_00`) auf der Disc. Funktionen mit Stufennummer:
+  `80178C24` bis `80178EA4`, `801F1114`. Daraus einen Stufensprung bauen
+- `tools/find_mmio.py` nennt 41 Funktionen mit Hardwarezugriff ohne Ersatz (Fehlerbildschirm, Debugger, Herunterfahren, GameCube-Pad …).
+  Läuft eine davon, bricht das Spiel mit Meldung ab
+- Eine Meldung `[audio] output queue full` je Lauf, nicht untersucht
+
+# M1
 
 ## Geprüft (selbst ausgeführt, 27.12.2026)
 - **Disc:** alle 4.371 Dateien und `main.dol` bytegleich mit dem, was Dolphins `dolphin-tool` aus derselben NKit-Datei entpackt.
@@ -35,13 +66,13 @@ M2 beginnt erst nach dem OK des Nutzers. Das Spiel wurde noch nicht gestartet: "
   Gestützt vom Prüfer: 6.277 von 6.277 Aufrufen zwischen benannten Funktionen treffen in der EU-Fassung die zugeordnete Adresse
 
 ## Offen
-- Region `Rtzp08` fehlt in der Laufzeit (`guest_region.h`); 60 Laufzeitsymbole liefert erst M2
 - Der äußere Disc-Kopf nennt Revision 1, Spielpartition und TMD nennen 0. Ob es eine zweite EU-Fassung gibt, ist nicht geprüft
 - `projects/rtzp08/dateien.sha1` beruht auf einer einzigen NKit-Datei. Abweichungen sind deshalb nur eine Warnung
 - NFS ist ungetestet (keine echte Datei)
 - Mit `--jede-fassung` und bei fremden Discs bleiben stille Schäden unbemerkt. nodtools eigene Prüfung (`--validate`) taugt nicht:
   Sie lehnt gesunde, verkleinerte WBFS-Dateien wegen unbenutzter Blöcke ab
-- `tools/find_spin_loops.py` findet 53 Warteschleifen, die der Compiler entfernen könnte. Einzeln ansehen in M2
+- `tools/find_spin_loops.py` findet 53 Warteschleifen. In M2 durchgesehen: ersetzt oder nur in Debugger, Fehlerbildschirm und Hardware-Code, den die Laufzeit ersetzt.
+  Schleifen, die eine Abfragefunktion aufrufen (wie das Bildende), findet das Werkzeug nicht
 - 265 Zugriffe auf Systemregister ohne Wirkung, siehe `STUBS.md`
 - Einige der 43 Zusatzfunktionen liegen mitten im Code (`802C0000`, `802D0000`, `80390000`). Vermutlich harmlos, nichts ruft sie auf
 - Die Tests laufen nur unter Linux, Windows ist ungeprüft
