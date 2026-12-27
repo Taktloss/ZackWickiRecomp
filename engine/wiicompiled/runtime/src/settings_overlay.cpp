@@ -132,6 +132,7 @@ int g_displayMode = [] {
     }
     return static_cast<int>(AURORA_DISPLAY_MODE_WINDOWED);
 }();
+int g_activeDisplayMode = AURORA_DISPLAY_MODE_WINDOWED; // the menu before the game stays in a window
 bool g_skipUnreadyPipelines = RuntimeConfigFile::SkipUnreadyPipelines();
 bool g_smaa = RuntimeConfigFile::Get().smaa.value_or(false);
 bool g_fsr1 = RuntimeConfigFile::Get().fsr1.value_or(false);
@@ -279,13 +280,18 @@ std::string NativeBindingConfig(uint32_t binding) {
 }
 
 
+void ApplyDisplayMode() {
+    aurora_set_display_mode(static_cast<AuroraDisplayMode>(g_displayMode));
+    g_activeDisplayMode = g_displayMode = static_cast<int>(aurora_get_display_mode());
+}
+
 void SetTopBarVisible(bool visible) {
     if (g_topBarVisible == visible) {
         return;
     }
     g_topBarVisible = visible;
     g_setupOpened = visible;
-    if (!visible) g_startMenu.store(false, std::memory_order_release);
+    if (!visible && g_startMenu.exchange(false, std::memory_order_acq_rel)) ApplyDisplayMode();
 }
 
 void ApplyConfiguredMappings() {
@@ -1285,7 +1291,6 @@ void DrawAudioSettings() {
 }
 
 void DrawGraphicsSettings() {
-    g_displayMode = static_cast<int>(aurora_get_display_mode());
     if (ImGui::BeginCombo("Aspect ratio (restart required)", g_widescreen ? "16:9" : "4:3")) {
         if (ImGui::Selectable("16:9", g_widescreen)) {
             g_widescreen = true;
@@ -1331,14 +1336,14 @@ void DrawGraphicsSettings() {
         "Exclusive fullscreen",
     };
     if (ImGui::Combo("Display mode", &g_displayMode, kDisplayModes, static_cast<int>(std::size(kDisplayModes)))) {
-        const auto mode = static_cast<AuroraDisplayMode>(g_displayMode);
-        aurora_set_display_mode(mode);
-        const AuroraDisplayMode activeMode = aurora_get_display_mode();
-        if (activeMode == mode) {
-            RuntimeConfigFile::SetDisplayMode(std::string(kDisplayModeConfigNames[static_cast<size_t>(g_displayMode)]));
-        } else {
-            g_displayMode = static_cast<int>(activeMode);
+        const int wanted = g_displayMode;
+        if (!g_startMenu.load(std::memory_order_acquire)) ApplyDisplayMode();
+        if (g_displayMode == wanted) {
+            RuntimeConfigFile::SetDisplayMode(std::string(kDisplayModeConfigNames[static_cast<size_t>(wanted)]));
         }
+    }
+    if (g_startMenu.load(std::memory_order_acquire) && g_displayMode != g_activeDisplayMode) {
+        ImGui::TextDisabled("Applied when the game starts.");
     }
     if (g_displayMode == AURORA_DISPLAY_MODE_EXCLUSIVE) {
         ImGui::TextDisabled(
@@ -2113,10 +2118,10 @@ void UpdateCursorAutoHide() {
 // every frame and written back on change.
 void PersistDisplayModeIfChanged() {
     const int active = static_cast<int>(aurora_get_display_mode());
-    if (active == g_displayMode) {
+    if (active == g_activeDisplayMode) {
         return;
     }
-    g_displayMode = active;
+    g_activeDisplayMode = g_displayMode = active;
     RuntimeConfigFile::SetDisplayMode(std::string(kDisplayModeConfigNames[static_cast<size_t>(active)]));
 }
 
@@ -2148,8 +2153,6 @@ void InitializeRuntimeSettings() noexcept {
     const uint32_t targetFps = kFrameInterpolationTargetFps[static_cast<size_t>(g_frameInterpolationMode)];
     LimitResolutionForFrameRate();
     aurora_set_frame_interpolation_fps(targetFps);
-    aurora_set_display_mode(static_cast<AuroraDisplayMode>(g_displayMode));
-    g_displayMode = static_cast<int>(aurora_get_display_mode());
     ApplyPictureFilter();
     aurora_set_disable_copy_filter(g_disableCopyFilter);
     aurora_set_skip_unready_pipelines(g_skipUnreadyPipelines);
@@ -2265,8 +2268,8 @@ void Draw() noexcept {
     DrawStartupScreen();
 }
 
-void OpenStartMenu() noexcept {
-    if (!g_startMenuWanted) return;
+void OpenStartMenu(bool allowed) noexcept {
+    if (!allowed || !g_startMenuWanted) return ApplyDisplayMode();
     SetTopBarVisible(true);
     g_startMenu.store(true, std::memory_order_release);
 }

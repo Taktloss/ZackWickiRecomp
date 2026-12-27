@@ -726,8 +726,9 @@ void VI_HLE_PresentFrame(bool presentedXfb, bool paceToRetrace) {
 void VI_HLE_CompileShadersBeforeGame() {
     const char* wait = std::getenv("WIICOMPILED_SHADER_WAIT");
     const uint32_t total = aurora_get_queued_pipeline_count();
-    if (wait != nullptr && *wait == '0') return;
-    settings_overlay::OpenStartMenu();
+    const bool skip = wait != nullptr && *wait == '0';
+    settings_overlay::OpenStartMenu(!skip);
+    if (skip) return;
     if (total == 0 && !settings_overlay::StartMenuOpen()) return;
     const auto start = Clock::now();
     while (settings_overlay::StartMenuOpen() || !settings_overlay::BootShadersReady()) {

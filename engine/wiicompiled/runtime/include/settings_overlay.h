@@ -10,7 +10,9 @@ void InitializeRuntimeSettings() noexcept;
 void HandleEvents(const AuroraEvent* events) noexcept;
 void Draw() noexcept;
 bool StartupScreenVisible() noexcept;
-void OpenStartMenu() noexcept; // the setup menu before the game starts, unless it is switched off
+// The setup menu before the game starts, unless it is switched off. It always stays in a window, the saved
+// display mode follows with PLAY.
+void OpenStartMenu(bool allowed) noexcept;
 bool StartMenuOpen() noexcept;
 bool BootShadersReady() noexcept; // nothing left to compile, or it took too long
 void NotifyStrapInputAccepted() noexcept;

@@ -1,0 +1,210 @@
+# GESTEN
+
+Alle Bewegungen des Spiels, aus seinen eigenen Hinweisfilmen (`/Movie/Remocon`, 156 Dateien) und Hilfetexten
+(`AGITO_RIM_MES_…`). Ansehen: `python3 tools/hinweise.py`, Bilder dann in `work/hinweise`. In der Kennung ist die dritte Zahl
+unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
+
+**Ein Haken heißt:** im Spiel ausgeführt und das Spiel hat reagiert, nicht nur: es gibt eine Taste dafür.
+
+## Bewegungsarten
+
+| Art | Wii-Fernbedienung | Maus und Tasten | Gamepad | Stand |
+|---|---|---|---|---|
+| ZEIG | auf den Bildschirm zeigen, A | Maus, links | linker Stick, A | geht |
+| GREIF | zeigen, dann A | Maus, links | linker Stick, A | geht |
+| TASTE2 | Taste 2 | 2 oder Daumentaste | RB | geht |
+| STEUERKREUZ | Steuerkreuz, Tasten 1 und 2 | I J K L, 1, 2 | Steuerkreuz, Y, RB | da, ungeprüft |
+| SCHÜTTEL | kräftig schütteln | E halten | B halten | geht |
+| ZIEH | aufrecht halten, nach unten ziehen | links halten, Maus nach unten | rechter Stick nach unten | geht |
+| SÄGE | vor und zurück | links halten, Maus hin und her | LT | geht |
+| STOSS | nach vorn stoßen | F oder links halten, Maus nach oben | LT | da, ungeprüft |
+| DREH | um die Längsachse drehen | Mausrad | Stick drücken (L3, R3) | da, ungeprüft |
+| DREHEN+A | drehen, im richtigen Winkel A | Mausrad, links | L3/R3, A | da, ungeprüft |
+| SCHLÜSSEL | nach vorn stoßen, dann rechts drehen | F, dann Rad | LT, dann R3 | da, ungeprüft |
+| UMDREH | um 180° auf den Kopf drehen | Mausrad (12 Rasten) | R3 halten | da, ungeprüft |
+| KIPP | drehen, bis es herausfällt, oder werfen | Mausrad oder E | R3 oder B | da, ungeprüft |
+| HEB | mit Kraft nach oben | W oder E halten | rechter Stick nach oben, B | da, ungeprüft |
+| SEITLICH | aufrecht, nach links und rechts schwingen | links halten, Maus seitlich | rechter Stick seitlich | da, ungeprüft |
+| BOGEN | im großen Bogen nach links oder rechts | links halten, Maus seitlich | rechter Stick seitlich | da, ungeprüft |
+| WISCH | zeigen und schütteln | Maus, E | linker Stick, B | da, ungeprüft |
+| SCHAUFEL | nach vorn stechen, zur Seite werfen | F, dann A oder D | LT, rechter Stick seitlich | da, ungeprüft |
+| SCHLAG | im richtigen Moment schwingen | links halten, Maus seitlich | rechter Stick | da, ungeprüft |
+| WEDEL | hoch und runter wedeln | links halten, Maus hoch/runter | rechter Stick | da, ungeprüft |
+| ZIEHZURÜCK | zu sich ziehen | links halten, Maus nach unten | rechter Stick nach unten | da, ungeprüft |
+| FLASCHE | gerade hoch und runter | links halten, Maus hoch/runter | rechter Stick | da, ungeprüft |
+| ANGEL | auswerfen, beim Biss anschlagen, einholen | E oder ziehen, dann kreisen | rechter Stick | da, ungeprüft |
+| SCHWERT | aufrecht oder quer halten und schlagen | offen | offen | **quer fehlt** |
+| PARADE | quer gegen Hieb von oben, aufrecht gegen Hieb von der Seite | offen | offen | **quer fehlt** |
+| QUERWURF | an beiden Enden quer halten, nach oben rucken | offen | offen | **quer fehlt** |
+| QUERSTOSS | quer halten, nach vorn stoßen | offen | offen | **quer fehlt** |
+| PUMP | quer halten, hoch und runter | offen | offen | **quer fehlt** |
+| BALANCE | quer halten, ausbalancieren | offen | offen | **quer fehlt** |
+| KURBEL | quer halten, im Kreis drehen | offen: Taste halten, Maus kreisen | offen: rechter Stick kreisen | **fehlt** |
+| WIRBEL | aufrecht, kreisen, dann zeigen | offen: Taste halten, Maus kreisen | offen: rechter Stick kreisen | **fehlt** |
+| GIESS | aufrecht halten, nach links neigen | offen: Q halten + Rad | offen: LB + L3 | **neigen aufrecht fehlt** |
+| NEIG | hoch/runter und links/rechts neigen | offen | offen | **stufenlos hoch/runter fehlt** |
+| ZIEL | aufrecht, drehen und neigen, A feuert | offen | offen | **stufenlos hoch/runter fehlt** |
+| OHR | quer, dann ans Ohr | offen | offen | **fehlt** |
+
+## Je Stufe
+
+| Stufe | Film | Objekt | Art | Maus | Pad |
+|---|---|---|---|---|---|
+| 1/0 Flugzeug | 01_00_10 | Hebel der Luke | ZIEH | ✓ | ✓ |
+| 1/1 Freier Fall | 01_00_00 | Schirm öffnen | TASTE2 | ✓ | ✓ |
+| 1/2 Dschungel | 01_00_01 | Tausendfüßler-Säge | SÄGE | ✓ | ✓ |
+| 1/2 Dschungel | 01_00_11 | am Ast hängen | SCHÜTTEL | ✓ | ✓ |
+| 1/2 Dschungel | 01_02_12 | Baum schütteln | SCHÜTTEL | ✓ | ✓ |
+| 2/0 | 02_00_00_0 | Schlangenzange: greifen | GREIF |  |  |
+| 2/0 | 02_00_00_1 | Schlangenzange: ziehen | ZIEH |  |  |
+| 2/0 | 02_00_01 | Schlüssel | SCHLÜSSEL |  |  |
+| 2/0 | 02_00_10 | Palme | SCHÜTTEL |  |  |
+| 2/1 | 02_01_00_0 | Zange: greifen | GREIF |  |  |
+| 2/1 | 02_01_00_1 | Zange: Knochen heben | HEB |  |  |
+| 2/1 | 02_01_01 | Pilz in den Topf | KIPP |  |  |
+| 2/1 | 02_01_02 | Kokosnuss ins Loch | KIPP |  |  |
+| 2/1 | 02_01_03 | Gong schlagen | SCHÜTTEL |  |  |
+| 2/1 | 02_01_04 | Flöte | STEUERKREUZ |  |  |
+| 2/1 | 02_01_10 | Palme | SCHÜTTEL |  |  |
+| 2/1 | 02_01_11 | schwerer Fels | HEB |  |  |
+| 2/1 | 02_01_12 | Gondel kurbeln | KURBEL |  |  |
+| 2/2 | 02_02_00 | Bombe hochwerfen | QUERWURF |  |  |
+| 2/2 | 02_02_01_0 | Wurm werfen | SCHÜTTEL |  |  |
+| 2/2 | 02_02_01_1 | Wurm auf den Haken | ZIEH |  |  |
+| 2/2 | 02_02_02 | Schlüssel | SCHLÜSSEL |  |  |
+| 2/2 | 02_02_03 | Stöpsel | QUERWURF |  |  |
+| 2/2 | 02_02_10 | Angel | ANGEL |  |  |
+| 2/4 | 02_04_00_0 | Kurbelgriff umdrehen | UMDREH |  |  |
+| 2/4 | 02_04_00_1 | Arm der Statue | BOGEN |  |  |
+| 2/4 | 02_04_10 | Säulenstück | DREHEN+A |  |  |
+| 2/4 | 02_04_11 | Hebel | ZIEH |  |  |
+| 2/5 | 02_05_00 | Säge | SÄGE |  |  |
+| 2/5 | 02_05_01 | Stock anzünden | ZEIG |  |  |
+| 2/5 | 02_05_02 | Vase auf die Säule | QUERWURF |  |  |
+| 2/5 | 02_05_03_0 | Schirm umdrehen | UMDREH |  |  |
+| 2/5 | 02_05_03_1 | Schirm öffnen | TASTE2 |  |  |
+| 2/5 | 02_05_10 | Steinteil einpassen | DREHEN+A |  |  |
+| 3/0 | 03_00_00_0 | Eisstab umdrehen | UMDREH |  |  |
+| 3/0 | 03_00_00_1 | Eisspiegel ausrichten | NEIG |  |  |
+| 3/0 | 03_00_00_2 | Schlüssel | SCHLÜSSEL |  |  |
+| 3/0 | 03_00_10 | Hebel | BOGEN |  |  |
+| 3/0 | 03_00_11 | Schiebefeld | ZEIG |  |  |
+| 3/1 | 03_01_00 | Schirm öffnen | TASTE2 |  |  |
+| 3/1 | 03_01_01 | Schaufel | SCHAUFEL |  |  |
+| 3/1 | 03_01_02 | Rohr in den Schnee | STOSS |  |  |
+| 3/1 | 03_01_10 | Baum | SCHÜTTEL |  |  |
+| 3/2 | 03_02_00 | Hammer | SCHÜTTEL |  |  |
+| 3/2 | 03_02_01_0 | Bohrer auf Eis | KURBEL |  |  |
+| 3/2 | 03_02_01_1 | Bohrer am Zahnrad | KURBEL |  |  |
+| 3/2 | 03_02_02 | Stachel | STOSS |  |  |
+| 3/2 | 03_02_03 | Säge | SÄGE |  |  |
+| 3/2 | 03_02_04 | Zange | GREIF |  |  |
+| 3/2 | 03_02_05 | Totem | QUERWURF |  |  |
+| 3/2 | 03_02_06 | Kugel stoßen | QUERSTOSS |  |  |
+| 3/2 | 03_02_10 | Kung-Fu-Stoß | QUERSTOSS |  |  |
+| 3/2 | 03_02_11 | schwerer Block | HEB |  |  |
+| 3/5 | 03_05_00 | Eisstück einpassen | DREHEN+A |  |  |
+| 3/5 | 03_05_10 | Eisreflektor | DREH |  |  |
+| 3/5 | 03_05_11 | Hebel | ZIEH |  |  |
+| 4/0 | 04_00_00 | Becher: Wasser holen, gießen | GIESS |  |  |
+| 4/0 | 04_00_01 | Gefäß unter Wasser füllen | GIESS |  |  |
+| 4/0 | 04_00_10 | Lichterfolge | STEUERKREUZ |  |  |
+| 4/0 | 04_00_11 | Hebel | ZIEH |  |  |
+| 4/1 | 04_01_00 | Säge | SÄGE |  |  |
+| 4/1 | 04_01_10 | schwerer Fels | HEB |  |  |
+| 4/2 | 04_02_00 | Zange: nach hinten greifen | ZEIG |  |  |
+| 4/2 | 04_02_10 | Roboter lenken | STEUERKREUZ |  |  |
+| 4/2 | 04_02_11 | Teil einpassen | DREHEN+A |  |  |
+| 4/2 | 04_02_12 | Hebel | ZIEH |  |  |
+| 4/2 | 04_02_13 | Drehschloss | DREH |  |  |
+| 4/3 | 04_03_00 | Schläger | SCHLAG |  |  |
+| 4/3 | 04_03_01_0 | Totem anschieben | QUERSTOSS |  |  |
+| 4/3 | 04_03_01_1 | Totem ins Loch | QUERSTOSS |  |  |
+| 4/3 | 04_03_02 | Nagel herausdrehen | DREH |  |  |
+| 4/3 | 04_03_10 | Hebel | ZIEH |  |  |
+| 4/3 | 04_03_11 | Statue drehen | DREH |  |  |
+| 4/5 | 04_05_00_0 | Drache streicheln | SCHÜTTEL |  |  |
+| 4/5 | 04_05_00_1 | Drache am Schwanz ziehen | ZIEHZURÜCK |  |  |
+| 4/5 | 04_05_00_2 | Drache umarmen | SEITLICH |  |  |
+| 4/5 | 04_05_10 | Hebel hoch/runter | ZIEH |  |  |
+| 5/0 | 05_00_10 | Kanone | ZIEL |  |  |
+| 5/0 | 05_00_11 | Hebelgriff quer | PUMP |  |  |
+| 5/0 | 05_00_12 | Luke wegschieben | HEB |  |  |
+| 5/0 | 05_00_13 | Zündschlüssel | DREH |  |  |
+| 5/0 | 05_00_14 | Steuerhebel | ZIEHZURÜCK |  |  |
+| 6/0 | 06_00_00 | Schlüssel | SCHLÜSSEL |  |  |
+| 6/0 | 06_00_10 | Zahnrad umschalten | DREH |  |  |
+| 6/0 | 06_00_11 | Glocke | SCHÜTTEL |  |  |
+| 6/0 | 06_00_12 | Ziehgriff | ZIEH |  |  |
+| 6/1 | 06_01_00_0 | Besen: Wolken wegwischen | WISCH |  |  |
+| 6/1 | 06_01_00_1 | Besen in Farbe tunken | ZEIG |  |  |
+| 6/1 | 06_01_00_2 | Besen umdrehen | UMDREH |  |  |
+| 6/1 | 06_01_00_3 | Besen: ansetzen und malen | STOSS |  |  |
+| 6/1 | 06_01_01 | Pinsel | ZEIG |  |  |
+| 6/1 | 06_01_02_0 | Wasserhahn einsetzen | STOSS |  |  |
+| 6/1 | 06_01_02_1 | Wasserhahn aufdrehen | DREH |  |  |
+| 6/1 | 06_01_03 | Schlüssel | SCHLÜSSEL |  |  |
+| 6/1 | 06_01_10 | ins Bild greifen | STOSS |  |  |
+| 6/1 | 06_01_11 | Kordel | ZIEH |  |  |
+| 6/2 | 06_02_00 | Schlüssel | SCHLÜSSEL |  |  |
+| 6/2 | 06_02_01 | Kurbel | KURBEL |  |  |
+| 6/2 | 06_02_10 | Vorhang | SEITLICH |  |  |
+| 6/2 | 06_02_11 | Hörer abnehmen | HEB |  |  |
+| 6/2 | 06_02_12 | Hörer ans Ohr | OHR |  |  |
+| 6/3 | 06_03_00 | Flasche 1 gießen | GIESS |  |  |
+| 6/3 | 06_03_01_0 | Flasche 2 öffnen | FLASCHE |  |  |
+| 6/3 | 06_03_01_1 | Flasche 2 gießen | GIESS |  |  |
+| 6/3 | 06_03_02_0 | Flasche 3 öffnen | FLASCHE |  |  |
+| 6/3 | 06_03_02_1 | Flasche 3 gießen | GIESS |  |  |
+| 6/3 | 06_03_03_0 | Flasche 4 öffnen | FLASCHE |  |  |
+| 6/3 | 06_03_03_1 | Flasche 4 gießen | GIESS |  |  |
+| 6/3 | 06_03_04 | Becherglas gießen | GIESS |  |  |
+| 6/3 | 06_03_05_0 | Schlüssel fallen lassen | KIPP |  |  |
+| 6/3 | 06_03_05_1 | Schlüssel | SCHLÜSSEL |  |  |
+| 6/3 | 06_03_06 | Säge | SÄGE |  |  |
+| 6/3 | 06_03_07_0 | Zange: greifen | GREIF |  |  |
+| 6/3 | 06_03_07_1 | Zange: ziehen | ZIEH |  |  |
+| 6/3 | 06_03_08 | Hammer am Rohr | SCHÜTTEL |  |  |
+| 6/3 | 06_03_10 | Pumpe | PUMP |  |  |
+| 6/3 | 06_03_11 | Baum | SCHÜTTEL |  |  |
+| 6/3 | 06_03_12 | Kette | ZIEH |  |  |
+| 6/5 | 06_05_00_0 | Zange: greifen | GREIF |  |  |
+| 6/5 | 06_05_00_1 | Zange: ziehen | ZIEH |  |  |
+| 6/5 | 06_05_01_0 | Schirm umdrehen | UMDREH |  |  |
+| 6/5 | 06_05_01_1 | Schirm: einhaken, ziehen | ZIEH |  |  |
+| 6/5 | 06_05_01_2 | Schirm öffnen | TASTE2 |  |  |
+| 7/0 | 07_00_00 | Köder werfen | SCHÜTTEL |  |  |
+| 7/0 | 07_00_10 | Kanone | ZIEL |  |  |
+| 7/0 | 07_00_11 | Angel | ANGEL |  |  |
+| 7/0 | 07_00_12 | Hebel im Schiff | ZIEH |  |  |
+| 7/0 | 07_00_13 | Hebel an Deck | ZIEH |  |  |
+| 8/0 | 08_00_00 | Glocke | SCHÜTTEL |  |  |
+| 8/0 | 08_00_01 | Vase füllen und kippen | GIESS |  |  |
+| 8/0 | 08_00_02_0 | Schwert herausziehen | SEITLICH |  |  |
+| 8/0 | 08_00_02_1 | Schwert 1: schlagen | SCHWERT |  |  |
+| 8/0 | 08_00_02_2 | Schwert 1: abwehren | PARADE |  |  |
+| 8/0 | 08_00_03_0 | Schwert 2: schlagen | SCHWERT |  |  |
+| 8/0 | 08_00_03_1 | Schwert 2: abwehren | PARADE |  |  |
+| 8/0 | 08_00_04_0 | Stange schlagen | SEITLICH |  |  |
+| 8/0 | 08_00_04_1 | Seiltanz | BALANCE |  |  |
+| 8/0 | 08_00_05 | Stein werfen | QUERWURF |  |  |
+| 8/0 | 08_00_06 | Feuerzeug | STEUERKREUZ |  |  |
+| 8/0 | 08_00_07_0 | Zange: greifen | GREIF |  |  |
+| 8/0 | 08_00_07_1 | Zange: ziehen | ZIEH |  |  |
+| 8/0 | 08_00_10 | Schild | PARADE |  |  |
+| 8/0 | 08_00_11 | Kette | ZIEH |  |  |
+| 8/0 | 08_00_12 | Totenkopf ausschütteln | UMDREH |  |  |
+| 8/0 | 08_00_13 | Fächer | WEDEL |  |  |
+| 8/0 | 08_00_14 | Seil im richtigen Moment | ZIEHZURÜCK |  |  |
+| 8/0 | 08_00_15 | Hebel am Boden | ZIEH |  |  |
+| 8/0 | 08_00_16 | Schieber | ZIEH |  |  |
+| 8/0 | 08_00_17 | schwerer Fels | HEB |  |  |
+| 8/1 | 08_01_10 | Glocke | SCHÜTTEL |  |  |
+| 8/1 | 08_01_11 | Kanone | ZIEL |  |  |
+| 8/1 | 08_01_12 | Anker schleudern | WIRBEL |  |  |
+| 8/1 | 08_01_13 | Anker einholen | KURBEL |  |  |
+| 8/1 | 08_01_14 | Roboterarm | ZEIG |  |  |
+| 8/1 | 08_01_15 | wegwerfen | SCHÜTTEL |  |  |
+| 8/1 | 08_01_16 | Hut herunterschlagen | SCHÜTTEL |  |  |
+
+Ohne eigenen Film: Wiki bimmeln (überall) | R | X, in 1/2 mit beidem geprüft.
