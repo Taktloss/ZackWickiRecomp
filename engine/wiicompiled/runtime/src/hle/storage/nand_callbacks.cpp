@@ -1,3 +1,4 @@
+#include "guest_interrupt_context.h"
 #include "nand_internal.h"
 #include "guest_callback_state.h"
 
@@ -41,10 +42,11 @@ static void DispatchNandCallback(CpuContext* cpu, uint32_t callbackPtr, int32_t 
         CpuContextScope callbackScope(&callbackCpu);
         InvokeIndirectCpu(callbackPtr, &callbackCpu);
     } else {
-        auto& callbackCpu = GetPersistentCpuContext();
-        callbackCpu.gpr[3] = static_cast<uint32_t>(result);
-        callbackCpu.gpr[4] = commandBlock;
-        InvokeIndirectCpu(callbackPtr, &callbackCpu);
+        GuestInterruptCallbackContext context;
+        CpuContext* callbackCpu = context.get();
+        callbackCpu->gpr[3] = static_cast<uint32_t>(result);
+        callbackCpu->gpr[4] = commandBlock;
+        InvokeIndirectCpu(callbackPtr, callbackCpu);
     }
 }
 

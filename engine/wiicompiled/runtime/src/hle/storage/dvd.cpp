@@ -1,3 +1,4 @@
+#include "guest_interrupt_context.h"
 #include "hle_stubs.h"
 #include "isa/big_endian.h"
 #include "hle/dvd_contract.h"
@@ -229,10 +230,14 @@ static void InvokeDvdCallback(uint32_t callbackPtr, int32_t result, uint32_t fil
     if (!TranslatedFunctionRegistry::FindByAddressPtr(callbackPtr)) {
         return;
     }
-    auto& cpu = GetPersistentCpuContext();
-    cpu.gpr[3] = static_cast<uint32_t>(result);
-    cpu.gpr[4] = fileInfoPtr;
-    InvokeIndirectCpu(callbackPtr, &cpu);
+    // The read may come from an audio or alarm callback, which runs on its own register file. The
+    // persistent one then holds the r1 of the interrupted code, above the frames that are live now:
+    // Zack & Wiki streams music that way and its callback overwrote the sound list walk (0x80276A04).
+    GuestInterruptCallbackContext context;
+    CpuContext* cpu = context.get();
+    cpu->gpr[3] = static_cast<uint32_t>(result);
+    cpu->gpr[4] = fileInfoPtr;
+    InvokeIndirectCpu(callbackPtr, cpu);
 }
 
 // Same shape as InvokeDvdCallback minus the command block: the DVDLow callbacks
@@ -244,9 +249,10 @@ static void InvokeDvdLowCallback(uint32_t callbackPtr, int32_t result) {
     if (!TranslatedFunctionRegistry::FindByAddressPtr(callbackPtr)) {
         return;
     }
-    auto& cpu = GetPersistentCpuContext();
-    cpu.gpr[3] = static_cast<uint32_t>(result);
-    InvokeIndirectCpu(callbackPtr, &cpu);
+    GuestInterruptCallbackContext context;
+    CpuContext* cpu = context.get();
+    cpu->gpr[3] = static_cast<uint32_t>(result);
+    InvokeIndirectCpu(callbackPtr, cpu);
 }
 
 static void ReportDvdReadError(const std::string& hostPath,
