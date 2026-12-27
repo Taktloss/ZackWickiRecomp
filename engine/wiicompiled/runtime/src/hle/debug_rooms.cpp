@@ -128,6 +128,17 @@ static void FinishZack() {
     const uint32_t game = Zack::Game();
     if (game == 0) return;
     static bool waiting = false;
+    // Finishing waits for the end of a scene, but never for another stage: that one would end by itself on arrival.
+    static uint32_t asked = 0;
+    if (g_request.load() != kFinish) {
+        asked = 0;
+    } else if (asked == 0 && Zack::HasTreasure(Current())) {
+        asked = Current();
+    } else if (asked != Current()) {
+        g_request.store(0);
+        asked = 0;
+        RT_LOGF(RT_TAG_OS, "debug: stage %04X not finished, nothing to finish here\n", Current());
+    }
     if (g_request.load() == kFinish && Ready() && (Memory::Read32(game + Zack::kFlags) & Zack::kScene) == 0 &&
         Zack::HasTreasure(Current())) {
         g_request.store(0);

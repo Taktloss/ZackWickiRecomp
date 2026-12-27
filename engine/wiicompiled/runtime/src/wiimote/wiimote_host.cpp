@@ -239,7 +239,7 @@ void Manager::SendOutputReport(size_t slot, const uint8_t* report, size_t size) 
     // Bluetooth may not keep up with the speaker: rather lose samples than let them hold up everything else.
     // WPAD may carry a rumble change only on speaker data.
     if (report[0] == kReportSpeakerData) {
-        constexpr size_t kMostWaiting = 8; // about 100 ms
+        constexpr size_t kMostWaiting = 8; // about 50 ms
         if (!TheRemoteSpeaker().OnPc(true)) {
             std::lock_guard<std::mutex> lock(remote->writeMutex);
             if (remote->writes.size() < kMostWaiting) {

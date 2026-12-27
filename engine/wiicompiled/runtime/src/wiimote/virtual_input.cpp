@@ -361,15 +361,23 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         m_heldLean = m_heldRoll = m_leanX = m_leanY = 0;
         m_mouseCircle.Reset();
         m_padCircle.Reset();
+        m_leaning = false;
         m_held = held;
     }
     if (held != 0) {
-        m_heldLean = (controls & kLevel) != 0 ? 0.0f : std::clamp(m_heldLean + turned, -kMaxTilt, kMaxTilt);
+        // "Tilt by hand" on top of sideways leans it to balance, instead of cranking.
+        const bool leaning = held == kSideways && (controls & kTiltByHand) != 0;
+        const float byMouse = leaning && m_leaning ? (mouse.x - m_leanMouse) * (16.0f / 9.0f) * kHandDegrees : 0.0f;
+        const float byStick = leaning ? padX * kLeanDegrees * seconds : 0.0f;
+        m_leanMouse = mouse.x;
+        m_leaning = leaning;
+        m_heldLean = (controls & kLevel) != 0 ? 0.0f : std::clamp(m_heldLean + turned + byMouse + byStick, -kMaxTilt, kMaxTilt);
         pose = {0.0f, 90.0f, live.tilted ? live.tilt : m_heldLean};
         const float mouseX = mouse.x * 16.0f / 9.0f;
         if (held == kSideways) {
-            m_heldRoll += m_mouseCircle.Update(mouseX, mouse.y);
-            if (std::hypot(padX, padY) > 0.5f) m_heldRoll += m_padCircle.Update(padX, padY);
+            if (leaning) m_mouseCircle.Reset();
+            else m_heldRoll += m_mouseCircle.Update(mouseX, mouse.y);
+            if (!leaning && std::hypot(padX, padY) > 0.5f) m_heldRoll += m_padCircle.Update(padX, padY);
             else m_padCircle.Reset();
             pose.roll = 90.0f + m_heldRoll;
             pose.pitch = 0.0f;

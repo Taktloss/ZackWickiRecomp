@@ -16,7 +16,7 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | STEUERKREUZ | Steuerkreuz, Tasten 1 und 2 | I J K L, 1, 2 | Steuerkreuz, Y, RB | Maus/Tasten geht (Flöte), Gamepad offen |
 | SCHÜTTEL | kräftig schütteln | E halten | B halten | geht |
 | ZIEH | aufrecht halten, nach unten ziehen | links halten, Maus nach unten | rechter Stick nach unten | geht |
-| SÄGE | vor und zurück | links halten, Maus hin und her | LT | geht |
+| SÄGE | vor und zurück | links halten, Maus hoch und runter | rechter Stick hoch und runter | geht (1/2 Baum, Maus und Gamepad) |
 | STOSS | nach vorn stoßen | links halten, Maus nach oben (oder F) | rechter Stick nach oben | geht mit der Maus (Schlüssel), Gamepad offen |
 | DREH | um die Längsachse drehen | Mausrad, endlos | L3 halten, linker Stick seitlich | geht mit der Maus, Gamepad offen |
 | DREHEN+A | drehen, im richtigen Winkel A | Mausrad, links | L3 + linker Stick, A | geht mit der Maus (2/4, 2/5), Gamepad offen |
@@ -27,7 +27,7 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | SEITLICH | aufrecht, nach links und rechts schwingen | links halten, Maus seitlich | rechter Stick seitlich | gemessen, im Spiel offen |
 | BOGEN | im großen Bogen nach links oder rechts | links halten, Maus seitlich | rechter Stick seitlich | geht mit der Maus (2/4, 3/0), Gamepad offen |
 | WISCH | zeigen und schütteln | Maus, E | linker Stick, B | gemessen, im Spiel offen |
-| SCHAUFEL | nach vorn stechen, zur Seite werfen | F, dann A oder D | LT, rechter Stick seitlich | gemessen, im Spiel offen |
+| SCHAUFEL | nach vorn stechen, zur Seite werfen | F, dann A oder D (oder links halten und ziehen) | rechter Stick nach oben, dann seitlich | gemessen, im Spiel offen |
 | SCHLAG | im richtigen Moment schwingen | links halten, Maus seitlich | rechter Stick | gemessen, im Spiel offen |
 | WEDEL | hoch und runter wedeln | links halten, Maus hoch/runter | rechter Stick | gemessen, im Spiel offen |
 | ZIEHZURÜCK | zu sich ziehen | links halten, Maus nach unten | rechter Stick nach unten | gemessen, im Spiel offen |
@@ -38,7 +38,7 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | QUERWURF | an beiden Enden quer halten, nach oben rucken | X halten, dazu E oder links halten und Maus nach oben | LT halten, dazu B | geht mit der Maus (2/2, 2/5), Gamepad offen |
 | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
 | PUMP | quer halten, hoch und runter | X halten, links halten, Maus hoch/runter | LT halten, rechter Stick hoch/runter | geht (5/0, Maus und Gamepad) |
-| BALANCE | quer halten, ausbalancieren | X halten, Mausrad | LT halten | gemessen, im Spiel offen |
+| BALANCE | quer halten, ausbalancieren | X halten, Mausrad (oder X und Strg halten, Maus seitlich) | LT und L3 halten, linker Stick seitlich | gemessen, im Spiel offen |
 | KURBEL | quer halten, im Kreis drehen | Mausrad oder X halten und Maus kreisen | LT halten, linker Stick kreisen | geht mit der Maus (2/1), Gamepad offen |
 | WIRBEL | aufrecht, kreisen, dann zeigen | Q halten, Maus kreisen | LB halten, linker Stick kreisen | gemessen, im Spiel offen |
 | GIESS | aufrecht halten, nach links neigen | Q halten, Maus nach links | LB halten, linker Stick nach links | gemessen, im Spiel offen |
@@ -61,6 +61,8 @@ gleich ankommen, nicht, dass jede einzelne Stelle im Spiel damit lösbar ist. F�
 | aufrecht, nach oben rucken | ay und az −3,3 bis 3,3 | gleich |
 | quer, kurbeln | ax und ay −0,95 bis 0,90 | gleich |
 | aufrecht, seitlich neigen | ax bis 0,93 | ax bis 0,94 |
+| quer, balancieren (Strg / L3) | az −0,74 bis 0,72 | az −0,78 bis 0,70 |
+| aufrecht, kreisen | ax ±0,32, ay −0,95 bis 0,32 (kleiner Kreis; wächst mit dem Kreis) | ax ±0,85, ay −0,95 bis 0,88 (halber Ausschlag) |
 | neigen von Hand | ax bis −0,74, az bis 0,52 (soweit bewegt) | ax bis −0,55, az bis 0,54 (nach 1 s) |
 | quer, ziehen nach oben / rechter Stick nach oben | ax und ay ±3,3 | gleich |
 
@@ -121,8 +123,8 @@ Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle o
 | 3/2 | 03_02_03 | Säge | SÄGE |  |  |
 | 3/2 | 03_02_04 | Zange | GREIF |  |  |
 | 3/2 | 03_02_05 | Totem | QUERWURF |  |  |
-| 3/2 | 03_02_06 | Kugel stoßen | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
-| 3/2 | 03_02_10 | Kung-Fu-Stoß | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
+| 3/2 | 03_02_06 | Kugel stoßen | QUERSTOSS |  |  |
+| 3/2 | 03_02_10 | Kung-Fu-Stoß | QUERSTOSS |  |  |
 | 3/2 | 03_02_11 | schwerer Block | HEB |  |  |
 | 3/5 | 03_05_00 | Eisstück einpassen | DREHEN+A |  |  |
 | 3/5 | 03_05_10 | Eisreflektor | DREH |  |  |
@@ -139,8 +141,8 @@ Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle o
 | 4/2 | 04_02_12 | Hebel | ZIEH |  |  |
 | 4/2 | 04_02_13 | Drehschloss | DREH |  |  |
 | 4/3 | 04_03_00 | Schläger | SCHLAG |  |  |
-| 4/3 | 04_03_01_0 | Totem anschieben | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
-| 4/3 | 04_03_01_1 | Totem ins Loch | QUERSTOSS | quer halten, nach vorn stoßen | X und links halten, Maus nach oben (oder F, nur gerade nach vorn) | LT halten, rechter Stick nach oben | gemessen, im Spiel offen |
+| 4/3 | 04_03_01_0 | Totem anschieben | QUERSTOSS |  |  |
+| 4/3 | 04_03_01_1 | Totem ins Loch | QUERSTOSS |  |  |
 | 4/3 | 04_03_02 | Nagel herausdrehen | DREH |  |  |
 | 4/3 | 04_03_10 | Hebel | ZIEH |  |  |
 | 4/3 | 04_03_11 | Statue drehen | DREH |  |  |

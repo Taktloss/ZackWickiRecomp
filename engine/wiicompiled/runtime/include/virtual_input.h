@@ -40,6 +40,8 @@ private:
     uint64_t m_held = 0;     // kUpright or kSideways while one of them is held, and what moves it in there:
     float m_heldX = 0, m_heldY = 0, m_heldLean = 0, m_heldRoll = 0, m_leanX = 0, m_leanY = 0;
     bool m_byHand = false;     // tilting by hand: since where the mouse was, what the stick added, where it pointed
+    float m_leanMouse = 0;   // where the mouse was while it leaned the sideways remote by hand
+    bool m_leaning = false;
     float m_handX = 0, m_handY = 0, m_handRoll = 0, m_handPitch = 0;
     VirtualInput m_handPointer;
     CircleTracker m_mouseCircle, m_padCircle;
