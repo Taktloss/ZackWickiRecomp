@@ -331,6 +331,9 @@ function(mkw_configure_product target)
 
     # Pipeline recipes of this game (GX state only), compiled before it starts: tools/make_shader_seed.py.
     # Those of Mario Kart Wii next to it are not used.
+    # Unpacked after linking, so a new archive has to cause a new link.
+    set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS
+        "${MKW_RUNTIME_SOURCE_DIR}/assets/pipeline/rtzp08_pipeline_cache.tar.xz")
     add_custom_command(TARGET ${target} POST_BUILD COMMAND ${CMAKE_COMMAND} -E tar xf
         "${MKW_RUNTIME_SOURCE_DIR}/assets/pipeline/rtzp08_pipeline_cache.tar.xz"
         WORKING_DIRECTORY "$<TARGET_FILE_DIR:${target}>" VERBATIM)

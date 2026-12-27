@@ -33,6 +33,13 @@ constexpr uint32_t kSubStep = 0x23EC;
 constexpr uint32_t kPlayStep = 0x801BB578u;        // runs a stage
 constexpr uint32_t kLoadStep = 0x804BCB14u;        // member function pointer to 0x801BD58C, loads a stage
 constexpr uint32_t kSound = 0x805D4C00u;
+constexpr uint32_t kScene = 3;                     // a cutscene or a dialogue runs, finishing now would leave it hanging
+constexpr uint32_t kDone = 1u << 0x18;            // the chest of the stage is open, the game sets it at 0x802037D4
+constexpr uint32_t kNoTreasure = 1u << (0x32 - 32); // in the second word
+constexpr uint32_t kDoneStep = 0x801BCE50u;        // "stage cleared", the treasure, then the result
+constexpr uint32_t kDoneScene = 0x80549F10u;       // that scene: a member function pointer at +0x60 ...
+constexpr uint32_t kDoneSceneCue = 0xAC;           // ... whose first two parts wait for this byte from Zack's animation
+constexpr uint32_t kDoneSceneParts[] = {0x8017CE74u, 0x8017CF44u};
 constexpr uint32_t kPaused = 1u << 7;              // the pause menu runs instead of the step
 // Not 09_02 and 99_99: the disc has only parts of them, the game crashes while loading.
 constexpr uint32_t kStages[] = {
@@ -42,6 +49,8 @@ constexpr uint32_t kStages[] = {
     0x0800, 0x0801, 0x0900, 0x0903};
 
 uint32_t Game() { return Memory::Read32(kGamePointer); }
+// Without one the last scene shows a model that is not there. 07_02 and 07_03 are films, 09 is the hideout.
+bool HasTreasure(uint32_t stage) { return stage != 0x0702 && stage != 0x0703 && stage >> 8 != 9; }
 
 void Call(uint32_t function, uint32_t r3, uint32_t r4 = 0) {
     GuestInterruptCallbackContext context;
@@ -114,9 +123,33 @@ void Service(CpuContext* cpu) {
     InvokeIndirectCpu(kChangeRoom, &call);
 }
 
+// Nobody opens the chest, so nobody gives the cues that Zack's animation gives.
+static void FinishZack() {
+    const uint32_t game = Zack::Game();
+    if (game == 0) return;
+    static bool waiting = false;
+    if (g_request.load() == kFinish && Ready() && (Memory::Read32(game + Zack::kFlags) & Zack::kScene) == 0 &&
+        Zack::HasTreasure(Current())) {
+        g_request.store(0);
+        waiting = true;
+        RT_LOGF(RT_TAG_OS, "debug: stage %04X finished without playing it\n", Current());
+        // The last fight ends without a chest: straight to the result.
+        if (Current() == 0x0801) Memory::Write32(game + Zack::kFlags + 4, Memory::Read32(game + Zack::kFlags + 4) | Zack::kNoTreasure);
+        Memory::Write32(game + Zack::kFlags, Memory::Read32(game + Zack::kFlags) | Zack::kDone);
+    }
+    if (!waiting || Memory::Read32(game + Zack::kStepFunction) != Zack::kDoneStep) return;
+    const uint32_t part = Memory::Read32(Zack::kDoneScene + 0x64);
+    if (part == Zack::kDoneSceneParts[0] || part == Zack::kDoneSceneParts[1]) {
+        Memory::Write8(Zack::kDoneScene + Zack::kDoneSceneCue, 1);
+    } else {
+        waiting = false;
+    }
+}
+
 // Between two frames. What the pause menu does for "back to the base" (0x801BCB64, case 2), with another stage.
 void ServiceZack() {
-    if (g_request.load() == 0 || !Ready()) return;
+    FinishZack();
+    if (g_request.load() == 0 || g_request.load() == kFinish || !Ready()) return;
     const uint32_t id = g_request.exchange(0);
     const bool known = std::find(std::begin(Zack::kStages), std::end(Zack::kStages), id) != std::end(Zack::kStages);
     RT_LOGF(RT_TAG_OS, "debug: stage %04X -> %04X%s\n", Current(), id, known ? "" : " ignored, no such stage");

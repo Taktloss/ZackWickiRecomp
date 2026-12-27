@@ -211,11 +211,11 @@ Jeder endet mit einer Abnahme durch den unabhängigen Prüfer (`.claude/agents/p
 | **M2** | SDK-Zuordnung, Start | Sicherheitshinweis, Capcom-Logo und Titel ohne Flackern, 5 Minuten ohne Absturz |
 | **M3** | Zeiger, Ton, Speichern, Menüs, Stufensprung zum Testen im F10-Menü und eigener Shader-Vorrat, der vor dem Spielstart mit Fortschrittsanzeige kompiliert wird (Wünsche des Nutzers, 27.12.2026) | mit echter Maus bis ins erste Level, Spielstand übersteht Neustart |
 | **M4** | Erstes Level komplett | Schatztruhe geöffnet, alle Gesten darin mit Maus und Pad, Bild und Tempo gegen Dolphin verglichen |
-| **M5** | Ganzes Spiel | jedes Level beendet, `GESTEN.md` vollständig abgehakt, Abspann gesehen, Linux und Windows |
-| **M6** | Startmenü und Overlay | Einrichtung auf einem fremden Rechner klappt |
+| **M5** | Ganzes Spiel | jedes Level angesprungen, angespielt und beendet (durchgespielt 2/0 bis 2/5 und 3/0, der Rest mit dem Testbefehl „Finish this level now“), jede Gestenart mit Maus und Gamepad einmal im Spiel bestätigt, Abspann gesehen, Linux und Windows |
+| **M6** | Startmenü und Overlay | Einrichtung auf einem fremden Rechner klappt; zweite Steuerungsvorlage wählbar; Erklärbilder zeigen die gewählte Steuerung; alles ohne Maus und Tastatur bedienbar (Steam Deck) |
 | **M7** | Bild und Bildrate | Rätsel und Tempo bei 30, 60 und 120 FPS identisch |
 | **M8** | Mods, HD-Texturen | Paket an/aus im Spiel, ohne Ruckler |
-| **M9** | AppImage, Windows-ZIP, Anleitung | Paket enthält nachweislich keinen Spielcode |
+| **M9** | AppImage, Windows-ZIP, Anleitung | Paket enthält nachweislich keinen Spielcode; auf einem Steam Deck gestartet und gespielt |
 
 Erst originalgetreu, dann schöner.
 

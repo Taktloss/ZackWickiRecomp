@@ -2,6 +2,7 @@
 
 // Gamepad, keyboard or scripted input for the virtual Wii Remote (virtual_remote.h).
 
+#include "virtual_pose.h"
 #include "virtual_remote.h"
 #include "virtual_swing.h"
 
@@ -33,10 +34,15 @@ private:
     std::vector<Press> m_script;
     std::vector<Aim> m_aims;
     float m_tilt = 0, m_notches = 0; // where the wheel wants the remote to be, and the notches counted for it
-    float m_roll = 0;
     float m_padX = 0, m_padY = 0, m_mouseX = 0, m_mouseY = 0; // where the left stick has moved the pointer
     bool m_padPoints = false;                                  // the stick was used after the mouse
-    float m_pitch = 0;
+    Pose m_pose;             // where it is now, gliding
+    uint64_t m_held = 0;     // kUpright or kSideways while one of them is held, and what moves it in there:
+    float m_heldX = 0, m_heldY = 0, m_heldLean = 0, m_heldRoll = 0, m_leanX = 0, m_leanY = 0;
+    bool m_byHand = false;     // tilting by hand: since where the mouse was, what the stick added, where it pointed
+    float m_handX = 0, m_handY = 0, m_handRoll = 0, m_handPitch = 0;
+    VirtualInput m_handPointer;
+    CircleTracker m_mouseCircle, m_padCircle;
     bool m_dragging = false; // the mouse button for A is held, last swing started at m_dragX, m_dragY
     float m_dragX = 0, m_dragY = 0;
     uint64_t m_rollUs = 0;

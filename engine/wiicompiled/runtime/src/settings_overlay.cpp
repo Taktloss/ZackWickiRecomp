@@ -2016,6 +2016,13 @@ void DrawDebugSettings() {
     const uint32_t current = DebugRooms::Current();
     const bool ready = DebugRooms::Ready();
     if (!ready) ImGui::TextUnformatted("Start or load a game first and leave the pause menu.");
+    if (::GuestRegion::Current() == ::GuestRegion::Id::Rtzp08) {
+        if (ImGui::MenuItem("Finish this level now", nullptr, false, ready)) {
+            DebugRooms::Request(DebugRooms::kFinish);
+            SetTopBarVisible(false);
+        }
+        ImGui::Separator();
+    }
     for (const DebugRooms::Room& room : DebugRooms::List()) {
         char label[64];
         std::snprintf(label, sizeof(label), "%03X  %s", room.id, room.name.c_str());

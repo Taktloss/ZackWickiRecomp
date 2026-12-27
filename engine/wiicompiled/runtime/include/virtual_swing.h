@@ -12,7 +12,7 @@ namespace Wiimote {
 class SwingQueue {
 public:
     static constexpr uint64_t kStrokeUs = 260'000;
-    static constexpr float kStrokeG = 4.0f;
+    static constexpr float kStrokeG = 4.6f; // enough for both ends of the stroke to reach the 3.4 g the sensor can show, even against gravity
 
     // Speeding up, then braking.
     static float Stroke(uint64_t elapsedUs) {

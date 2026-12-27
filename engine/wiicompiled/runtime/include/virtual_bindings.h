@@ -20,6 +20,8 @@ enum : uint64_t {
     kShake = 1ull << 31,   // quick strokes for as long as it is held
     kUpright = 1ull << 32, // the remote points at the ceiling
     kRing = 1ull << 33,    // both at once, that is how Wiki is rung
+    kSideways = 1ull << 34, // held at both ends, buttons towards the player: cranks, throws, pumps
+    kTiltByHand = 1ull << 35, // the mouse tilts the remote instead of pointing, for as long as it is held
 };
 
 // A keyboard code is an SDL scancode, or one of these. The mouse buttons match PAD_KEY_MOUSE_*.
@@ -35,7 +37,7 @@ struct Action {
     int key, key2, pad; // as delivered
     bool nunchuk;
 };
-constexpr int kActionCount = 29;
+constexpr int kActionCount = 31;
 const std::array<Action, kActionCount>& Actions();
 
 enum Slot { kKey1, kKey2, kPad, kSlotCount };

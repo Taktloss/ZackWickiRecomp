@@ -4,6 +4,21 @@
 **Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung).
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
+**Meilenstein M5:** in Arbeit, auf Wunsch des Nutzers verkürzt (`DECISIONS.md`). Offen: Windows-Fassung, mehrere Gestenarten im Spiel.
+
+## M5, geprüft (selbst ausgeführt, 27.12.2026)
+- **Durchgespielt:** 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0: die Linse mit Testbefehlen für den Winkel)
+- **Angespielt**, also angesprungen, Vorspann, Figur spielbar, mit dem Testbefehl beendet, Ergebnis, zurück im Unterschlupf: 3/1, 3/2, 4/0, 4/1, 4/2,
+  4/3, 4/5, 5/0, 6/0, 6/1, 6/2, 6/3, 7/0, 7/1, 8/0. 3/5 geht nach der ersten Truhe planmäßig mit dem Endgegner weiter, dessen Ende ist nicht gesehen.
+  6/5 springt nach 7/2; 7/2, 7/3, 1/3, 1/4 und 1/5 sind Filmszenen (1/4 und 1/5 nur den Anfang gesehen). **Nicht geprüft: ob die Rätsel dieser Level lösbar sind**
+- **Schluss:** 8/1 mit dem Testbefehl beendet, Ergebnis, Abspann (8 min, 30 FPS) bis zum Ende, danach das Nachspiel im Unterschlupf (9/3)
+- **Testbefehl** „Finish this level now“ unter F10 → DEBUG (`ROOM=FFFF` in `tools/live.py`). Die erste Fassung beschädigte in 7/2, 7/3 und 8/1 den
+  Speicher und führte einmal zum Absturz im Bluetooth-Teil (`802E0C50`). Nach der Korrektur 8/1 ohne Speicherwarnung;
+  die Sperre in 7/2, 7/3 und Gebiet 9 ist eingebaut, aber nicht eigens ausprobiert
+- **Gesten:** Stand je Art in `GESTEN.md`. Neu im Spiel bestätigt mit Maus und Gamepad: quer halten und drücken (5/0), Geschütz (7/0)
+- **Shader-Vorrat:** 7.502 statt 3.286 Rezepte, aus allen Testläufen. Start bis ins Spiel im Testlauf rund 34 s mit Vorspulen und Sprung,
+  die reine Bauzeit des größeren Vorrats ist nicht gemessen
+- **Windows:** nicht gebaut. Es fehlen llvm-mingw 20260616 (82,2 MB) und Dawn für Windows (14,2 MB); Herunterladen braucht das OK des Nutzers
 
 ## M4, geprüft (selbst ausgeführt, 27.12.2026)
 - **Setup-Menü** nach dem Vorbild von MadWorldRecomp, vor dem Spielstart (mit „PLAY“, abschaltbar) und mit F10 im Spiel. Seiten GAME, GRAPHICS,

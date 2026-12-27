@@ -13,40 +13,61 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | ZEIG | auf den Bildschirm zeigen, A | Maus, links | linker Stick, A | geht |
 | GREIF | zeigen, dann A | Maus, links | linker Stick, A | geht |
 | TASTE2 | Taste 2 | 2 oder Daumentaste | RB | geht |
-| STEUERKREUZ | Steuerkreuz, Tasten 1 und 2 | I J K L, 1, 2 | Steuerkreuz, Y, RB | da, ungeprüft |
+| STEUERKREUZ | Steuerkreuz, Tasten 1 und 2 | I J K L, 1, 2 | Steuerkreuz, Y, RB | Maus/Tasten geht (Flöte), Gamepad offen |
 | SCHÜTTEL | kräftig schütteln | E halten | B halten | geht |
 | ZIEH | aufrecht halten, nach unten ziehen | links halten, Maus nach unten | rechter Stick nach unten | geht |
 | SÄGE | vor und zurück | links halten, Maus hin und her | LT | geht |
-| STOSS | nach vorn stoßen | F oder links halten, Maus nach oben | LT | da, ungeprüft |
-| DREH | um die Längsachse drehen | Mausrad | Stick drücken (L3, R3) | da, ungeprüft |
-| DREHEN+A | drehen, im richtigen Winkel A | Mausrad, links | L3/R3, A | da, ungeprüft |
-| SCHLÜSSEL | nach vorn stoßen, dann rechts drehen | F, dann Rad | LT, dann R3 | da, ungeprüft |
-| UMDREH | um 180° auf den Kopf drehen | Mausrad (12 Rasten) | R3 halten | da, ungeprüft |
-| KIPP | drehen, bis es herausfällt, oder werfen | Mausrad oder E | R3 oder B | da, ungeprüft |
-| HEB | mit Kraft nach oben | W oder E halten | rechter Stick nach oben, B | da, ungeprüft |
+| STOSS | nach vorn stoßen | links halten, Maus nach oben (oder F) | rechter Stick nach oben | geht mit der Maus (Schlüssel), Gamepad offen |
+| DREH | um die Längsachse drehen | Mausrad, endlos | L3 halten, linker Stick seitlich | geht mit der Maus, Gamepad offen |
+| DREHEN+A | drehen, im richtigen Winkel A | Mausrad, links | L3 + linker Stick, A | geht mit der Maus (2/4, 2/5), Gamepad offen |
+| SCHLÜSSEL | nach vorn stoßen, dann rechts drehen | links halten, Maus nach oben, dann Rad | rechter Stick nach oben, dann L3 + linker Stick | geht mit der Maus (2/0, 2/2, 3/0), Gamepad offen |
+| UMDREH | aufrecht halten und nach oben rucken | Q halten, links halten und Maus nach oben | LB halten, rechter Stick nach oben | geht mit der Maus (2/5, 3/0), Gamepad offen |
+| KIPP | drehen, bis es herausfällt, oder werfen | Mausrad, 11 bis 12 Rasten | L3 + linker Stick | geht mit der Maus (2/1), Gamepad offen |
+| HEB | mit Kraft nach oben | E halten oder links halten, Maus nach oben | B oder rechter Stick nach oben | geht mit der Maus (2/1), Gamepad offen |
 | SEITLICH | aufrecht, nach links und rechts schwingen | links halten, Maus seitlich | rechter Stick seitlich | da, ungeprüft |
-| BOGEN | im großen Bogen nach links oder rechts | links halten, Maus seitlich | rechter Stick seitlich | da, ungeprüft |
+| BOGEN | im großen Bogen nach links oder rechts | links halten, Maus seitlich | rechter Stick seitlich | geht mit der Maus (2/4, 3/0), Gamepad offen |
 | WISCH | zeigen und schütteln | Maus, E | linker Stick, B | da, ungeprüft |
 | SCHAUFEL | nach vorn stechen, zur Seite werfen | F, dann A oder D | LT, rechter Stick seitlich | da, ungeprüft |
 | SCHLAG | im richtigen Moment schwingen | links halten, Maus seitlich | rechter Stick | da, ungeprüft |
 | WEDEL | hoch und runter wedeln | links halten, Maus hoch/runter | rechter Stick | da, ungeprüft |
 | ZIEHZURÜCK | zu sich ziehen | links halten, Maus nach unten | rechter Stick nach unten | da, ungeprüft |
 | FLASCHE | gerade hoch und runter | links halten, Maus hoch/runter | rechter Stick | da, ungeprüft |
-| ANGEL | auswerfen, beim Biss anschlagen, einholen | E oder ziehen, dann kreisen | rechter Stick | da, ungeprüft |
-| SCHWERT | aufrecht oder quer halten und schlagen | offen | offen | **quer fehlt** |
-| PARADE | quer gegen Hieb von oben, aufrecht gegen Hieb von der Seite | offen | offen | **quer fehlt** |
-| QUERWURF | an beiden Enden quer halten, nach oben rucken | offen | offen | **quer fehlt** |
-| QUERSTOSS | quer halten, nach vorn stoßen | offen | offen | **quer fehlt** |
-| PUMP | quer halten, hoch und runter | offen | offen | **quer fehlt** |
-| BALANCE | quer halten, ausbalancieren | offen | offen | **quer fehlt** |
-| KURBEL | quer halten, im Kreis drehen | offen: Taste halten, Maus kreisen | offen: rechter Stick kreisen | **fehlt** |
-| WIRBEL | aufrecht, kreisen, dann zeigen | offen: Taste halten, Maus kreisen | offen: rechter Stick kreisen | **fehlt** |
-| GIESS | aufrecht halten, nach links neigen | offen: Q halten + Rad | offen: LB + L3 | **neigen aufrecht fehlt** |
-| NEIG | hoch/runter und links/rechts neigen | offen | offen | **stufenlos hoch/runter fehlt** |
-| ZIEL | aufrecht, drehen und neigen, A feuert | offen | offen | **stufenlos hoch/runter fehlt** |
+| ANGEL | auswerfen, beim Biss anschlagen, einholen | E kurz zum Auswerfen, E halten, solange LOS! dasteht | B ebenso | geht mit der Maus (2/2), Gamepad offen |
+| SCHWERT | aufrecht oder quer halten und schlagen | Q oder X halten, dazu ziehen | LB oder LT, dazu rechter Stick | da, ungeprüft |
+| PARADE | quer gegen Hieb von oben, aufrecht gegen Hieb von der Seite | X oder Q halten | LT oder LB halten | da, ungeprüft |
+| QUERWURF | an beiden Enden quer halten, nach oben rucken | X halten, dazu E oder links halten und Maus nach oben | LT halten, dazu B | geht mit der Maus (2/2, 2/5), Gamepad offen |
+| QUERSTOSS | quer halten, nach vorn stoßen | X halten, dazu F | LT halten, rechter Stick nach oben | da, ungeprüft |
+| PUMP | quer halten, hoch und runter | X halten, links halten, Maus hoch/runter | LT halten, rechter Stick hoch/runter | geht (5/0, Maus und Gamepad) |
+| BALANCE | quer halten, ausbalancieren | X halten, Mausrad | LT halten | da, ungeprüft |
+| KURBEL | quer halten, im Kreis drehen | Mausrad oder X halten und Maus kreisen | LT halten, linker Stick kreisen | geht mit der Maus (2/1), Gamepad offen |
+| WIRBEL | aufrecht, kreisen, dann zeigen | Q halten, Maus kreisen | LB halten, linker Stick kreisen | da, ungeprüft |
+| GIESS | aufrecht halten, nach links neigen | Q halten, Maus nach links | LB halten, linker Stick nach links | da, ungeprüft |
+| NEIG | hoch/runter und links/rechts neigen | Strg halten, Maus bewegen | L3 halten, linker Stick | Steuerung geht (Geschütz 7/0, Maus und Gamepad); Linse in 3/0 nur mit Testbefehlen gelöst |
+| ZIEL | aufrecht, drehen und neigen, A feuert | Q und Strg halten, Maus bewegen, links feuert | LB und L3 halten, linker Stick, A feuert | geht (7/0, Maus und Gamepad) |
 | OHR | quer, dann ans Ohr | offen | offen | **fehlt** |
 
+## Gemessen: Maus und Gamepad geben dem Spiel dieselben Werte (27.12.2026)
+
+Echte Mausereignisse und Test-Gamepad in 3/0, gelesen aus dem Spielspeicher (Beschleunigung in g). Das zeigt, dass beide Wege
+gleich ankommen, nicht, dass jede einzelne Stelle im Spiel damit lösbar ist.
+
+| Eingabe | Maus | Gamepad |
+|---|---|---|
+| quer halten | ax −0,94 | ax −0,94 |
+| aufrecht halten | az 0,94 | az 0,94 |
+| schütteln | ay −3,3 bis 3,3 | ay −3,3 bis 3,3 |
+| stoßen, zurückziehen | ay und az −3,3 bis 3,3 | gleich |
+| seitlich schwingen | ax −3,3 bis 3,3 | gleich |
+| aufrecht, nach oben rucken | ay und az −3,3 bis 3,3 | gleich |
+| quer, kurbeln | ax und ay −0,95 bis 0,90 | gleich |
+| aufrecht, seitlich neigen | ax bis 0,93 | ax bis 0,94 |
+| neigen von Hand | ax bis −0,74, az bis 0,52 (soweit bewegt) | ax bis −0,55, az bis 0,54 (nach 1 s) |
+| quer, stoßen mit F / rechtem Stick | nur ay ±3,3 | ax und ay ±3,3 (Unterschied, in 3/2 und 4/3 zu prüfen) |
+
 ## Je Stufe
+
+Haken nur, wo der Beleg für genau dieses Objekt vorliegt. Gebiet 2 und 3/0 sind mit der Maus zu Ende gespielt, die
+Objekte dort aber nicht einzeln abgehakt; belegt sind die Arten in der Tabelle oben.
 
 | Stufe | Film | Objekt | Art | Maus | Pad |
 |---|---|---|---|---|---|
@@ -128,7 +149,7 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | 4/5 | 04_05_00_2 | Drache umarmen | SEITLICH |  |  |
 | 4/5 | 04_05_10 | Hebel hoch/runter | ZIEH |  |  |
 | 5/0 | 05_00_10 | Kanone | ZIEL |  |  |
-| 5/0 | 05_00_11 | Hebelgriff quer | PUMP |  |  |
+| 5/0 | 05_00_11 | Hebelgriff quer | PUMP | ✓ | ✓ |
 | 5/0 | 05_00_12 | Luke wegschieben | HEB |  |  |
 | 5/0 | 05_00_13 | Zündschlüssel | DREH |  |  |
 | 5/0 | 05_00_14 | Steuerhebel | ZIEHZURÜCK |  |  |
@@ -174,7 +195,7 @@ unter 10 ein Gegenstand in der Hand, ab 10 ein festes Objekt der Stufe.
 | 6/5 | 06_05_01_1 | Schirm: einhaken, ziehen | ZIEH |  |  |
 | 6/5 | 06_05_01_2 | Schirm öffnen | TASTE2 |  |  |
 | 7/0 | 07_00_00 | Köder werfen | SCHÜTTEL |  |  |
-| 7/0 | 07_00_10 | Kanone | ZIEL |  |  |
+| 7/0 | 07_00_10 | Kanone | ZIEL | ✓ | ✓ |
 | 7/0 | 07_00_11 | Angel | ANGEL |  |  |
 | 7/0 | 07_00_12 | Hebel im Schiff | ZIEH |  |  |
 | 7/0 | 07_00_13 | Hebel an Deck | ZIEH |  |  |

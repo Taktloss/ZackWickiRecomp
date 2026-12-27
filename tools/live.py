@@ -8,6 +8,7 @@ live.py ORDNER BEFEHL ...     der Reihe nach:
   ZU=x,y/SEK       Zeiger dorthin gleiten lassen
   TILT=GRAD        Fernbedienung drehen
   PITCH=GRAD       nach oben kippen (90 = zeigt zur Decke)
+  ROOM=0301        in diese Stufe springen, ROOM=FFFF beendet die laufende (wie eine geoeffnete Truhe)
   +FREI            Zeiger aus WIICOMPILED_INPUT_SCRIPT loslassen (Maus und Stick zeigen wieder)
   0.5              warten               FOTO=NAME    Bild nach ORDNER/NAME.png
 Test-Gamepad (Lauf mit WIICOMPILED_TEST_PAD=1 starten), echter Weg ueber SDL:
@@ -15,9 +16,11 @@ Test-Gamepad (Lauf mit WIICOMPILED_TEST_PAD=1 starten), echter Weg ueber SDL:
   Tasten: south east west north back start guide lb rb l3 r3 up down left right left_trigger right_trigger
 Echte Mausereignisse, nur auf dem eigenen Bildschirm des Testlaufs (ohne WIICOMPILED_INPUT_LIVE nutzbar):
   M=x,y            Maus dorthin         MZU=x,y/SEK  dorthin ziehen
+  KREIS=n/SEK      n Kreise in SEK Sekunden um die jetzige Stelle (- = links herum)
+  T:x              echte Taste druecken, +T:x / -T:x halten / loslassen (Namen von xdotool)
   ML  MR           links / rechts klicken   +MR / -MR   halten / loslassen   RAD=N  N Rasten am Rad (- = zurueck)
 """
-import os, re, subprocess, sys, time
+import math, os, re, subprocess, sys, time
 
 
 def environment(folder):
@@ -76,6 +79,16 @@ class Live:
             goal, _, seconds = word[4:].partition("/")
             goal, start, n = tuple(map(float, goal.split(","))), self.mouse, max(1, int(float(seconds or 0.5) * 30))
             for i in range(1, n + 1): self.move(*(a + (b - a) * i / n for a, b in zip(start, goal))); time.sleep(1 / 30)
+        elif re.fullmatch(r"[+-]?T:\w+", word):
+            if self.size is None: self.move(*self.mouse)
+            self.xdo({"+": "keydown", "-": "keyup"}.get(word[0], "key"), *(["--delay", 100] if word[0] == "T" else []), word.split(":")[1])
+        elif word.startswith("KREIS="):
+            turns, _, seconds = word[6:].partition("/")
+            (x, y), n = self.mouse, max(1, int(float(seconds or 2) * 30))
+            for i in range(n + 1):
+                angle = 2 * math.pi * float(turns) * i / n
+                self.move(x + 0.17 * math.cos(angle) - 0.17, y + 0.3 * math.sin(angle)); time.sleep(1 / 30)
+            self.move(x, y)
         elif re.fullmatch(r"[\d.]+", word): time.sleep(float(word))
         elif word[0] == "+": self.held.add(word[1:]); self.write()
         elif word[0] == "-": self.held.discard(word[1:]); self.write()

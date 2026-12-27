@@ -37,7 +37,9 @@ constexpr uint64_t kPressUs = 200'000;
 constexpr float kRollGlideSeconds = 0.06f;
 
 using namespace Bindings;
+constexpr float kHandDegrees = 60.0f, kHandPerSecond = 45.0f; // by hand: over half the height of the picture, and with the stick
 constexpr float kMaxTilt = 180.0f, kTiltPerSecond = 120.0f; // a held key turns it this fast
+constexpr float kLeanDegrees = 90.0f; // the mouse leans an upright remote this far on half the height of the picture
 constexpr float kAimPerSecond = 1.8f; // the stick at its end moves the pointer this fast, 2 is the width of the picture
 
 const std::map<std::string, uint64_t> kNames = {
@@ -46,8 +48,8 @@ const std::map<std::string, uint64_t> kNames = {
     {"UP", RemoteButton::Up}, {"DOWN", RemoteButton::Down}, {"LEFT", RemoteButton::Left},
     {"RIGHT", RemoteButton::Right}, {"C", kC}, {"Z", kZ}, {"SUP", kStickUp}, {"SDOWN", kStickDown},
     {"SLEFT", kStickLeft}, {"SRIGHT", kStickRight}, {"SWUP", kSwingUp}, {"SWDOWN", kSwingDown},
-    {"SWLEFT", kSwingLeft}, {"SWRIGHT", kSwingRight}, {"THRUST", kThrust}, {"NSHAKE", kNunchukShake}, {"SHAKE", kShake}, {"UPRIGHT", kUpright}, {"RING", kRing},
-    {"TURNLEFT", kTiltLeft}, {"TURNRIGHT", kTiltRight}, {"LEVEL", kLevel},
+    {"SWLEFT", kSwingLeft}, {"SWRIGHT", kSwingRight}, {"THRUST", kThrust}, {"NSHAKE", kNunchukShake}, {"SHAKE", kShake}, {"UPRIGHT", kUpright}, {"SIDE", kSideways}, {"RING", kRing},
+    {"TURNLEFT", kTiltLeft}, {"TURNRIGHT", kTiltRight}, {"LEVEL", kLevel}, {"HAND", kTiltByHand},
 };
 
 float Axis(SDL_Gamepad* pad, SDL_GamepadAxis axis) {
@@ -67,7 +69,7 @@ VirtualInputSource::VirtualInputSource() {
         const size_t slash = entry.find('/');
         if (colon != std::string::npos && entry.compare(colon + 1, 5, "ROOM=") == 0) {
             const auto at = static_cast<uint64_t>(std::strtod(entry.c_str(), nullptr) * 1e6);
-            m_script.push_back({at, UINT64_MAX, 0, static_cast<uint32_t>(std::strtoul(entry.c_str() + colon + 6, nullptr, 16))});
+            m_script.push_back({at, UINT64_MAX, 0, static_cast<uint32_t>(std::strtoul(entry.c_str() + colon + 6, nullptr, 16))}); // FFFF finishes the stage
             continue;
         }
         const bool pos = colon != std::string::npos && entry.compare(colon + 1, 4, "POS=") == 0;
@@ -104,6 +106,8 @@ public:
         desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
         desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
         desc.name = "Test gamepad";
+        desc.vendor_id = 0x1209; // so that tools/run_game.sh can tell it from the gamepads of the player
+        desc.product_id = 0x0001;
         const SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
         m_joystick = id != 0 ? SDL_OpenJoystick(id) : nullptr;
         RT_LOG(RT_TAG_HLE) << "test gamepad: " << (m_joystick != nullptr ? "plugged in" : SDL_GetError()) << std::endl;
@@ -156,6 +160,7 @@ struct Live {
     bool aimed = false, tilted = false, pitched = false;
     bool released = false; // "FREI": what the script aimed at no longer counts, mouse and stick point again
     float x = 0, y = 0, tilt = 0, pitch = 0;
+    unsigned room = 0; // "ROOM=0301" jumps there, "ROOM=FFFF" finishes the stage
 };
 
 static Live ReadLive() {
@@ -177,8 +182,13 @@ static Live ReadLive() {
             live.released = true;
         } else if (std::sscanf(word.c_str(), "PITCH=%f", &live.pitch) == 1) {
             live.pitched = true;
+        } else {
+            std::sscanf(word.c_str(), "ROOM=%x", &live.room);
         }
     }
+    static unsigned lastRoom = 0; // once for as long as the word is there
+    if (live.room != 0 && live.room != lastRoom && ::GuestRegion::IsOtherGame(::GuestRegion::Current())) DebugRooms::Request(live.room);
+    lastRoom = live.room;
     pad.End();
     return live;
 }
@@ -229,7 +239,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     uint64_t controls = 0;
     VirtualInput input;
     SDL_Gamepad* pad = Pad(nowUs);
-    float swingX = 0, swingY = 0, aimX = 0, aimY = 0;
+    float swingX = 0, swingY = 0, aimX = 0, aimY = 0, padX = 0, padY = 0; // padY: down is positive
     if (!InputBindings::InputBlocked()) {
         if (pad != nullptr) {
             controls |= ReadPad(pad);
@@ -239,6 +249,8 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
                 const float scale = (std::min(length, 1.0f) - kDeadZone) / (1.0f - kDeadZone) / length;
                 input.stickX = x * scale;
                 input.stickY = y * scale;
+                padX = input.stickX;
+                padY = -input.stickY;
                 // Squared: small moves of the stick aim finely, a full one crosses the picture in about a second.
                 aimX = input.stickX * std::hypot(input.stickX, input.stickY);
                 aimY = -input.stickY * std::hypot(input.stickX, input.stickY);
@@ -265,9 +277,18 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     // A script goes first.
     const Mouse::State mouse = Mouse::Read();
     // Scrolling in the menu does not turn the remote.
-    m_tilt += TiltStep(controls, InputBindings::InputBlocked() ? 0.0f : mouse.notches - m_notches, seconds);
+    const float turned = TiltStep(controls, InputBindings::InputBlocked() ? 0.0f : mouse.notches - m_notches, seconds);
+    if ((controls & (kUpright | kSideways)) == 0) m_tilt += turned;
     m_notches = mouse.notches;
-    m_tilt = (controls & kLevel) != 0 ? 0.0f : std::clamp(m_tilt, -kMaxTilt, kMaxTilt);
+    // The wheel turns on without end, that is the plain way to work a crank. Level is the shortest way back.
+    if ((controls & kLevel) != 0) {
+        m_tilt = 0.0f;
+        m_pose.roll = std::remainder(m_pose.roll, 360.0f);
+    } else if (std::fabs(m_tilt) > 360.0f) {
+        const float round = std::copysign(360.0f, m_tilt);
+        m_tilt -= round;
+        m_pose.roll -= round;
+    }
     float roll = m_tilt;
     if (mouse.seen && !InputBindings::InputBlocked()) {
         input.pointerX = mouse.x;
@@ -275,7 +296,7 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         input.pointerVisible = mouse.inside;
     }
     // The left stick pushes the pointer, from where the mouse left it. Moving the mouse takes over again.
-    if (aimX != 0 || aimY != 0) {
+    if ((aimX != 0 || aimY != 0) && (controls & (kUpright | kSideways | kTiltByHand)) == 0) {
         if (!m_padPoints && input.pointerVisible) {
             m_padX = input.pointerX;
             m_padY = input.pointerY;
@@ -308,19 +329,77 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         input.pointerY = live.y;
         input.pointerVisible = true;
     }
+    // Tilting by hand is for finding an angle, where a notch of the wheel is too much. The pointer stays where it
+    // was, and letting go puts the remote back.
+    const bool byHand = (controls & kTiltByHand) != 0 && (controls & (kRing | kUpright | kSideways)) == 0;
+    if (byHand) {
+        if (!m_byHand) {
+            m_handX = mouse.x;
+            m_handY = mouse.y;
+            m_handRoll = m_handPitch = 0;
+            m_handPointer = input;
+        }
+        m_handRoll += padX * kHandPerSecond * seconds;
+        m_handPitch -= padY * kHandPerSecond * seconds;
+        roll += m_handRoll + (mouse.x - m_handX) * (16.0f / 9.0f) * kHandDegrees;
+        if (!live.aimed) {
+            input.pointerX = m_handPointer.pointerX;
+            input.pointerY = m_handPointer.pointerY;
+            input.pointerVisible = m_handPointer.pointerVisible;
+        }
+    }
+    m_byHand = byHand;
     if (live.tilted) roll = live.tilt;
-    float pitch = 0; // 90 points at the ceiling
-    if ((controls & (kUpright | kRing)) != 0) pitch = 90.0f;
-    if (live.pitched) pitch = live.pitch;
+    Pose pose{roll, (controls & kRing) != 0 ? 90.0f : 0.0f, 0.0f};
+    if (byHand) pose.pitch = std::clamp(m_handPitch - (mouse.y - m_handY) * kHandDegrees, -90.0f, 90.0f);
+    // Held upright or sideways the remote does not point any more. The mouse (or the left stick) then moves the
+    // remote itself: upright it leans it, sideways circles turn it like a crank. The wheel leans it in both.
+    const uint64_t held = (controls & kRing) != 0 ? 0 : (controls & kSideways) != 0 ? kSideways : controls & kUpright;
+    if (held != m_held) {
+        m_heldX = mouse.x;
+        m_heldY = mouse.y;
+        m_heldLean = m_heldRoll = m_leanX = m_leanY = 0;
+        m_mouseCircle.Reset();
+        m_padCircle.Reset();
+        m_held = held;
+    }
+    if (held != 0) {
+        m_heldLean = (controls & kLevel) != 0 ? 0.0f : std::clamp(m_heldLean + turned, -kMaxTilt, kMaxTilt);
+        pose = {0.0f, 90.0f, live.tilted ? live.tilt : m_heldLean};
+        const float mouseX = mouse.x * 16.0f / 9.0f;
+        if (held == kSideways) {
+            m_heldRoll += m_mouseCircle.Update(mouseX, mouse.y);
+            if (std::hypot(padX, padY) > 0.5f) m_heldRoll += m_padCircle.Update(padX, padY);
+            else m_padCircle.Reset();
+            pose.roll = 90.0f + m_heldRoll;
+            pose.pitch = 0.0f;
+        } else if (IsMouseButtonFor(RemoteButton::A)) { // pulling, see below: it keeps the lean it has
+            m_heldX = mouse.x - m_leanX;
+            m_heldY = mouse.y - m_leanY;
+        } else {
+            m_leanX = mouse.x - m_heldX;
+            m_leanY = mouse.y - m_heldY;
+        }
+        if (held == kUpright) {
+            pose.lean += std::clamp((m_leanX * 16.0f / 9.0f + padX) * kLeanDegrees, -kMaxTilt, kMaxTilt);
+            pose.pitch += std::clamp((m_leanY + padY) * kLeanDegrees, -kLeanDegrees, kLeanDegrees);
+        }
+        input.pointerVisible = false;
+    } else if (m_pose.roll > 360.0f || m_pose.roll < -360.0f) {
+        m_pose.roll = std::remainder(m_pose.roll, 360.0f); // cranked: the shortest way back
+    }
+    if (live.pitched) pose.pitch = live.pitch;
     // Glide to the new angle, a real hand does not jump either.
     const float glide = 1.0f - std::exp(-seconds / kRollGlideSeconds);
-    m_roll += (roll - m_roll) * glide;
-    if (std::fabs(roll - m_roll) < 0.05f) m_roll = roll;
-    m_pitch += (pitch - m_pitch) * glide;
-    if (std::fabs(pitch - m_pitch) < 0.05f) m_pitch = pitch;
-    input.rollDegrees = m_roll;
-    const float radians = m_roll * 3.14159265f / 180.0f, up = m_pitch * 3.14159265f / 180.0f;
-    input.remote = {std::sin(radians) * std::cos(up), std::sin(up), std::cos(radians) * std::cos(up)};
+    const auto follow = [&](float& now, float to) {
+        now += (to - now) * glide;
+        if (std::fabs(to - now) < 0.05f) now = to;
+    };
+    follow(m_pose.roll, pose.roll);
+    follow(m_pose.pitch, pose.pitch);
+    follow(m_pose.lean, pose.lean);
+    input.rollDegrees = m_pose.roll;
+    input.remote = m_pose.Gravity();
 
     input.buttons = static_cast<uint16_t>(controls);
     input.c = (controls & kC) != 0;
@@ -365,10 +444,13 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         m_dragY = mouse.y;
     }
     // Shaking goes on for as long as the key is held, ringing starts once the remote is upright.
-    if ((controls & kShake) != 0 || ((controls & kRing) != 0 && m_pitch > 80.0f)) {
+    if ((controls & kShake) != 0 || ((controls & kRing) != 0 && m_pose.pitch > 80.0f)) {
         start = !pressed;
         direction = {(controls & kRing) != 0 ? 1.0f : 0.0f, 0.0f, (controls & kRing) != 0 ? 0.0f : 1.0f};
     }
+    // So far as if it lay flat: x right, y forward, z up. The buttons face the player in the other two poses.
+    if (start && m_held == kUpright) direction = {direction.x, direction.z, -direction.y};
+    if (start && m_held == kSideways) direction = {direction.z, -direction.x, -direction.y};
     const Vec3 swing = m_swing.Update(start, direction, nowUs);
     input.remote.x += swing.x;
     input.remote.y += swing.y;

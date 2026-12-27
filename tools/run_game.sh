@@ -53,6 +53,8 @@ if [ "${1:-}" = foto ]; then
   export ZIEL WIICOMPILED_NO_FATAL_POPUP=1
   # Stumm: SDL nimmt den Ton im gleichen Takt ab, gibt ihn aber nicht aus. Mit Ton: SDL_AUDIO_DRIVER= vorher selbst setzen
   export SDL_AUDIO_DRIVER="${SDL_AUDIO_DRIVER-dummy}"
+  # Echte Gamepads ueberhoeren: der Nutzer spielt vielleicht nebenan. Nur das Test-Gamepad des Programms zaehlt
+  export SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x1209/0x0001"
   # Die Sekunden zaehlen ab Programmstart, deshalb hier nicht auf den Shader-Vorrat warten (mit =1 doch)
   export WIICOMPILED_SHADER_WAIT="${WIICOMPILED_SHADER_WAIT-0}"
   export ZEITRAFFER="" RAFFER=""

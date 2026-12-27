@@ -53,6 +53,7 @@ SPIELSTAND=nand_m3 VORSPULEN=44 TEMPO=4 WIICOMPILED_INPUT_SCRIPT="46:ROOM=0200" 
 WIICOMPILED_SHADER_WAIT= tools/run_game.sh foto 60   # Testlauf mit Setup-Menü vor dem Spielstart (sonst übersprungen)
 tools/test_setup_menu.sh                              # Bedienung des Setup-Menüs ohne Spiel, wenige Sekunden
 python3 tools/live.py work/test_NAME ML M=0.4,-0.2 FOTO=x   # offenen Testlauf fernsteuern, Befehle im Dateikopf
+python3 tools/live.py work/test_NAME ROOM=0301         # im offenen Lauf in eine Stufe springen, ROOM=FFFF beendet die laufende
 python3 tools/hinweise.py                             # Lösungshinweise und Gestenfilme der Disc als Bilder nach work/hinweise
 python3 tools/msg.py 'Säge' GER                      # Spieltexte nach Kennung oder Inhalt suchen
 WIICOMPILED_TEST_PAD=1 …                              # Test-Gamepad im Programm, Befehle P:, PL=, PR= in tools/live.py
