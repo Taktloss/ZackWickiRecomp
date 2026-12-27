@@ -1,6 +1,7 @@
 #!/bin/bash
 # Startet das gebaute Spiel. Einstellungen, NAND und Protokolle liegen in work/run, nicht im Benutzerordner.
 # run_game.sh [Sekunden, nach denen es beendet wird]; Ausgabe zusaetzlich in work/run/letzter_lauf.log
+# PROGRAMMORDNER=ORDNER: anderes gebautes Programm als work/build-game
 # run_game.sh foto SEK [SEK ...]: ohne Fenster (gamescope) und stumm, Bilder nach SEK Sekunden in work/run/bild_SEK.png
 #   Eigener Ordner work/test mit frischem Speicherstand (Kopie von work/run/nand_grund); der Spielstand in work/run/nand
 #   bleibt unberuehrt. Ausgabe in work/test/lauf.log, Prozessnummer in work/test/pid
@@ -30,7 +31,7 @@ mkdir -p "$HEIM/nand" work/run
 # Absturzberichte enthalten den Spielspeicher (je etwa 150 MB): nur die letzten vier behalten
 ls -1dt "$D"/Logs/base_* 2>/dev/null | tail -n +5 | xargs -r -d '\n' rm -rf --
 export XDG_DATA_HOME=$HEIM
-EXE=$(find work/build-game -maxdepth 2 -type f -name WiiCompiled -perm -u+x | head -1)
+EXE=$(find "${PROGRAMMORDNER:-work/build-game}" -maxdepth 2 -type f -name WiiCompiled -perm -u+x | head -1)
 [ -n "$EXE" ] || { echo "Programm fehlt, zuerst tools/build_game.sh"; exit 1; }
 if [ "${1:-}" = foto ]; then
   shift

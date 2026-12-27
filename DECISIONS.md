@@ -13,3 +13,4 @@
 | 27.12.2026 | Gezeigt wird jede fertige Bildkopie aus `8027AC5C`; die Löschkopie `8027AD2C` geht nur in den Bildspeicher | sonst Flackern mit halbfertigen Bildern (Befund von darkuni) | gilt |
 | 27.12.2026 | Bildmodus 480 Zeilen bei 60 Hz | die Laufzeit meldet 60 Hz erlaubt und kein Komponentenkabel | gilt |
 | 27.12.2026 | Skripte beenden nur Prozesse, die sie selbst gestartet haben | ein MadWorld-Lauf wurde versehentlich beendet | gilt |
+| 27.12.2026 | Maus ist die Hauptsteuerung: Zeigen = Mauszeiger, A = Linksklick, B = Rechtsklick, Neigen und Drehen = Mausrad (Wunsch des Nutzers; Kurbeln zusätzlich mit gehaltener Taste und kreisender Maus), Ziehen/Sägen/Pumpen = Taste halten und Maus bewegen, Schütteln = eigene Taste oder schnelle Mausbewegung. Echte Wiimote bleibt möglich | vom Nutzer bestätigt; das Spiel ist fast nur Zeigen und Klicken. Zeiger und Klicks in M3, Gesten in M4, Gefühl prüft der Nutzer selbst | gilt |
