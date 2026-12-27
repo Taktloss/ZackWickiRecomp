@@ -56,6 +56,7 @@ extern "C" uint32_t FrameStillWaiting_ZackWiki(uint32_t wanted)
     if (Memory::Read32(kAlarmsPassed) > wanted) {
         s_waitingSince = {};
         s_reported = false;
+        DebugRooms::ServiceZack();
         return 0;
     }
     OSRestoreInterrupts_Guest_801a65d4(OS__DisableInterrupts_801a65ac());

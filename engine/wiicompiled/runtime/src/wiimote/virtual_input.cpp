@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <map>
@@ -112,16 +113,28 @@ VirtualInputSource::VirtualInputSource() {
     }
 }
 
-// A test program writes the names of the controls to hold down into this file, for example "SUP A".
-static uint32_t LiveControls() {
-    static const char* const path = std::getenv("WIICOMPILED_INPUT_LIVE");
+// A test program (tools/live.py) writes what to hold down into this file, for example "A POS=0.2,-0.4 TILT=30".
+struct Live {
     uint32_t controls = 0;
-    if (path == nullptr) return controls;
+    bool aimed = false, tilted = false;
+    float x = 0, y = 0, tilt = 0;
+};
+
+static Live ReadLive() {
+    static const char* const path = std::getenv("WIICOMPILED_INPUT_LIVE");
+    Live live;
+    if (path == nullptr) return live;
     std::ifstream file(path);
     for (std::string word; file >> word;) {
-        if (const auto name = kNames.find(word); name != kNames.end()) controls |= name->second;
+        if (const auto name = kNames.find(word); name != kNames.end()) {
+            live.controls |= name->second;
+        } else if (std::sscanf(word.c_str(), "POS=%f,%f", &live.x, &live.y) == 2) {
+            live.aimed = true;
+        } else if (std::sscanf(word.c_str(), "TILT=%f", &live.tilt) == 1) {
+            live.tilted = true;
+        }
     }
-    return controls;
+    return live;
 }
 
 SDL_Gamepad* VirtualInputSource::Pad(uint64_t nowUs) {
@@ -177,11 +190,12 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     for (Press& press : m_script) {
         const uint64_t t = nowUs - m_startUs;
         if (press.room != 0 && t >= press.startUs &&
-            ::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p) DebugRooms::Request(std::exchange(press.room, 0));
+            ::GuestRegion::IsOtherGame(::GuestRegion::Current())) DebugRooms::Request(std::exchange(press.room, 0));
         if (t >= press.startUs && t < press.endUs) controls |= press.control;
     }
 
-    controls |= LiveControls();
+    const Live live = ReadLive();
+    controls |= live.controls;
 
     // The mouse points, the wheel turns the remote around its long axis. A script goes first.
     const Mouse::State mouse = Mouse::Read();
@@ -203,6 +217,12 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
             input.pointerVisible = true;
         }
     }
+    if (live.aimed) {
+        input.pointerX = live.x;
+        input.pointerY = live.y;
+        input.pointerVisible = true;
+    }
+    if (live.tilted) roll = live.tilt;
     // Glide to the new angle, a real hand does not jump either.
     const float seconds = static_cast<float>(std::min<uint64_t>(nowUs - m_rollUs, 100'000)) / 1e6f;
     m_rollUs = nowUs;

@@ -1981,15 +1981,17 @@ float DrawTopBar() {
     }
 
     ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, viewport->Size.y * 0.75f));
-    // The level list reads and writes MadWorld's own variables.
-    if (::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p && beginMenu("Debug")) {
+    // The level list reads and writes the variables of MadWorld or Zack & Wiki.
+    if (::GuestRegion::IsOtherGame(::GuestRegion::Current()) && beginMenu("Debug")) {
         ImGui::TextUnformatted("Jump to a level (for testing, progress in the current one is lost)");
         ImGui::Separator();
         const uint32_t current = DebugRooms::Current();
+        const bool ready = DebugRooms::Ready();
+        if (!ready) ImGui::TextUnformatted("Start or load a game first and leave the pause menu.");
         for (const DebugRooms::Room& room : DebugRooms::List()) {
             char label[64];
             std::snprintf(label, sizeof(label), "%03X  %s", room.id, room.name.c_str());
-            if (ImGui::MenuItem(label, nullptr, room.id == current)) {
+            if (ImGui::MenuItem(label, nullptr, room.id == current, ready)) {
                 DebugRooms::Request(room.id);
                 SetTopBarVisible(false);
             }

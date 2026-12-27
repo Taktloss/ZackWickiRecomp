@@ -1,10 +1,15 @@
 #include "debug_rooms.h"
 
+#include "guest_abi/guest_region.h"
+#include "guest_interrupt_context.h"
 #include "memory.h"
 #include "ppc_runtime.h"
 #include "runtime_log.h"
 
+#include <algorithm>
 #include <atomic>
+#include <cstdio>
+#include <iterator>
 
 namespace DebugRooms {
 namespace {
@@ -17,6 +22,34 @@ constexpr uint32_t kRoomTable = 0x805A3A98u;  // id, id, constructor, flags, nam
 constexpr uint32_t kRoomEntry = 20, kMaxRooms = 64;
 
 std::atomic<uint32_t> g_request{0};
+
+// Zack & Wiki (RTZP08). An id is area << 8 | number, as in the file names Stage/STG_aa_nn on the disc.
+namespace Zack {
+constexpr uint32_t kGamePointer = 0x80625534u;     // 0 until the title screen is over
+constexpr uint32_t kStepFunction = 0x0C;           // the current step is a member function pointer at +4
+constexpr uint32_t kFlags = 0x810;
+constexpr uint32_t kArea = 0x23C0, kNumber = 0x23C4; // where the next load goes
+constexpr uint32_t kSubStep = 0x23EC;
+constexpr uint32_t kPlayStep = 0x801BB578u;        // runs a stage
+constexpr uint32_t kLoadStep = 0x804BCB14u;        // member function pointer to 0x801BD58C, loads a stage
+constexpr uint32_t kSound = 0x805D4C00u;
+constexpr uint32_t kPaused = 1u << 7;              // the pause menu runs instead of the step
+constexpr uint32_t kStages[] = {
+    0x0100, 0x0101, 0x0102, 0x0103, 0x0104, 0x0105, 0x0200, 0x0201, 0x0202, 0x0204,
+    0x0205, 0x0300, 0x0301, 0x0302, 0x0305, 0x0400, 0x0401, 0x0402, 0x0403, 0x0405,
+    0x0500, 0x0600, 0x0601, 0x0602, 0x0603, 0x0605, 0x0700, 0x0701, 0x0702, 0x0703,
+    0x0800, 0x0801, 0x0900, 0x0902, 0x0903, 0x6363};
+
+uint32_t Game() { return Memory::Read32(kGamePointer); }
+
+void Call(uint32_t function, uint32_t r3, uint32_t r4 = 0) {
+    GuestInterruptCallbackContext context;
+    CpuContext* cpu = context.get();
+    cpu->gpr[3] = r3;
+    cpu->gpr[4] = r4;
+    InvokeIndirectCpu(function, cpu);
+}
+} // namespace Zack
 
 std::string Text(uint32_t address) {
     std::string text;
@@ -32,6 +65,14 @@ std::string Text(uint32_t address) {
 
 std::vector<Room> List() {
     std::vector<Room> rooms;
+    if (::GuestRegion::Current() == ::GuestRegion::Id::Rtzp08) {
+        for (const uint32_t id : Zack::kStages) {
+            char name[16];
+            std::snprintf(name, sizeof(name), "STG_%02u_%02u", id >> 8, id & 0xFFu);
+            rooms.push_back({id, name});
+        }
+        return rooms;
+    }
     for (uint32_t i = 0; i < kMaxRooms; ++i) {
         const uint32_t entry = kRoomTable + i * kRoomEntry;
         const uint32_t id = Memory::Read32(entry), name = Memory::Read32(entry + 16);
@@ -41,7 +82,20 @@ std::vector<Room> List() {
     return rooms;
 }
 
-uint32_t Current() { return Memory::Read32(kGameRoom); }
+uint32_t Current() {
+    if (::GuestRegion::Current() == ::GuestRegion::Id::Rtzp08) {
+        const uint32_t game = Zack::Game();
+        return game == 0 ? 0 : Memory::Read32(game + Zack::kArea) << 8 | (Memory::Read32(game + Zack::kNumber) & 0xFFu);
+    }
+    return Memory::Read32(kGameRoom);
+}
+
+bool Ready() {
+    if (::GuestRegion::Current() != ::GuestRegion::Id::Rtzp08) return true;
+    const uint32_t game = Zack::Game();
+    return game != 0 && Memory::Read32(game + Zack::kStepFunction) == Zack::kPlayStep &&
+           (Memory::Read32(game + Zack::kFlags) & Zack::kPaused) == 0;
+}
 
 void Request(uint32_t id) { g_request.store(id); }
 
@@ -57,6 +111,24 @@ void Service(CpuContext* cpu) {
     call.gpr[4] = id;
     call.gpr[5] = 0;
     InvokeIndirectCpu(kChangeRoom, &call);
+}
+
+// Between two frames. What the pause menu does for "back to the base" (0x801BCB64, case 2), with another stage.
+void ServiceZack() {
+    if (g_request.load() == 0 || !Ready()) return;
+    const uint32_t id = g_request.exchange(0);
+    const bool known = std::find(std::begin(Zack::kStages), std::end(Zack::kStages), id) != std::end(Zack::kStages);
+    RT_LOGF(RT_TAG_OS, "debug: stage %04X -> %04X%s\n", Current(), id, known ? "" : " ignored, no such stage");
+    if (!known) return;
+    const uint32_t game = Zack::Game();
+    Zack::Call(0x8022B268u, Zack::kSound, 1); // stop the sound groups
+    Zack::Call(0x801C07F4u, game);     // take the stage down
+    Memory::Write32(game + Zack::kArea, id >> 8);
+    Memory::Write32(game + Zack::kNumber, id & 0xFFu);
+    Zack::Call(0x801C106Cu, game);     // keep the player's progress over the load
+    Zack::Call(0x801BAE64u, game + 0x10u, game + 0x23F4u);
+    Memory::Write8(game + Zack::kSubStep, 0);
+    Zack::Call(0x801BA338u, game, Zack::kLoadStep);
 }
 
 } // namespace DebugRooms
