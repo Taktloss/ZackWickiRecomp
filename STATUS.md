@@ -1,7 +1,7 @@
 # STATUS
 
 **Meilenstein M1:** angenommen (Prüfer, 27.12.2026).
-**Meilenstein M2:** erste Abnahme abgelehnt (Blitzbild beim ersten Start), behoben, Nachprüfung läuft. M3 beginnt erst nach dem OK des Nutzers.
+**Meilenstein M2:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung). **M3** läuft, vom Nutzer freigegeben.
 
 ## M2, geprüft (selbst ausgeführt, 27.12.2026)
 - **Start:** Sicherheitshinweis, Capcom-Logo, 3D-Titel; danach auch Fernseh-Einstellungen und die Frage nach dem Speicherstand.
@@ -24,6 +24,8 @@
 | `stack.sh` suchte das Spiel nach dem Namen | beendete einen Testlauf von MadWorldRecomp; jetzt nur der eigene Prozess |
 
 ## Offen aus M2
+- Beim allerersten Start steht das Spiel vor dem Titel einmal 0,4 bis 0,7 s im Schwarzbild, weil Shader kompilieren (Shader-Vorrat in M3)
+- Bei 854 × 480 ist die rechte Pixelspalte schwarz
 - Kein Vergleich der Bilder mit Dolphin, kein Ton angehört (Läufe stumm)
 - Systemschrift fehlt. Ob das Spiel sie irgendwo sichtbar braucht, ist offen. Dolphins freie Ersatzschrift wäre möglich, Lizenz vorher prüfen
 - Sprache ist Englisch, weil die Laufzeit keine Systemsprache liefert (`SCGetLanguage`, `802D6F50`). Deutsch wäre eine Einstellung
