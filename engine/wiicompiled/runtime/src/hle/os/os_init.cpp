@@ -239,7 +239,7 @@ extern "C" void PPCMtdec_8012e594()
 {
     static std::atomic<int> logCount{0};
     if (logCount.fetch_add(1) < 4) {
-        RT_LOG(RT_TAG_OS) << "PPCMtdec called (stubbed) - Move To Decrementer" << std::endl;
+        RT_LOG(RT_TAG_OS) << "PPCMtdec: no decrementer, delivers due alarms instead" << std::endl;
     }
     // We don't simulate decrementer exceptions, so pump due alarms here instead. Capped at
     // 32, not 1: a single alarm let unrelated periodic alarms backlog and delay

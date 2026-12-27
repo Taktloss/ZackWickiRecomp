@@ -1,14 +1,14 @@
 # STATUS
 
 **Meilenstein M1:** angenommen (Prüfer, 27.12.2026).
-**Meilenstein M2:** fertig, Abnahme durch den Prüfer steht aus. M3 beginnt erst nach dem OK des Nutzers.
+**Meilenstein M2:** erste Abnahme abgelehnt (Blitzbild beim ersten Start), behoben, Nachprüfung läuft. M3 beginnt erst nach dem OK des Nutzers.
 
 ## M2, geprüft (selbst ausgeführt, 27.12.2026)
 - **Start:** Sicherheitshinweis, Capcom-Logo, 3D-Titel; danach auch Fernseh-Einstellungen und die Frage nach dem Speicherstand.
   Eingabe bisher nur A-Taste über die nachgebildete Fernbedienung (`WIICOMPILED_INPUT_SCRIPT`)
 - **Dauer:** 330 s am Titel ohne Absturz, Bild bewegt sich bis zum Schluss (Kamerafahrt durch vier Welten)
-- **Flackern:** 461 Bilder von Sekunde 3 bis 40 (Hinweis, Logo, Titel), kein Ausreißer (`tools/flicker.sh`, etwa 12 Bilder pro Sekunde, also eine
-  Stichprobe). Gegenprobe mit einem untergeschobenen schwarzen Bild schlägt an
+- **Flackern:** jedes gezeigte Bild aufgenommen (`tools/flicker.sh 22`, leerer Shader-Speicher, auch der des Grafiktreibers), ausgewertet in
+  576 Kacheln: zwei Läufe mit 880 und 871 Bildern über Hinweis, Logo und Titel, 0 Treffer. Gegenproben in `tools/tests/test_flicker_eval.py`
 - **SDK-Zuordnung** (`tools/match_sdk.py`): 345 Ersatzfunktionen der Laufzeit zugeordnet, 100 ohne Gegenstück im Spiel, 0 Widersprüche, 0 doppelte Ziele
 - **Drei Bildpuffer:** Das Spiel kopiert mitten im Bild nur zum Löschen (`8027AD2C`) und einmal am Ende das fertige Bild (`8027AC5C`).
   Gezeigt wird nur die zweite Kopie
@@ -20,6 +20,7 @@
 | Bildende wartet in `802819EC` auf einen 60-Hz-Wecker, den nichts zustellte | Spiel stand nach dem ersten Bild |
 | `GXReadDrawSync` (`802B4DB4`) las über einen Nullzeiger | Spiel hielt die Grafik für beschäftigt und zeichnete nicht |
 | Kein Boot-ROM: `__OSReadROM` meldete Fehler | Schrift-Leser wiederholte endlos; jetzt leeres ROM, das Spiel schaltet die Systemschrift ab |
+| Voreinstellung übersprang Zeichenaufrufe, deren Shader noch fehlten; dazu ein Shader-Vorrat von Mario Kart Wii | beim ersten Start ein falsches Einzelbild vor dem Titel, Sicherheitshinweis vom Ladebild verdeckt (Befund des Prüfers). Jetzt wartet das Spiel auf Shader, der Vorrat ist raus |
 | `stack.sh` suchte das Spiel nach dem Namen | beendete einen Testlauf von MadWorldRecomp; jetzt nur der eigene Prozess |
 
 ## Offen aus M2

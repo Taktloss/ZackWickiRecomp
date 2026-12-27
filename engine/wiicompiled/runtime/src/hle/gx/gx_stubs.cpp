@@ -25,6 +25,11 @@ extern "C" void GX__SetDrawSync_8016ed08(uint32_t token) {
 static uint16_t s_lastDrawSyncToken = 0;
 
 extern "C" void GX__SetDrawSync_8016e9fc(uint32_t token) {
+    static bool s_logged = false;
+    if (!s_logged) {
+        s_logged = true;
+        RT_LOG(RT_TAG_GX) << "GXSetDrawSync (stubbed): tokens count as reached at once, no interrupt" << std::endl;
+    }
     GX__SetDrawSync_8016ed08(token);
     s_lastDrawSyncToken = static_cast<uint16_t>(token);
 }

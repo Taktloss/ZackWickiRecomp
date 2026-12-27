@@ -830,6 +830,8 @@ PPC_NATIVE_OVERRIDE_VOID(801B9138, VISetPostRetraceCallback_HLE_801b9138, (CpuCo
 // -----------------------------------------------------------------------------
 extern "C" void VIGetDTVStatus_HLE_801bad38(CpuContext* ctx)
 {
+    static std::atomic_bool s_logged{false};
+    if (!s_logged.exchange(true)) RT_LOG(RT_TAG_VI) << "VIGetDTVStatus (stubbed): no component cable" << std::endl;
     ViSetR3(ctx, 0); // return 0 -> not ready / disabled
 }
 PPC_NATIVE_OVERRIDE_VOID(801BAD38, VIGetDTVStatus_HLE_801bad38, (CpuContext* ctx), (ctx));

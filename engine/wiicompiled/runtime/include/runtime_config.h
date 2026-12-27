@@ -299,7 +299,7 @@ inline void EnsureConfigFile() {
               "frame_interpolation_fps = 0\n"
               "display_mode = \"windowed\"\n"
               "graphics_api = \"auto\"\n"
-              "skip_unready_pipelines = true\n"
+              "skip_unready_pipelines = false\n"
               "vsync = false\n"
               "# Runs GX command processing on its own thread. Read once, at startup.\n"
               "gx_worker = true\n"
@@ -1105,7 +1105,8 @@ inline uint32_t FrameInterpolationFps(uint32_t fallback = 0) {
 }
 
 // Whether to skip draws whose graphics pipeline has not finished compiling yet.
-inline bool SkipUnreadyPipelines(bool fallback = true) {
+// Off by default: a skipped fade or background shows up as a flash of wrong picture.
+inline bool SkipUnreadyPipelines(bool fallback = false) {
     return Get().skipUnreadyPipelines.value_or(fallback);
 }
 

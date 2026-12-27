@@ -124,7 +124,7 @@ int g_displayMode = [] {
     }
     return static_cast<int>(AURORA_DISPLAY_MODE_WINDOWED);
 }();
-bool g_skipUnreadyPipelines = RuntimeConfigFile::SkipUnreadyPipelines(true);
+bool g_skipUnreadyPipelines = RuntimeConfigFile::SkipUnreadyPipelines();
 bool g_vsync = RuntimeConfigFile::Vsync();
 bool g_disableCopyFilter = RuntimeConfigFile::DisableCopyFilter(true);
 bool g_showFps = RuntimeConfigFile::ShowFps(true);
@@ -1783,7 +1783,7 @@ void DrawFpsOverlay(float menuHeight) {
 
 void DrawShaderCompilationStatus(float menuHeight) {
     const uint32_t queuedPipelines = aurora_get_queued_pipeline_count();
-    if (queuedPipelines == 0) {
+    if (queuedPipelines == 0 || !g_skipUnreadyPipelines) { // when drawing waits for them, nothing is missing
         return;
     }
 

@@ -209,7 +209,7 @@ Jeder endet mit einer Abnahme durch den unabhängigen Prüfer (`.claude/agents/p
 | **M0** | Untersuchung | dieser Plan freigegeben ist |
 | **M1** | Repo, Disc-Leser für alle Formate, Funktionsliste, Übersetzung | `main.dol` vollständig übersetzt und kompiliert, CPU-Tests grün, Formattest aus Abschnitt 3a bestanden, alle 4.371 Dateien entpackt und stichprobenweise gegen Dolphin verglichen |
 | **M2** | SDK-Zuordnung, Start | Sicherheitshinweis, Capcom-Logo und Titel ohne Flackern, 5 Minuten ohne Absturz |
-| **M3** | Zeiger, Ton, Speichern, Menüs, Stufensprung zum Testen im F10-Menü (Wunsch des Nutzers, 27.12.2026) | mit echter Maus bis ins erste Level, Spielstand übersteht Neustart |
+| **M3** | Zeiger, Ton, Speichern, Menüs, Stufensprung zum Testen im F10-Menü und eigener Shader-Vorrat, der vor dem Spielstart mit Fortschrittsanzeige kompiliert wird (Wünsche des Nutzers, 27.12.2026) | mit echter Maus bis ins erste Level, Spielstand übersteht Neustart |
 | **M4** | Erstes Level komplett | Schatztruhe geöffnet, alle Gesten darin mit Maus und Pad, Bild und Tempo gegen Dolphin verglichen |
 | **M5** | Ganzes Spiel | jedes Level beendet, `GESTEN.md` vollständig abgehakt, Abspann gesehen, Linux und Windows |
 | **M6** | Startmenü und Overlay | Einrichtung auf einem fremden Rechner klappt |
