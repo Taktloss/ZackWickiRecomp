@@ -1,0 +1,30 @@
+# Zack & Wiki PAL (RTZP08, Rev 0). Eingaben und Ausgaben liegen in work/ und kommen nie ins Repo.
+schema_version: 1
+workspace_root: ../..
+project:
+  id: zackwiki-rtzp08
+  display_name: "Zack & Wiki (PAL)"
+  game_id: RTZP08
+  region: P
+memory:
+  base: 0x80000000
+  size: 0x01800000
+  sda_base: 0x806E9A20
+  sda2_base: 0x806ECF40
+inputs:
+  dol:
+    path: work/disc/sys/main.dol
+    sha256: e6c041e393054df84bf3f5a737560ba22393847e4ed8178c7deea5d7dae72295
+translation:
+  function_map:
+    path: work/rtzp08/MAP.txt
+  allow_unsupported_instructions: false
+runtime:
+  native_registration_root: engine/wiicompiled/runtime/src
+  native_abi_directories: []
+output:
+  root: work/rtzp08/generated
+  functions: functions
+  runtime_config: RuntimeConfig.h
+  data_initializer: data_sections_init.cpp
+  base_manifest: base/base_manifest.json

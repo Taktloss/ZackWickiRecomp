@@ -1,0 +1,2069 @@
+# Zack & Wiki USA -> Europa: US-Adresse, EU-Adresse, Groesse, Name. Erzeugt von tools/map_us_eu.py.
+# Namen: darkuni/zak-wiki-recomp 4a1fee9 (MIT). Ohne Vermerk: nur nach Reihenfolge und Groesse zugeordnet.
+80004000 80004000    28 __check_pad3  # bestaetigt
+80004028 80004028     C __set_debug_bba  # bestaetigt
+80004034 80004034     8 __get_debug_bba  # bestaetigt
+8000403C 8000403C   16C __start  # bestaetigt
+800041A8 800041A8    90 __init_registers  # bestaetigt
+80004238 80004238    A8 __init_data  # bestaetigt
+800042E0 800042E0    24 __init_hardware  # bestaetigt
+80004304 80004304    34 __flush_cache  # bestaetigt
+80004338 80004338    50 memcpy  # bestaetigt
+80004388 80004388    B4 __fill_mem  # bestaetigt
+8000443C 8000443C    30 memset  # bestaetigt
+8000446C 8000446C    30 fn
+801E49B0 801E41B8    64 __dt__Q44nw4r3snd6detail11TaskManagerFv
+8024D778 8024D3A4    20 main  # bestaetigt
+802896A8 8028961C     8 PPCMfmsr  # bestaetigt
+802896B0 80289624     8 PPCMtmsr  # bestaetigt
+802896B8 8028962C     8 PPCMfhid0  # bestaetigt
+802896C8 8028963C     8 PPCMfl2cr  # bestaetigt
+802896D0 80289644     8 PPCMtl2cr  # bestaetigt
+802896D8 8028964C     8 PPCMtdec  # bestaetigt
+802896E8 8028965C    14 PPCHalt  # bestaetigt
+802896FC 80289670     8 PPCMtmmcr0  # bestaetigt
+80289704 80289678     8 PPCMtmmcr1  # bestaetigt
+8028970C 80289680     8 PPCMtpmc1  # bestaetigt
+80289714 80289688     8 PPCMtpmc2  # bestaetigt
+8028971C 80289690     8 PPCMtpmc3  # bestaetigt
+80289724 80289698     8 PPCMtpmc4  # bestaetigt
+8028972C 802896A0    20 PPCMffpscr  # bestaetigt
+8028974C 802896C0    28 PPCMtfpscr  # bestaetigt
+80289774 802896E8     8 PPCMfhid2  # bestaetigt
+8028977C 802896F0     8 PPCMthid2  # bestaetigt
+80289784 802896F8     8 PPCMtwpar  # bestaetigt
+8028978C 80289700    28 PPCDisableSpeculation  # bestaetigt
+802897B4 80289728     8 PPCSetFpNonIEEEMode  # bestaetigt
+802897BC 80289730    50 PPCMthid4  # bestaetigt
+8028980C 80289780    28 DBInit  # bestaetigt
+80289834 802897A8    48 __DBExceptionDestinationAux
+8028987C 802897F0    10 __DBExceptionDestination  # bestaetigt
+8028988C 80289800    18 __DBIsExceptionMarked  # bestaetigt
+802898A4 80289818    50 DBPrintf  # bestaetigt
+802898F4 80289868   128 __OSFPRInit  # bestaetigt
+80289A1C 80289990    6C __OSGetIOSRev  # bestaetigt
+80289A88 802899FC   270 OSGetConsoleType  # bestaetigt
+80289CF8 80289C6C   1DC ClearArena  # bestaetigt
+80289ED4 80289E48   1E4 ClearMEM2Arena  # bestaetigt
+8028A0B8 8028A02C    3C InquiryCallback  # bestaetigt
+8028A0F4 8028A068   290 ReportOSInfo  # bestaetigt
+8028A384 8028A2F8   404 OSInit  # bestaetigt
+8028A788 8028A6FC   280 OSExceptionInit  # bestaetigt
+8028AA08 8028A97C    24 __OSDBIntegrator  # bestaetigt
+8028AA30 8028A9A4    14 __OSSetExceptionHandler  # bestaetigt
+8028AA44 8028A9B8    10 __OSGetExceptionHandler  # bestaetigt
+8028AA54 8028A9C8    9C OSExceptionVector  # bestaetigt
+8028AAF0 8028AA64    58 OSDefaultExceptionHandler  # bestaetigt
+8028AB48 8028AABC    54 __OSPSInit  # bestaetigt
+8028AB9C 8028AB10    10 __OSGetDIConfig
+8028ABAC 8028AB20    10 OSRegisterVersion  # bestaetigt
+8028ABBC 8028AB30    4C OSGetAppGamename
+8028AC08 8028AB7C    20 OSGetAppType
+8028AC28 8028AB9C    58 __OSInitAlarm  # bestaetigt
+8028AC80 8028ABF4    10 OSCreateAlarm
+8028AC90 8028AC04   250 InsertAlarm  # bestaetigt
+8028AEE0 8028AE54    70 OSSetAlarm
+8028AF50 8028AEC4    84 OSSetPeriodicAlarm
+8028AFD4 8028AF48   118 OSCancelAlarm
+8028B0EC 8028B060   22C DecrementerExceptionCallback  # bestaetigt
+8028B318 8028B28C    50 DecrementerExceptionHandler  # bestaetigt
+8028B368 8028B2DC    8C OnReset
+8028B3F4 8028B368     8 OSSetAlarmUserData
+8028B3FC 8028B370     8 OSGetAlarmUserData
+8028B404 8028B378    AC DLInsert
+8028B4B0 8028B424    F8 OSAllocFromHeap
+8028B5A8 8028B51C    78 OSFreeToHeap
+8028B620 8028B594     8 OSGetMEM1ArenaHi  # bestaetigt
+8028B628 8028B59C     8 OSGetMEM2ArenaHi  # bestaetigt
+8028B630 8028B5A4     8 OSGetArenaHi  # bestaetigt
+8028B638 8028B5AC     8 OSGetMEM1ArenaLo  # bestaetigt
+8028B640 8028B5B4     8 OSGetMEM2ArenaLo  # bestaetigt
+8028B648 8028B5BC     8 OSGetArenaLo  # bestaetigt
+8028B650 8028B5C4     8 OSSetMEM1ArenaHi  # bestaetigt
+8028B658 8028B5CC     8 OSSetMEM2ArenaHi  # bestaetigt
+8028B660 8028B5D4     8 OSSetArenaHi
+8028B668 8028B5DC     8 OSSetMEM1ArenaLo  # bestaetigt
+8028B670 8028B5E4     8 OSSetMEM2ArenaLo  # bestaetigt
+8028B678 8028B5EC     8 OSSetArenaLo
+8028B680 8028B5F4    34 OSAllocFromMEM1ArenaLo
+8028B6F4 8028B668   220 __AIClockInit  # bestaetigt
+8028B914 8028B888   1C8 __OSInitAudioSystem  # bestaetigt
+8028BADC 8028BA50    CC __OSStopAudioSystem
+8028BBA8 8028BB1C    14 DCEnable  # bestaetigt
+8028BBBC 8028BB30    2C DCInvalidateRange  # bestaetigt
+8028BBE8 8028BB5C    30 DCFlushRange  # bestaetigt
+8028BC18 8028BB8C    30 DCStoreRange
+8028BC48 8028BBBC    2C DCFlushRangeNoSync  # bestaetigt
+8028BC74 8028BBE8    2C DCStoreRangeNoSync
+8028BCA0 8028BC14    2C DCZeroRange  # bestaetigt
+8028BCF8 8028BC6C    34 ICInvalidateRange  # bestaetigt
+8028BD2C 8028BCA0    10 ICFlashInvalidate  # bestaetigt
+8028BD3C 8028BCB0    14 ICEnable  # bestaetigt
+8028BD50 8028BCC4    CC __LCEnable
+8028BE1C 8028BD90    38 LCEnable
+8028BE54 8028BDC8    28 LCDisable
+8028BE7C 8028BDF0    24 LCLoadBlocks
+8028BEA0 8028BE14    24 LCStoreBlocks
+8028BEC4 8028BE38    A0 LCStoreData
+8028BF64 8028BED8     C LCQueueLength
+8028BF70 8028BEE4    14 LCQueueWait
+8028BF84 8028BEF8   148 DMAErrorHandler  # bestaetigt
+8028C0CC 8028C040   138 __OSCacheInit  # bestaetigt
+8028C204 8028C178   124 __OSLoadFPUContext  # bestaetigt
+8028C328 8028C29C   128 __OSSaveFPUContext  # bestaetigt
+8028C450 8028C3C4     8 OSSaveFPUContext  # bestaetigt
+8028C458 8028C3CC    5C OSSetCurrentContext  # bestaetigt
+8028C4B4 8028C428     C OSGetCurrentContext
+8028C4C0 8028C434    80 OSSaveContext
+8028C540 8028C4B4    D8 OSLoadContext  # bestaetigt
+8028C618 8028C58C     8 OSGetStackPointer  # bestaetigt
+8028C620 8028C594    30 OSSwitchFiber
+8028C650 8028C5C4    30 OSSwitchFiberEx
+8028C680 8028C5F4    24 OSClearContext  # bestaetigt
+8028C6A4 8028C618    BC OSInitContext
+8028C760 8028C6D4   260 OSDumpContext  # bestaetigt
+8028C9C0 8028C934    84 OSSwitchFPUContext  # bestaetigt
+8028CA44 8028C9B8    48 __OSContextInit  # bestaetigt
+8028CA8C 8028CA00    8C OSReport  # bestaetigt
+8028CB1C 8028CA90   12C OSPanic  # bestaetigt
+8028CC48 8028CBBC   288 OSSetErrorHandler  # bestaetigt
+8028CED0 8028CE44   2F0 __OSUnhandledException  # bestaetigt
+8028D388 8028D2FC    24 __OSGetExecParams  # bestaetigt
+8028F440 8028F3B4    80 OSSetFontEncode
+8028F4C0 8028F434   300 ReadFont
+8028F7C0 8028F734   128 OSLoadFont
+8028F8E8 8028F85C    FC ParseStringS
+8028F9E4 8028F958   1BC ParseStringW
+8028FBA0 8028FB14   290 OSGetFontTexel
+8028FEE8 8028FE5C    14 OSDisableInterrupts  # bestaetigt
+8028FEFC 8028FE70    14 OSEnableInterrupts  # bestaetigt
+8028FF10 8028FE84    24 OSRestoreInterrupts  # bestaetigt
+8028FF34 8028FEA8    14 __OSSetInterruptHandler  # bestaetigt
+8028FF48 8028FEBC    10 __OSGetInterruptHandler
+8028FF58 8028FECC    C4 __OSInterruptInit  # bestaetigt
+8029001C 8028FF90   25C SetInterruptMask  # bestaetigt
+80290278 802901EC    80 __OSMaskInterrupts  # bestaetigt
+802902F8 8029026C    80 __OSUnmaskInterrupts  # bestaetigt
+80290378 802902EC   2A4 __OSDispatchInterrupt
+8029061C 80290590    50 ExternalInterruptHandler  # bestaetigt
+8029066C 802905E0    18 __OSModuleInit  # bestaetigt
+80290684 802905F8    60 OSInitMessageQueue
+802906E4 80290658    C8 OSSendMessage
+802907AC 80290720    DC OSReceiveMessage
+80290888 802907FC    D0 OSJamMessage
+80290964 802908D8     C OSGetPhysicalMem2Size
+80290970 802908E4     C OSGetConsoleSimulatedMem1Size  # bestaetigt
+8029097C 802908F0     C OSGetConsoleSimulatedMem2Size  # bestaetigt
+80290988 802908FC    3C OnShutdown
+802909C4 80290938    48 MEMIntrruptHandler  # bestaetigt
+80290F04 80290E78    50 ConfigMEM_ES1_0
+80290F54 80290EC8    18 RealMode
+80290F6C 80290EE0   150 BATConfig  # bestaetigt
+802910BC 80291030    B0 __OSInitMemoryProtection  # bestaetigt
+8029116C 802910E0    38 OSInitMutex
+802911A4 80291118    DC OSLockMutex
+80291280 802911F4    C8 OSUnlockMutex
+80291348 802912BC    6C __OSUnlockAllMutex
+80291428 8029139C    88 OSRegisterShutdownFunction  # bestaetigt
+80291A80 802919F4    30 OSGetResetCode  # bestaetigt
+80291AB0 80291A24    1C OSResetSystem  # bestaetigt
+80291ACC 80291A40   138 WriteSramCallback
+80291C04 80291B78   200 __OSInitSram  # bestaetigt
+80291E04 80291D78   2E0 UnlockSram  # bestaetigt
+802920E4 80292058    10 __OSSyncSram
+802920F4 80292068   124 __OSReadROM
+80292218 8029218C    78 OSGetWirelessID
+80292290 80292204    9C OSSetWirelessID
+8029232C 802922A0   11C __OSGetRTCFlags
+80292448 802923BC   110 __OSClearRTCFlags
+802926B4 80292628    20 SystemCallVector
+802926D4 80292648    60 __OSInitSystemCall  # bestaetigt
+80292738 802926AC   284 __OSThreadInit  # bestaetigt
+802929BC 80292930    10 OSInitThreadQueue  # bestaetigt
+802929CC 80292940     C OSGetCurrentThread
+802929D8 8029294C    3C OSDisableScheduler  # bestaetigt
+80292A14 80292988    3C OSEnableScheduler  # bestaetigt
+80292A50 802929C4    68 UnsetRun
+80292AB8 80292A2C    3C __OSGetEffectivePriority
+80292AF4 80292A68   1B4 SetEffectivePriority
+80292CA8 80292C1C    50 __OSPromoteThread
+80292CF8 80292C6C   228 SelectThread  # bestaetigt
+80292F20 80292E94    18 __OSReschedule  # bestaetigt
+80292F38 80292EAC    3C OSYieldThread
+80292F74 80292EE8   26C OSCreateThread
+802931E0 80293154    E4 OSExitThread
+802932C4 80293238   1D8 OSCancelThread
+8029349C 80293410   140 OSJoinThread
+802935DC 80293550   298 OSResumeThread
+80293874 802937E8   194 OSSuspendThread
+80293A08 8029397C    EC OSSleepThread  # bestaetigt
+80293BE8 80293B5C    18 OSGetTime  # bestaetigt
+80293C00 80293B74     8 OSGetTick  # bestaetigt
+80293C08 80293B7C    64 __OSGetSystemTime  # bestaetigt
+80293C6C 80293BE0    58 __OSTimeToSystemTime
+80293CC4 80293C38   170 GetDates
+80293E34 80293DA8   1C8 OSTicksToCalendarTime
+80293FFC 80293F70   110 OSUTF8to32
+8029410C 80294080    70 OSUTF16to32
+8029417C 802940F0    78 OSUTF32toANSI
+802941F4 80294168    40 OSUTF32toSJIS
+80294234 802941A8     8 __OSGetIPCBufferHi
+8029423C 802941B0     8 __OSGetIPCBufferLo
+80294244 802941B8    18 __OSInitIPCBuffer  # bestaetigt
+802943D4 80294348   118 __OSInitSTM  # bestaetigt
+802944EC 80294460    78 __OSShutdownToSBY
+80294564 802944D8    70 __OSHotReset
+802945D4 80294548    F8 __OSSetVIForceDimming
+802946CC 80294640    78 __OSUnRegisterStateEvent
+80294754 802946C8     4 __OSDefaultResetCallback  # bestaetigt
+80294758 802946CC     4 __OSDefaultPowerCallback  # bestaetigt
+8029475C 802946D0   150 __OSStateEventHandler  # bestaetigt
+802948AC 80294820     C PlayRecordAlarmCallback
+802948B8 8029482C   4B0 PlayRecordCallback  # bestaetigt
+80294D68 80294CDC    54 __OSStartPlayRecord  # bestaetigt
+80294DBC 80294D30   1E8 __OSStopPlayRecord
+80294FA4 80294F18    E4 __OSWriteStateFlags
+80295088 80294FFC   128 __OSReadStateFlags
+802951B0 80295124    A4 __OSInitNet  # bestaetigt
+80295254 802951C8    B8 NWC24iPrepareShutdown  # bestaetigt
+8029530C 80295280    E4 NWC24iSynchronizeRtcCounter  # bestaetigt
+802953F0 80295364   100 NWC24SuspendScheduler  # bestaetigt
+80295A34 802959A8    20 __init_user  # bestaetigt
+80295A54 802959C8    48 __init_cpp  # bestaetigt
+80295A9C 80295A10    4C exit  # bestaetigt
+80295AE8 80295ABC    2C PSMTXIdentity
+80295B14 80295AE8    34 PSMTXCopy
+80295B48 80295B1C    CC PSMTXConcat
+80295C14 80295BE8   198 PSMTXConcatArray
+80295DFC 80295DD0    F8 PSMTXInverse
+80295EF4 80295EC8    C8 PSMTXInvXpose
+80295FBC 80295F90    7C PSMTXRotRad
+80296038 8029600C    B0 PSMTXRotTrig
+802960E8 802960BC    B0 __PSMTXRotAxisRadInternal
+80296198 8029616C    7C PSMTXRotAxisRad
+80296214 802961E8    34 PSMTXTrans
+80296248 8029621C    4C PSMTXTransApply
+80296294 80296268    28 PSMTXScale
+802962BC 80296290    58 PSMTXScaleApply
+80296314 802962E8    A4 PSMTXQuat
+802963B8 8029638C   174 C_MTXLookAt
+8029652C 80296500    A4 C_MTXLightFrustum
+802965D0 802965A4    F8 C_MTXLightPerspective
+802966C8 8029669C    88 C_MTXLightOrtho
+80296750 80296724    54 PSMTXMultVec
+802967F8 802967CC    9C C_MTXFrustum
+80296894 80296868    EC C_MTXPerspective
+80296980 80296954    98 C_MTXOrtho
+80296A4C 80296A20    24 PSVECAdd
+80297068 8029703C    30 __DVDFSInit  # bestaetigt
+80297098 8029706C   308 DVDConvertPathToEntrynum
+802973A0 80297374    68 DVDFastOpen
+8029742C 80297400    D0 DVDReadAsyncPrio
+802974FC 802974D0    18 cbForReadAsync
+802975CC 802975A0    E0 DVDInit  # bestaetigt
+8029AFE0 8029AFB4    D8 DVDInquiryAsync  # bestaetigt
+8029B9FC 8029B9D0    38 __DVDClearWaitingQueue  # bestaetigt
+8029C04C 8029C020    B4 __DVDShowFatalMessage  # bestaetigt
+8029C100 8029C0D4    5C DVDSetAutoFatalMessaging  # bestaetigt
+8029C2FC 8029C2D0   264 DVDLowInit  # bestaetigt
+8029D9F8 8029D9CC     8 DVDLowUnmaskStatusInterrupts  # bestaetigt
+8029DA00 8029D9D4     8 DVDLowMaskCoverInterrupt  # bestaetigt
+8029DD08 8029DCDC   810 __VIRetraceHandler
+8029E518 8029E4EC    44 VISetPreRetraceCallback
+8029E55C 8029E530    44 VISetPostRetraceCallback
+8029E5A0 8029E574   108 getTiming
+8029E6A8 8029E67C   210 __VIInit
+8029E8B8 8029E88C   548 VIInit
+8029EE00 8029EDD4    54 VIWaitForRetrace
+8029EE54 8029EE28   2B8 setFbbRegs
+8029F10C 8029F0E0   190 setVerticalRegs
+8029F29C 8029F270   794 VIConfigure
+8029FA30 8029FA04   354 VIConfigurePan
+8029FD84 8029FD58   114 VIFlush
+8029FE98 8029FE6C    6C VISetNextFrameBuffer
+802A0020 8029FFF4    90 VIGetCurrentLine
+802A00B0 802A0084    60 VIGetTvFormat  # bestaetigt
+802A0110 802A00E4    60 VIGetScanMode
+802A0170 802A0144    3C VIGetDTVStatus
+802A01AC 802A0180   234 __VIDisplayPositionToXY
+802A03E0 802A03B4    54 VIEnableDimming
+802A0434 802A0408   104 VISetTimeToDimming
+802A0538 802A050C    10 __VIResetRFIdle
+802A0548 802A051C    98 WaitMicroTime
+802A05E0 802A05B4   3B4 sendSlaveAddr
+802A0994 802A0968   5D0 __VISendI2CData
+802A0F64 802A0F38    A4 __VISetYUVSEL
+802A1008 802A0FDC    40 __VISetFilter4EURGB60
+802A1048 802A101C    58 __VISetCGMS
+802A10A0 802A1074    64 __VISetWSS
+802A1104 802A10D8    6C __VISetClosedCaption
+802A1170 802A1144   D88 __VISetMacrovision
+802A1EF8 802A1ECC   194 __VISetGammaImm
+802A208C 802A2060    18 __VISetGamma
+802A20A4 802A2078    5C __VISetTrapFilter
+802A2D68 802A2D3C    5C __PADDisableRecalibration
+802A2DC4 802A2D98    44 AIRegisterDMACallback
+802A2E08 802A2DDC    7C AIInitDMA
+802A2E84 802A2E58    14 AIStartDMA
+802A2E98 802A2E6C    14 AIStopDMA
+802A2EAC 802A2E80    10 AIGetDMABytesLeft
+802A2EDC 802A2E98   180 AIInit
+802A305C 802A3018    A8 __AIDHandler
+802A3104 802A30C0    64 __AICallbackStackSwitch
+802A3168 802A3124   1C4 __AI_SRC_INIT
+802A332C 802A32E8    54 AXInit
+802A4F44 802A4F00    54 __AXDSPResumeCallback
+802A4FAC 802A4F68    F0 __AXOutInitDSP
+802A509C 802A5058   1F8 __AXOutInit
+802A6128 802A60E4    30 __AXVPBInit
+802A6158 802A6114   288 __AXVPBInitCommon
+802A6F04 802A6EC0   518 AXFXReverbHiExpCallback
+802A741C 802A73D8   174 __AllocDelayLine
+802A7590 802A754C   124 __BzeroDelayLines
+802A76B4 802A7670   114 __FreeDelayLine
+802A77C8 802A7784   324 __InitParams
+802B1388 802B135C     8 __DVDLowTestAlarm
+802B1390 802B1364    10 DSPCheckMailToDSP
+802B13A0 802B1374    10 DSPCheckMailFromDSP
+802B13B0 802B1384    14 DSPReadMailFromDSP
+802B13C4 802B1398    14 DSPSendMailToDSP
+802B13D8 802B13AC    C0 DSPInit
+802B1498 802B146C     8 DSPCheckInit
+802B14A0 802B1474    70 DSPAddTask
+802B1550 802B1524    BC DSPAssertTask
+802B160C 802B15E0    50 __DSP_debug_printf
+802B165C 802B1630   434 __DSPHandler
+802B1A90 802B1A64   1A4 __DSP_exec_task
+802B1C34 802B1C08   18C __DSP_boot_task
+802B1DC0 802B1D94    9C __DSP_insert_task
+802B1E5C 802B1E30    94 __DSP_remove_task
+802B1EF0 802B1EC4    F4 __GXDefaultTexRegionCallback
+802B1FE4 802B1FB8    24 __GXDefaultTlutRegionCallback
+802B2008 802B1FDC   16C __GXShutdown
+802B2174 802B2148   130 __GXInitRevisionBits  # bestaetigt
+802B22A4 802B2278   504 GXInit  # bestaetigt
+802B27A8 802B277C   910 __GXInitGX  # bestaetigt
+802B30B8 802B308C   160 GXCPInterruptHandler
+802B3218 802B31EC    8C GXInitFifoBase  # bestaetigt
+802B32A4 802B3278    F8 CPGPLinkCheck
+802B339C 802B3370   1E0 GXSetCPUFifo  # bestaetigt
+802B357C 802B3550   290 GXSetGPFifo  # bestaetigt
+802B3814 802B37E8    44 GXSetBreakPtCallback
+802B3858 802B382C    7C __GXFifoInit  # bestaetigt
+802B4988 802B495C    8C GXSetMisc  # bestaetigt
+802B4D2C 802B4D00    B4 GXSetDrawSync
+802B4DE0 802B4DC0    C0 GXDrawDone
+802B4EC4 802B4EA4    10 GXPokeAlphaMode
+802B4ED4 802B4EB4    18 GXPokeAlphaRead
+802B4EEC 802B4ECC    14 GXPokeAlphaUpdate
+802B4F00 802B4EE0    5C GXPokeBlendMode
+802B4F5C 802B4F3C    14 GXPokeColorUpdate
+802B4F70 802B4F50    18 GXPokeDstAlpha
+802B4F88 802B4F68    14 GXPokeDither
+802B4F9C 802B4F7C    1C GXPokeZMode
+802B4FB8 802B4F98    44 GXSetDrawSyncCallback
+802B4FFC 802B4FDC    84 GXTokenInterruptHandler
+802B5080 802B5060    44 GXSetDrawDoneCallback
+802B50C4 802B50A4    80 GXFinishInterruptHandler
+802B5144 802B5124    64 __GXPEInit  # bestaetigt
+802B51A8 802B5188   278 __GXSetDirtyState
+802B5420 802B5400   14C GXBegin
+802B556C 802B554C    D8 __GXSendFlushPrim
+802B5644 802B5624    34 GXSetLineWidth
+802B5678 802B5658    34 GXSetPointSize
+802B56AC 802B568C    3C GXEnableTexOffsets
+802B56E8 802B56C8    28 GXSetCullMode
+802B5710 802B56F0    34 GXSetCoPlanar
+802B594C 802B592C   230 GXGetYScaleFactor
+802B5B7C 802B5B5C    CC GXSetDispCopyYScale
+802B5C48 802B5C28    78 GXSetCopyClear
+802B5CC0 802B5CA0   1E4 GXSetCopyFilter
+802B5EA4 802B5E84    14 GXSetDispCopyGamma
+802B5EB8 802B5E98   13C GXCopyDisp
+802B5FF4 802B5FD4   158 GXCopyTex
+802B614C 802B612C    38 GXClearBoundingBox
+802B6184 802B6164    1C GXInitLightAttn
+802B61A0 802B6180    10 GXInitLightAttnA
+802B61B0 802B6190    10 GXInitLightAttnK
+802B61C0 802B61A0   188 GXInitLightSpot
+802B6348 802B6328    D0 GXInitLightDistAttn
+802B6418 802B63F8    10 GXInitLightPos
+802B6428 802B6408    1C GXGetLightPos
+802B6444 802B6424    1C GXInitLightDir
+802B6460 802B6440    28 GXGetLightDir
+802B6488 802B6468   10C GXInitSpecularDir
+802B6594 802B6574     C GXInitLightColor
+802B65AC 802B658C    7C GXLoadLightObjImm
+802B6628 802B6608    D8 GXSetChanAmbColor
+802B6700 802B66E0    D8 GXSetChanMatColor
+802B67D8 802B67B8    24 GXSetNumChans
+802B67FC 802B67DC    A4 GXSetChanCtrl
+802B68A0 802B6880   124 GXGetTexBufferSize
+802B69C4 802B69A4    C0 __GetImageTileCount
+802B6A84 802B6A64   20C GXInitTexObj
+802B6C90 802B6C70    48 GXInitTexObjCI
+802B6CD8 802B6CB8   104 GXInitTexObjLOD
+802B6DDC 802B6DBC    14 GXInitTexObjWrapMode
+802B6DF0 802B6DD0     8 GXInitTexObjTlut
+802B7220 802B7200    B4 GXInitTexCacheRegion  # bestaetigt
+802B72D4 802B72B4    20 GXInitTlutRegion  # bestaetigt
+802B7364 802B7344    90 __SetSURegs
+802B73F4 802B73D4   168 __GXSetSUTexRegs
+802B755C 802B753C   354 __GXSetTmemConfig  # bestaetigt
+802B78B0 802B7890    68 GXSetTevIndirect
+802B7918 802B78F8   154 GXSetIndTexMtx
+802B7A6C 802B7A4C   104 GXSetIndTexCoordScale
+802B7B70 802B7B50    CC GXSetIndTexOrder
+802B7C3C 802B7C1C    20 GXSetNumIndStages
+802B7C5C 802B7C3C    48 GXSetTevDirect
+802B7CA8 802B7C88    30 __GXSetIndirectMask  # bestaetigt
+802B7CD8 802B7CB8    24 __GXFlushTextureState  # bestaetigt
+802B7CFC 802B7CDC    94 GXSetTevOp
+802B7D90 802B7D70    40 GXSetTevColorIn
+802B7DD0 802B7DB0    40 GXSetTevAlphaIn
+802B7E10 802B7DF0    58 GXSetTevColorOp
+802B7E68 802B7E48    58 GXSetTevAlphaOp
+802B7EC0 802B7EA0    60 GXSetTevColor
+802B7F20 802B7F00    64 GXSetTevColorS10
+802B7F84 802B7F64    5C GXSetTevKColor
+802B7FE0 802B7FC0    50 GXSetTevKColorSel
+802B8030 802B8010    50 GXSetTevKAlphaSel
+802B8080 802B8060    3C GXSetTevSwapMode
+802B80BC 802B809C    7C GXSetTevSwapModeTable
+802B8138 802B8118    38 GXSetAlphaCompare
+802B8170 802B8150    8C GXSetZTexture
+802B81FC 802B81DC   15C GXSetTevOrder
+802B8358 802B8338    24 GXSetNumTevStages
+802B837C 802B835C   22C GXSetFog
+802B85A8 802B8588   160 GXInitFogAdjTable
+802B8708 802B86E8   124 GXSetFogRangeAdj
+802B882C 802B880C    50 GXSetBlendMode
+802B887C 802B885C    2C GXSetColorUpdate
+802B88A8 802B8888    2C GXSetAlphaUpdate
+802B88D4 802B88B4    34 GXSetZMode
+802B8908 802B88E8    30 GXSetZCompLoc
+802B8938 802B8918    A8 GXSetPixelFmt
+802B89E0 802B89C0    2C GXSetDither
+802B8A0C 802B89EC    30 GXSetDstAlpha
+802B8A3C 802B8A1C    34 GXSetFieldMask
+802B8A70 802B8A50    70 GXSetFieldMode
+802B8AE0 802B8AC0    74 GXCallDisplayList
+802B8B54 802B8B34    44 __GXSetProjection
+802B8B98 802B8B78    64 GXSetProjection
+802B8BFC 802B8BDC    4C GXSetProjectionv
+802B8C48 802B8C28    40 GXGetProjectionv
+802B8C88 802B8C68    50 GXLoadPosMtxImm
+802B8CD8 802B8CB8    2C GXLoadPosMtxIndx
+802B8D04 802B8CE4    58 GXLoadNrmMtxImm
+802B8D5C 802B8D3C    34 GXLoadNrmMtxIndx3x3
+802B8D90 802B8D70    20 GXSetCurrentMtx
+802B8DB0 802B8D90    B4 GXLoadTexMtxImm
+802B8E64 802B8E44    90 __GXSetViewport
+802B8EF4 802B8ED4    3C GXSetViewportJitter
+802B8F30 802B8F10    2C GXSetViewport
+802B8FE4 802B8FC4    3C GXSetScissorBoxOffset
+802B9020 802B9000    28 GXSetClipMode
+802B9048 802B9028    88 __GXSetMatrixIndex
+802B90D0 802B90B0   82C GXSetGPMetric
+802B98FC 802B98DC    10 GXClearGPMetric
+802B990C 802B98EC    1C strlen  # bestaetigt
+802B9928 802B9908    C8 __va_arg  # bestaetigt
+802B99F0 802B99D0    18 __register_global_object  # bestaetigt
+802B9A08 802B99E8    48 __destroy_global_chain  # bestaetigt
+802B9CAC 802B9C8C   104 __construct_new_array
+802B9DB0 802B9D90    BC dtor
+802B9E6C 802B9E4C    F8 __construct_array
+802B9F64 802B9F44    78 __destroy_arr
+802B9FDC 802B9FBC    30 __ptmf_test
+802BA034 802BA014    5C __cvt_fp2unsigned
+802BA090 802BA070    4C __save_fpr  # bestaetigt
+802BA0DC 802BA0BC    4C __restore_fpr  # bestaetigt
+802BA128 802BA108    4C __save_gpr  # bestaetigt
+802BA174 802BA154    4C __restore_gpr  # bestaetigt
+802BA1C0 802BA1A0    EC __div2u  # bestaetigt
+802BA2AC 802BA28C   138 __div2i
+802BA3E4 802BA3C4    E4 __mod2u  # bestaetigt
+802BA4C8 802BA4A8   10C __mod2i
+802BA5D4 802BA5B4    24 __shl2i
+802BA6A0 802BA74C    3C __init_cpp_exceptions  # bestaetigt
+802BA6DC 802BA788    34 __fini_cpp_exceptions  # bestaetigt
+802BA710 802BA7BC    34 __register_fragment  # bestaetigt
+802BA744 802BA7F0    30 __unregister_fragment  # bestaetigt
+802BC05C 802BC108   150 Block_link
+802BC1AC 802BC258    A8 SubBlock_merge_next
+802BC89C 802BC948   1EC deallocate_from_fixed_pools
+802BCA88 802BCB34   130 free
+802BCC78 802BCD24    A4 __close_all  # bestaetigt
+802BCD1C 802BCDC8    6C __flush_all
+802BCD88 802BCE34    DC __ull2dec
+802BCE64 802BCF10   288 __timesdec
+802BD0EC 802BD198    EC __str2dec
+802BD1D8 802BD284   36C __two_exp
+802BD544 802BD5F0   164 __num2dec_internal
+802BD6A8 802BD754   1A0 __num2dec
+802BD858 802BD904    28 __prep_buffer  # bestaetigt
+802BD880 802BD92C    B8 __flush_buffer  # bestaetigt
+802BD938 802BD9E4   308 __fwrite  # bestaetigt
+802BDC40 802BDCEC    BC fclose
+802BDCFC 802BDDA8   134 fflush
+802BDEDC 802BDF88   1C4 _fseek  # bestaetigt
+802BE108 802BE1B4    B8 wcstombs  # bestaetigt
+802BE1C0 802BE26C    CC memmove  # bestaetigt
+802BE28C 802BE338    2C memchr  # bestaetigt
+802BE2B8 802BE364    2C __memrchr  # bestaetigt
+802BE698 802BE744    10 __stdio_atexit  # bestaetigt
+802BE6A8 802BE754   5FC parse_format  # bestaetigt
+802BECA4 802BED50   228 long2str  # bestaetigt
+802BEECC 802BEF78   2A0 longlong2str  # bestaetigt
+802BF16C 802BF218   3C8 double2hex  # bestaetigt
+802BF65C 802BF708   7D0 float2str  # bestaetigt
+802BFE2C 802BFED8   85C __pformatter  # bestaetigt
+802C0688 802C0734    58 __FileWrite  # bestaetigt
+802C06E0 802C078C    6C __StringWrite
+802C074C 802C07F8    78 vprintf  # bestaetigt
+802C0844 802C08F0    D8 snprintf
+802C091C 802C09C8    D0 sprintf
+802C09EC 802C0A98    20 rand
+802C0ABC 802C0B68    C0 strcpy  # bestaetigt
+802C0B7C 802C0C28    44 strncpy
+802C0BC0 802C0C6C    2C strcat
+802C0BEC 802C0C98   11C strcmp
+802C0D08 802C0DB4    40 strncmp
+802C0D48 802C0DF4    30 strchr  # bestaetigt
+802C0E0C 802C0EB8    84 fwide  # bestaetigt
+802C209C 802C2148   848 __ieee754_pow
+802C28E4 802C2990   398 __ieee754_rem_pio2
+802C2C7C 802C2D28   110 __kernel_cos
+802C2D8C 802C2E38  170C __kernel_rem_pio2
+802C4498 802C4544    C0 __kernel_sin
+802C4558 802C4604   258 __kernel_tan
+802C47B0 802C485C   240 atan
+802C49F0 802C4A9C   140 ceil
+802C4B30 802C4BDC    2C copysign
+802C4B5C 802C4C08    D4 cos
+802C4C30 802C4CDC   144 floor
+802C4D74 802C4E20    88 frexp
+802C4DFC 802C4EA8   16C ldexp
+802C4F68 802C5014    FC modf
+802C5064 802C5110    D8 sin
+802C513C 802C51E8    78 tan
+802C5490 802C553C    F0 SetExiInterruptMask  # bestaetigt
+802C5580 802C562C   27C EXIImm  # bestaetigt
+802C57FC 802C58A8    A4 EXIImmEx
+802C58A0 802C594C    F8 EXIDma  # bestaetigt
+802C5998 802C5A44   27C EXISync  # bestaetigt
+802C5C14 802C5CC0    84 EXISetExiCallback
+802C5C98 802C5D44   180 __EXIProbe  # bestaetigt
+802C5E18 802C5EC4   118 EXIAttach
+802C5F30 802C5FDC    B8 EXIDetach
+802C5FE8 802C6094   130 EXISelect  # bestaetigt
+802C6118 802C61C4   100 EXIDeselect  # bestaetigt
+802C6218 802C62C4    B8 EXIIntrruptHandler  # bestaetigt
+802C62D0 802C637C   218 TCIntrruptHandler  # bestaetigt
+802C64E8 802C6594    D0 EXTIntrruptHandler  # bestaetigt
+802C65B8 802C6664   1C4 EXIInit  # bestaetigt
+802C677C 802C6828    FC EXILock  # bestaetigt
+802C6878 802C6924    D8 EXIUnlock  # bestaetigt
+802C6950 802C69FC    28 UnlockedHandler  # bestaetigt
+802C6978 802C6A24   3AC EXIGetID  # bestaetigt
+802C6D24 802C6DD0   178 ProbeBarnacle
+802C6E9C 802C6F48   1BC __OSEnableBarnacle  # bestaetigt
+802C7058 802C7104   18C EXIWriteReg
+802C71E4 802C7290   2F4 CompleteTransfer
+802C74D8 802C7584   3EC SIInterruptHandler  # bestaetigt
+802C78C4 802C7970    C0 SIInit  # bestaetigt
+802C7984 802C7A30   1B0 __SITransfer
+802C7B48 802C7BF4    5C SISetXY  # bestaetigt
+802C7DBC 802C7E68    8C AlarmHandler
+802C7E48 802C7EF4   16C SITransfer  # bestaetigt
+802C7FB4 802C8060   2B0 GetTypeCallback  # bestaetigt
+802C8264 802C8310   1B4 SIGetType  # bestaetigt
+802C8528 802C85D4    D8 SISetSamplingRate  # bestaetigt
+802C8600 802C86AC     8 SIRefreshSamplingRate
+802C8608 802C86B4    F8 TRKNubMainLoop  # bestaetigt
+802C8700 802C87AC    24 TRKDestructEvent  # bestaetigt
+802C8724 802C87D0    18 TRKConstructEvent
+802C873C 802C87E8    E0 TRKPostEvent
+802C881C 802C88C8    B4 TRKGetNextEvent  # bestaetigt
+802C88D0 802C897C    58 TRKInitializeEventQueue  # bestaetigt
+802C8928 802C89D4    28 TRKNubWelcome  # bestaetigt
+802C8950 802C89FC    24 TRKTerminateNub  # bestaetigt
+802C8974 802C8A20   138 TRKInitializeNub  # bestaetigt
+802C8AAC 802C8B58    2C TRKMessageSend
+802C8AD8 802C8B84    F0 TRKReadBuffer_ui32
+802C8BC8 802C8C74    98 TRKReadBuffer_ui8
+802C8C60 802C8D0C    E8 TRKReadBuffer1_ui64
+802C8D48 802C8DF4    FC TRKAppendBuffer_ui32
+802C8E44 802C8EF0    68 TRKAppendBuffer_ui8
+802C8EAC 802C8F58    FC TRKAppendBuffer1_ui64
+802C8FA8 802C9054    8C TRKReadBuffer
+802C9034 802C90E0    A4 TRKAppendBuffer
+802C90D8 802C9184    30 TRKSetBufferPosition
+802C9108 802C91B4    40 TRKResetBuffer
+802C9148 802C91F4    64 TRKReleaseBuffer
+802C91AC 802C9258    2C TRKGetBuffer  # bestaetigt
+802C91D8 802C9284    C8 TRKGetFreeBuffer
+802C92A0 802C934C    74 TRKInitializeMessageBuffers  # bestaetigt
+802C9314 802C93C0     8 TRKTerminateSerialHandler
+802C931C 802C93C8    24 TRKInitializeSerialHandler  # bestaetigt
+802C9340 802C93EC    50 TRKProcessInput
+802C9390 802C943C    60 TRKGetInput  # bestaetigt
+802C93F0 802C949C    D0 TRKTestForPacket
+802C94C0 802C956C     4 usr_put_initialize  # bestaetigt
+802C94C4 802C9570    88 usr_puts_serial
+802C954C 802C95F8   140 TRKDispatchMessage  # bestaetigt
+802C968C 802C9738     8 TRKInitializeDispatcher  # bestaetigt
+802C9694 802C9740    CC TRKDoSetOption
+802C9760 802C980C    CC TRKDoStop
+802C982C 802C98D8   2D4 TRKDoStep
+802C9B00 802C9BAC    E4 TRKDoContinue
+802C9BE4 802C9C90   2BC TRKDoWriteRegisters
+802C9EA0 802C9F4C   224 TRKDoReadRegisters
+802CA0C4 802CA170   21C TRKDoWriteMemory
+802CA2E0 802CA38C   248 TRKDoReadMemory
+802CA528 802CA5D4     8 TRKDoSupportMask
+802CA530 802CA5DC     8 TRKDoVersions
+802CA538 802CA5E4    7C TRKDoOverride
+802CA5B4 802CA660    7C TRKDoReset
+802CA630 802CA6DC    9C TRKDoDisconnect
+802CA6CC 802CA778    88 TRKDoConnect
+802CA754 802CA800     C SetTRKConnected
+802CA760 802CA80C    10 GetTRKConnected
+802CA770 802CA81C   110 HandlePositionFileSupportRequest
+802CA880 802CA92C    E8 HandleCloseFileSupportRequest
+802CA968 802CAA14   11C HandleOpenFileSupportRequest
+802CAA84 802CAB30   180 TRKRequestSend
+802CAC04 802CACB0   220 TRKSuppAccessFile
+802CAE24 802CAED0     8 TRKReleaseMutex
+802CAE2C 802CAED8     8 TRKAcquireMutex
+802CAE34 802CAEE0     8 TRKInitializeMutex
+802CAE3C 802CAEE8    98 TRKDoNotifyStopped
+802CAED4 802CAF80    38 TRK_flush_cache
+802CAF0C 802CAFB8    B8 TRK_fill_mem
+802CAFC4 802CB070    1C TRK_strlen
+802CAFE0 802CB08C     8 __TRK_get_MSR
+802CAFE8 802CB094     8 __TRK_set_MSR
+802CAFF0 802CB09C    3C TRK_ppc_memcpy
+802CB02C 802CB0D8   194 TRKInterruptHandler  # bestaetigt
+802CB1C0 802CB26C    9C TRKExceptionHandler  # bestaetigt
+802CB25C 802CB308    C4 TRKSwapAndGo  # bestaetigt
+802CB320 802CB3CC    54 TRKInterruptHandlerEnableInterrupts  # bestaetigt
+802CB374 802CB420    24 ReadFPSCR
+802CB398 802CB444    24 WriteFPSCR
+802CB3BC 802CB468    10 TRKTargetSetInputPendingPtr  # bestaetigt
+802CB3CC 802CB478    18 TRKTargetStop
+802CB3E4 802CB490    10 TRKTargetSetStopped  # bestaetigt
+802CB3F4 802CB4A0    10 TRKTargetStopped  # bestaetigt
+802CB404 802CB4B0   200 TRKTargetSupportRequest  # bestaetigt
+802CB604 802CB6B0    10 TRKTargetGetPC
+802CB614 802CB6C0    7C TRKTargetStepOutOfRange
+802CB690 802CB73C    6C TRKTargetSingleStep
+802CB6FC 802CB7A8    84 TRKTargetAddExceptionInfo
+802CB780 802CB82C    8C TRKTargetAddStopInfo
+802CB80C 802CB8B8   15C TRKTargetInterrupt  # bestaetigt
+802CB968 802CBA14    AC TRKPostInterruptEvent  # bestaetigt
+802CBA14 802CBAC0   438 TRKTargetAccessExtended2
+802CBE4C 802CBEF8   170 TRKTargetAccessExtended1
+802CBFBC 802CC068   50C TRKTargetAccessFP
+802CC4C8 802CC574    F4 TRKTargetAccessDefault
+802CC5BC 802CC668    4C TRKTargetReadInstruction
+802CC608 802CC6B4   14C TRKTargetAccessMemory
+802CC754 802CC800   2A4 TRKValidMemory32
+802CCA20 802CCAD0   1B8 TRKSaveExtended1Block  # bestaetigt
+802CCBD8 802CCC88   1B8 TRKRestoreExtended1Block  # bestaetigt
+802CCF08 802CCFB8    94 InitMetroTRK  # bestaetigt
+802CCFA0 802CD050    94 InitMetroTRK_BBA  # bestaetigt
+802CD034 802CD0E4    4C TRKInitializeTarget  # bestaetigt
+802CD080 802CD130   12C __TRK_copy_vectors
+802CD1AC 802CD25C    58 TRKTargetTranslate
+802CD204 802CD2B4    20 EnableMetroTRKInterrupts  # bestaetigt
+802CD224 802CD2D4    44 TRK_main  # bestaetigt
+802CD268 802CD318    88 TRKLoadContext  # bestaetigt
+802CD2F0 802CD3A0     4 TRKUARTInterruptHandler  # bestaetigt
+802CD2F4 802CD3A4    58 InitializeProgramEndTrap  # bestaetigt
+802CD34C 802CD3FC    30 TRK_board_display  # bestaetigt
+802CD37C 802CD42C    30 UnreserveEXI2Port  # bestaetigt
+802CD3AC 802CD45C    30 ReserveEXI2Port  # bestaetigt
+802CD3DC 802CD48C    3C TRKWriteUARTN
+802CD418 802CD4C8    3C TRKReadUARTN
+802CD454 802CD504    30 TRKPollUART
+802CD484 802CD534    48 EnableEXI2Interrupts
+802CD4CC 802CD57C    50 TRKInitializeIntDrivenUART  # bestaetigt
+802CD51C 802CD5CC   1D4 InitMetroTRKCommTable  # bestaetigt
+802CD6F0 802CD7A0    38 TRKEXICallBack  # bestaetigt
+802CD728 802CD7D8    34 TRKTargetContinue  # bestaetigt
+802CD75C 802CD80C    10 GetUseSerialIO
+802CD76C 802CD81C     C SetUseSerialIO
+802CD778 802CD828     8 udp_cc_post_stop  # bestaetigt
+802CD780 802CD830     8 udp_cc_pre_continue  # bestaetigt
+802CD788 802CD838     8 udp_cc_peek  # bestaetigt
+802CD790 802CD840     8 udp_cc_write  # bestaetigt
+802CD798 802CD848     8 udp_cc_read  # bestaetigt
+802CD7A0 802CD850     8 udp_cc_close  # bestaetigt
+802CD7A8 802CD858     8 udp_cc_open  # bestaetigt
+802CD7B0 802CD860     8 udp_cc_shutdown  # bestaetigt
+802CD7B8 802CD868     8 udp_cc_initialize  # bestaetigt
+802CD7C0 802CD870    24 gdev_cc_initinterrupts  # bestaetigt
+802CD7E4 802CD894    70 gdev_cc_peek  # bestaetigt
+802CD854 802CD904    24 gdev_cc_post_stop  # bestaetigt
+802CD878 802CD928    24 gdev_cc_pre_continue  # bestaetigt
+802CD89C 802CD94C    74 gdev_cc_write  # bestaetigt
+802CD910 802CD9C0    B4 gdev_cc_read  # bestaetigt
+802CD9C4 802CDA74     8 gdev_cc_close  # bestaetigt
+802CD9CC 802CDA7C    24 gdev_cc_open  # bestaetigt
+802CD9F0 802CDAA0     8 gdev_cc_shutdown  # bestaetigt
+802CD9F8 802CDAA8    3C gdev_cc_initialize  # bestaetigt
+802CDA34 802CDAE4    4C OutputData
+802CDA80 802CDB30   108 CircleBufferReadBytes
+802CDB88 802CDC38   108 CircleBufferWriteBytes
+802CDC90 802CDD40    50 CircleBufferInitialize
+802CDCE0 802CDD90     8 CBGetBytesAvailableForRead
+802CDCE8 802CDD98    24 MWExitCriticalSection
+802CDD0C 802CDDBC    30 MWEnterCriticalSection
+802CDD40 802CDDF0    24 __DBMtrHandler
+802CDD64 802CDE14    24 __DBIntrHandler
+802CDD88 802CDE38    5C DBInitComm
+802CDDE4 802CDE94    54 DBInitInterrupts
+802CDE38 802CDEE8    A4 DBQueryData
+802CDEDC 802CDF8C    80 DBRead
+802CDF5C 802CE00C   110 DBWrite
+802CE074 802CE124   2E8 __EXI2Imm
+802CE35C 802CE40C    BC __DBEXIInit
+802CE418 802CE4C8   124 __DBEXIReadReg
+802CE53C 802CE5EC   104 __DBEXIWriteReg
+802CE640 802CE6F0    E0 __DBEXIReadRam
+802CE720 802CE7D0    E0 __DBEXIWriteRam
+802CEC6C 802CED1C   204 MEM_ExpAllocNewBlock
+802CEE70 802CEF20    DC MEM_ExpAllocFromHead
+802CEF4C 802CEFFC    C8 MEM_ExpAllocFromTail
+802CF014 802CF0C4   168 RecycleRegion_
+802CF17C 802CF22C    B0 MEMCreateExpHeapEx
+802CF25C 802CF30C    B0 MEMAllocFromExpHeapEx
+802CF454 802CF504    D8 MEMAdjustExpHeap
+802CF6EC 802CF79C    FC EUARTInit
+802CF7E8 802CF898    48 InitializeUART
+802CF830 802CF8E0   22C WriteUARTN
+802CFA5C 802CFB0C   128 ISFS_OpenLib  # bestaetigt
+802CFB84 802CFC34   168 _isfsFuncCb  # bestaetigt
+802CFCEC 802CFD9C    F4 ISFS_CreateDir
+802CFDE0 802CFE90    F4 ISFS_CreateDirAsync
+802CFED4 802CFF84   154 ISFS_ReadDir
+802D0028 802D00D8   148 ISFS_ReadDirAsync
+802D0170 802D0220   158 ISFS_GetAttr
+802D02C8 802D0378   134 ISFS_GetAttrAsync
+802D03FC 802D04AC    D8 ISFS_Delete
+802D04D4 802D0584    D0 ISFS_DeleteAsync
+802D05A4 802D0654   104 ISFS_Rename
+802D09C8 802D0A78    C8 ISFS_Open  # bestaetigt
+802D0A90 802D0B40    B8 ISFS_OpenAsync  # bestaetigt
+802D0E78 802D0F28    4C IPCInit  # bestaetigt
+802D0EC4 802D0F74    10 IPCReadReg  # bestaetigt
+802D0ED4 802D0F84    10 IPCWriteReg  # bestaetigt
+802D0EE4 802D0F94     8 IPCGetBufferHi  # bestaetigt
+802D0EEC 802D0F9C     8 IPCGetBufferLo  # bestaetigt
+802D0EF4 802D0FA4     8 IPCSetBufferLo  # bestaetigt
+802D0EFC 802D0FAC    2C strnlen  # bestaetigt
+802D0F28 802D0FD8   258 IpcReplyHandler
+802D1180 802D1230   1B8 IPCInterruptHandler  # bestaetigt
+802D1338 802D13E8    B4 IPCCltInit  # bestaetigt
+802D13EC 802D149C   24C __ios_Ipc2  # bestaetigt
+802D1638 802D16E8   118 IOS_OpenAsync  # bestaetigt
+802D1750 802D1800   120 IOS_Open  # bestaetigt
+802D1870 802D1920    C0 IOS_CloseAsync
+802D1930 802D19E0    A8 IOS_Close  # bestaetigt
+802D19D8 802D1A88   100 IOS_ReadAsync
+802D1AD8 802D1B88   108 IOS_Read
+802D1BE0 802D1C90   100 IOS_WriteAsync
+802D1CE0 802D1D90   108 IOS_Write
+802D1DE8 802D1E98    E0 IOS_SeekAsync
+802D1FB0 802D2060   138 IOS_IoctlAsync  # bestaetigt
+802D2438 802D24E8    DC IOS_Ioctlv  # bestaetigt
+802D25FC 802D26AC   130 iosCreateHeap  # bestaetigt
+802D2930 802D29E0     4 iosAllocAligned  # bestaetigt
+802D2934 802D29E4   1EC iosFree  # bestaetigt
+802D2B20 802D2BD0    B8 IPCiProfInit  # bestaetigt
+802D2BD8 802D2C88    80 IPCiProfQueueReq  # bestaetigt
+802D347C 802D352C    54 nandComposePerm
+802D34D0 802D3580    8C nandSplitPerm
+802D355C 802D360C   154 nandGetStatus
+802D36B0 802D3760    74 nandGetStatusCallback
+802D3724 802D37D4    84 NANDPrivateGetStatusAsync
+802D37A8 802D3858   114 nandOpen  # bestaetigt
+802D38BC 802D396C    8C NANDOpen
+802D3948 802D39F8    8C NANDPrivateOpen
+802D39D4 802D3A84    78 NANDOpenAsync
+802D3A4C 802D3AFC    78 NANDPrivateOpenAsync  # bestaetigt
+802D3AC4 802D3B74    78 nandOpenCallback  # bestaetigt
+802D3B3C 802D3BEC    6C NANDClose
+802D3BA8 802D3C58    88 NANDCloseAsync
+802D40E8 802D4198    5C nandCloseCallback
+802D4144 802D41F4    D4 nandRemoveTailToken
+802D4218 802D42C8    D4 nandGetHeadToken
+802D42EC 802D439C    98 nandGetRelativeName
+802D4384 802D4434   13C nandConvertPath  # bestaetigt
+802D44C0 802D4570    34 nandIsPrivatePath  # bestaetigt
+802D44F4 802D45A4    58 nandIsUnderPrivatePath
+802D454C 802D45FC    14 nandIsInitialized  # bestaetigt
+802D4560 802D4610     4 nandReportErrorCode  # bestaetigt
+802D4564 802D4614    D0 nandConvertErrorCode  # bestaetigt
+802D4634 802D46E4    C8 nandGenerateAbsPath  # bestaetigt
+802D47A0 802D4850   274 NANDInit  # bestaetigt
+802D50D8 802D5188    DC NANDInitBanner
+802D51B4 802D5264    9C _ES_GetDataDir  # bestaetigt
+802D5414 802D54C4    A0 SCInit  # bestaetigt
+802D54B4 802D5564   11C SCCheckStatus  # bestaetigt
+802D55D0 802D5680   114 SCReloadConfFileAsync  # bestaetigt
+802D56E4 802D5794    D0 OpenCallbackFromReload  # bestaetigt
+802D57B4 802D5864    E8 ReadCallbackFromReload
+802D589C 802D594C    8C CloseCallbackFromReload
+802D5928 802D59D8   13C FinishFromReload
+802D5A68 802D5B18   24C ParseConfBuf
+802D5CB4 802D5D64   198 UnpackItem
+802D5E4C 802D5EFC   190 DeleteItemByID
+802D5FDC 802D608C   278 CreateItemByID
+802D6254 802D6304    E0 SCFindByteArrayItem
+802D6334 802D63E4   124 SCReplaceByteArrayItem
+802D6458 802D6508   118 SCReplaceIntegerItem
+802D6570 802D6620    D4 SCFindU8Item
+802D6644 802D66F4    D4 SCFindS8Item
+802D6718 802D67C8    D4 SCFindU32Item
+802D67EC 802D689C    2C SCReplaceU8Item
+802D6824 802D68D4   21C SCFlushAsync
+802D6A40 802D6AF0   338 MyNandCallback
+802D6D78 802D6E28    54 SCGetAspectRatio
+802D6DCC 802D6E7C    74 SCGetDisplayOffsetH
+802D6EA0 802D6F50    6C SCGetLanguage
+802D969C 802D974C    94 uusb_CloseDeviceCB
+802D9730 802D97E0   21C uusb_ReadIntrDataCB
+802D994C 802D99FC   208 uusb_ReadBulkDataCB
+802D9B54 802D9C04   114 uusb_issue_bulk_read
+802D9C68 802D9D18   124 uusb_issue_intr_read
+802D9D8C 802D9E3C   174 uusb_WriteCtrlDataCB
+802D9F00 802D9FB0   168 uusb_WriteBulkDataCB
+802DA068 802DA118   10C uusb_get_devId
+802DA174 802DA224   26C UUSB_Register
+802DA3E0 802DA490   118 UUSB_Open
+802DA4F8 802DA5A8     8 UUSB_Read
+802DA500 802DA5B0   588 UUSB_Write
+802DAA88 802DAB38    AC UUSB_Close
+802DAB34 802DABE4    44 UUSB_Unregister
+802DAB78 802DAC28    20 bte_hcisu_send
+802DAB98 802DAC48    64 bte_hcisu_task
+802DABFC 802DACAC    24 bte_hcisu_close
+802DAC30 802DACE0    2C BTE_InitStack
+802DAC5C 802DAD0C    BC LogMsg
+802DAD18 802DADC8    18 LogMsg_0
+802DAD30 802DADE0    18 LogMsg_1
+802DAD48 802DADF8    18 LogMsg_2
+802DAD60 802DAE10    18 LogMsg_3
+802DAD78 802DAE28    18 LogMsg_4
+802DAD90 802DAE40    18 LogMsg_5
+802DADA8 802DAE58    18 LogMsg_6
+802DADC0 802DAE70    18 BTUInterruptHandler
+802DADD8 802DAE88    DC BTA_Init
+802DAEB4 802DAF64    34 BTA_CleanUp
+802DAEE8 802DAF98    30 bta_usb_close_evt
+802DAF18 802DAFC8    40 btu_task_init
+802DAF58 802DB008   38C btu_task_msg_handler
+802DB2E4 802DB394    70 btu_start_timer
+802DB354 802DB404    14 btu_stop_timer
+802DB368 802DB418    34 bdcpy
+802DB39C 802DB44C    A0 bdcmp
+802DB43C 802DB4EC    10 bta_sys_rm_register
+802DB44C 802DB4FC    10 bta_sys_compress_register
+802DB45C 802DB50C    10 bta_sys_pm_register
+802DB46C 802DB51C    C4 bta_sys_conn_open
+802DB530 802DB5E0    C4 bta_sys_conn_close
+802DB5F4 802DB6A4    34 bta_sys_sco_close
+802DB628 802DB6D8    34 bta_sys_idle
+802DB65C 802DB70C    34 bta_sys_busy
+802DB690 802DB740    64 bta_sys_init
+802DB6F4 802DB7A4    EC bta_sys_event
+802DB7E0 802DB890    20 bta_sys_timer_update
+802DB800 802DB8B0    14 bta_sys_register
+802DB814 802DB8C4    1C bta_sys_sendmsg
+802DB830 802DB8E0    20 bta_sys_start_timer
+802DB850 802DB900    14 bta_sys_stop_timer
+802DB864 802DB914    68 bta_sys_disable
+802DB8CC 802DB97C     8 bta_sys_set_trace_level
+802DB8D4 802DB984    4C ptim_init
+802DB920 802DB9D0    B4 ptim_timer_update
+802DB9D4 802DBA84    A0 ptim_start_timer
+802DBA74 802DBB24    40 ptim_stop_timer
+802DBAB4 802DBB64    44 utl_freebuf
+802DBAF8 802DBBA8   110 bta_dm_enable
+802DBC08 802DBCB8    B0 bta_dm_disable
+802DBCB8 802DBD68    BC bta_dm_disable_timer_cback
+802DBD7C 802DBE2C    48 bta_dm_set_visibility
+802DBDC4 802DBE74    70 bta_dm_bond
+802DBE34 802DBEE4    9C bta_dm_pin_reply
+802DBED0 802DBF80    D4 bta_dm_auth_reply
+802DBFA4 802DC054    60 bta_dm_search_start
+802DC004 802DC0B4    84 bta_dm_search_cancel
+802DC088 802DC138   114 bta_dm_discover
+802DC19C 802DC24C   224 bta_dm_inq_cmpl
+802DC3C0 802DC470   16C bta_dm_rmt_name
+802DC52C 802DC5DC    64 bta_dm_disc_rmt_name
+802DC590 802DC640   268 bta_dm_sdp_result
+802DC810 802DC8C0    50 bta_dm_disc_result
+802DC860 802DC910    88 bta_dm_search_result
+802DC8E8 802DC998    4C bta_dm_search_timer_cback
+802DCA90 802DCB40    5C bta_dm_search_cancel_transac_cmpl
+802DCB04 802DCBB4   1A0 bta_dm_find_services
+802DCCA4 802DCD54    E0 bta_dm_discover_next_device
+802DCD84 802DCE34    48 bta_dm_sdp_callback
+802DCDCC 802DCE7C    90 bta_dm_inq_results_cb
+802DCE5C 802DCF0C    4C bta_dm_inq_cmpl_cb
+802DCEA8 802DCF58    40 bta_dm_service_search_remname_cback
+802DCEE8 802DCF98    8C bta_dm_remname_cback
+802DCF74 802DD024    88 bta_dm_disc_remname_cback
+802DD000 802DD0B0    C8 bta_dm_authorize_cback
+802DD0C8 802DD178    C0 bta_dm_pinname_cback
+802DD188 802DD238   130 bta_dm_pin_cback
+802DD2C0 802DD370    9C bta_dm_new_link_key_cback
+802DD35C 802DD40C    84 bta_dm_authentication_complete_cback
+802DD3E0 802DD490    28 bta_dm_local_addr_cback
+802DD408 802DD4B8    3C bta_dm_signal_strength
+802DD444 802DD4F4    F4 bta_dm_signal_strength_timer_cback
+802DD538 802DD5E8    70 bta_dm_acl_change_cback
+802DD5A8 802DD658   280 bta_dm_acl_change
+802DD91C 802DD9CC    E4 bta_dm_l2cap_server_compress_cback
+802DDA00 802DDAB0   238 bta_dm_compress_cback
+802DDC38 802DDCE8   108 bta_dm_rm_cback
+802DDD40 802DDDF0    84 bta_dm_keep_acl
+802DDDC4 802DDE74    1C bta_dm_immediate_disable
+802DDDE4 802DDE94    50 bta_dm_send_hci_reset
+802DDE34 802DDEE4    88 BTA_EnableBluetooth
+802DDEBC 802DDF6C    38 BTA_DisableBluetooth
+802DDEF4 802DDFA4    38 BTA_DmIsDeviceUp
+802DDF2C 802DDFDC    64 BTA_DmSetDeviceName
+802DDF90 802DE040    58 BTA_DmSetVisibility
+802DDFE8 802DE098    84 BTA_DmSearch
+802DE06C 802DE11C    38 BTA_DmSearchCancel
+802DE0A4 802DE154    8C BTA_DmPinReply
+802DE130 802DE1E0    F0 BTA_DmAddDevice
+802DE220 802DE2D0    48 BTA_DmRemoveDevice
+802DE268 802DE318    38 BTA_DmSendHciReset
+802DE2A0 802DE350    98 bta_dm_sm_execute
+802DE338 802DE3E8    C8 bta_dm_search_sm_execute
+802DE400 802DE4B0    68 bta_dm_init_pm
+802DE468 802DE518    18 bta_dm_disable_pm
+802DE480 802DE530   380 bta_dm_pm_cback
+802DE800 802DE8B0   380 bta_dm_pm_set_mode
+802DEB80 802DEC30    78 bta_dm_pm_btm_cback
+802DEBF8 802DECA8    F8 bta_dm_pm_timer_cback
+802DECF0 802DEDA0   120 bta_dm_pm_btm_status
+802DEE1C 802DEECC   174 bta_hh_api_enable
+802DEF90 802DF040   104 bta_hh_api_disable
+802DF094 802DF144    A4 bta_hh_disc_cmpl
+802DF138 802DF1E8   134 bta_hh_sdp_cback
+802DF26C 802DF31C   194 bta_hh_start_sdp
+802DF400 802DF4B0   168 bta_hh_sdp_cmpl
+802DF568 802DF618    68 bta_hh_api_disc_act
+802DF5D0 802DF680   128 bta_hh_open_cmpl_act
+802DF6F8 802DF7A8    B8 bta_hh_open_act
+802DF7B0 802DF860    58 bta_hh_data_act
+802DF808 802DF8B8   268 bta_hh_handsk_act
+802DFA70 802DFB20   1F8 bta_hh_ctrl_dat_act
+802DFC68 802DFD18   200 bta_hh_close_act
+802DFE68 802DFF18    1C bta_hh_get_dscp_act
+802DFE84 802DFF34   164 bta_hh_maint_dev_act
+802DFFE8 802E0098   11C bta_hh_get_acl_q_info
+802E0104 802E01B4   1C8 bta_hh_write_dev_act
+802E02CC 802E037C   298 bta_hh_cback
+802E0564 802E0614    88 BTA_HhEnable
+802E0624 802E06D4    64 BTA_HhClose
+802E0688 802E0738    B4 BTA_HhOpen
+802E073C 802E07EC    90 BTA_HhSendData
+802E07CC 802E087C    A8 BTA_HhAddDev
+802E0874 802E0924    6C BTA_HhRemoveDev
+802E08E0 802E0990    54 BTA_HhGetAclQueueInfo
+802E0934 802E09E4   354 bta_hh_sm_execute
+802E0C88 802E0D38   14C bta_hh_hdl_event
+802E0DD4 802E0E84    B4 bta_hh_evt_code
+802E0E88 802E0F38   13C bta_hh_find_cb
+802E0FC4 802E1074    80 bta_hh_clean_up_kdev
+802E1044 802E10F4    BC bta_hh_add_device_to_list
+802E1100 802E11B0    54 bta_hh_tod_spt
+802E1154 802E1204    E0 bta_hh_trace_dev_db
+802E1234 802E12E4    1C btm_acl_init
+802E1250 802E1300    84 btm_handle_to_acl_index
+802E12D4 802E1384   314 btm_acl_created
+802E15E8 802E1698    C4 btm_acl_removed
+802E16AC 802E175C    64 btm_acl_device_down
+802E1710 802E17C0   21C BTM_SwitchRole
+802E192C 802E19DC   170 btm_acl_encrypt_change
+802E1A9C 802E1B4C   1F0 BTM_SetLinkPolicy
+802E1C8C 802E1D3C    10 BTM_SetDefaultLinkPolicy
+802E1C9C 802E1D4C   104 btm_read_link_policy_complete
+802E1DA0 802E1E50    8C btm_read_remote_version_complete
+802E1E2C 802E1EDC   22C btm_read_remote_features_complete
+802E2058 802E2108    10 BTM_SetDefaultLinkSuperTout
+802E2068 802E2118    D8 BTM_IsAclConnectionUp
+802E2140 802E21F0    5C BTM_GetNumAclLinks
+802E219C 802E224C    10 btm_get_acl_disc_reason_code
+802E21AC 802E225C    9C BTM_GetHCIConnHandle
+802E2248 802E22F8    9C btm_process_clk_off_comp_evt
+802E22E4 802E2394   1F4 btm_acl_role_changed
+802E24D8 802E2588    5C btm_acl_timeout
+802E2534 802E25E4   1A0 btm_get_max_packet_size
+802E26D4 802E2784    44 BTM_AclRegisterForChanges
+802E2718 802E27C8    D8 btm_qos_setup_complete
+802E27F0 802E28A0   13C BTM_ReadRSSI
+802E292C 802E29DC   13C BTM_ReadLinkQuality
+802E2A68 802E2B18   11C btm_read_rssi_complete
+802E2B84 802E2C34   118 btm_read_link_quality_complete
+802E2C9C 802E2D4C    BC btm_remove_acl
+802E2D58 802E2E08   220 btm_chg_all_acl_pkt_types
+802E2F78 802E3028   188 BTM_SecAddDevice
+802E3100 802E31B0    AC BTM_SecDeleteDevice
+802E31AC 802E325C    A0 BTM_SecReadDevName
+802E324C 802E32FC   120 btm_sec_alloc_dev
+802E336C 802E341C    B8 btm_find_dev_by_handle
+802E3424 802E34D4    88 btm_find_dev
+802E34AC 802E355C   198 btm_find_oldest_dev
+802E3644 802E36F4    A0 btm_dev_init
+802E36E4 802E3794    B0 btm_db_reset
+802E3794 802E3844    9C BTM_DeviceReset
+802E3830 802E38E0    A8 BTM_SendHciReset
+802E38D8 802E3988    1C BTM_IsDeviceUp
+802E38F4 802E39A4    F0 BTM_SetAfhChannels
+802E39E4 802E3A94   298 btm_dev_timeout
+802E3C7C 802E3D2C   1C4 btm_reset_complete
+802E3E40 802E3EF0    C8 btm_read_hci_buf_size_complete
+802E3F08 802E3FB8    BC btm_read_local_version_complete
+802E3FC4 802E4074   4FC btm_read_local_features_complete
+802E44C0 802E4570    B8 BTM_SetLocalDeviceName
+802E4578 802E4628    8C btm_read_local_name_complete
+802E4604 802E46B4    40 BTM_ReadLocalDeviceAddr
+802E4644 802E46F4    48 btm_read_local_addr_complete
+802E468C 802E473C    4C BTM_ReadLocalVersion
+802E46D8 802E4788    80 BTM_SetDeviceClass
+802E4758 802E4808    10 BTM_ReadDeviceClass
+802E4768 802E4818    10 BTM_ReadLocalFeatures
+802E4778 802E4828    18 BTM_RegisterForDeviceStatusNotif
+802E4790 802E4840    FC BTM_VendorSpecificCommand
+802E488C 802E493C    6C btm_vsc_complete
+802E48F8 802E49A8    38 BTM_RegisterForVSEvents
+802E4930 802E49E0    98 btm_vendor_specific_evt
+802E49C8 802E4A78    A0 BTM_WritePageTimeout
+802E4A68 802E4B18    D8 BTM_ReadStoredLinkKey
+802E4B40 802E4BF0    D0 BTM_WriteStoredLinkKey
+802E4C10 802E4CC0    D0 BTM_DeleteStoredLinkKey
+802E4CE0 802E4D90    7C btm_read_stored_link_key_complete
+802E4D5C 802E4E0C    5C btm_write_stored_link_key_complete
+802E4DB8 802E4E68    68 btm_delete_stored_link_key_complete
+802E4E20 802E4ED0   18C btm_return_link_keys_evt
+802E4FAC 802E505C    20 btm_report_device_status
+802E4FCC 802E507C    78 btm_discovery_db_init
+802E5044 802E50F4    B8 btm_discovery_db_reset
+802E5100 802E51B0   284 BTM_SetDiscoverability
+802E5384 802E5434    B0 BTM_SetInquiryScanType
+802E5434 802E54E4    B0 BTM_SetPageScanType
+802E54E4 802E5594    98 BTM_SetInquiryMode
+802E557C 802E562C   188 BTM_SetConnectability
+802E5704 802E57B4    10 BTM_IsInquiryActive
+802E5714 802E57C4   108 BTM_CancelInquiry
+802E581C 802E58CC   1B4 BTM_StartInquiry
+802E59D0 802E5A80    E8 BTM_ReadRemoteDeviceName
+802E5AB8 802E5B68    78 BTM_CancelRemoteDeviceName
+802E5B30 802E5BE0    C0 BTM_InqDbRead
+802E5BF0 802E5CA0    B8 BTM_InqDbFirst
+802E5CA8 802E5D58   13C BTM_InqDbNext
+802E5DE4 802E5E94    D0 BTM_ClearInqDb
+802E5EB4 802E5F64   198 btm_inq_db_reset
+802E6050 802E6100    DC btm_inq_find_bdaddr
+802E612C 802E61DC   104 btm_inq_db_new
+802E6230 802E62E0    E4 btm_set_inq_event_filter
+802E6314 802E63C4   220 btm_event_filter_complete
+802E6534 802E65E4   278 btm_process_inq_results
+802E67AC 802E685C   104 btm_process_inq_complete
+802E68B0 802E6960   150 btm_initiate_rem_name
+802E6A00 802E6AB0   158 btm_process_remote_name
+802E6B58 802E6C08    40 btm_inq_rmt_name_failed
+802E6B98 802E6C48    5C btm_init
+802E6BF4 802E6CA4    BC BTM_PmRegister
+802E6CB0 802E6D60   1D0 BTM_SetPowerMode
+802E6E80 802E6F30    B8 BTM_ReadPowerMode
+802E6F38 802E6FE8    78 btm_pm_reset
+802E6FB0 802E7060    50 btm_pm_sm_alloc
+802E7000 802E70B0   21C btm_pm_compare_modes
+802E721C 802E72CC   160 btm_pm_get_set_mode
+802E737C 802E742C   234 btm_pm_snd_md_req
+802E75B0 802E7660    B0 btm_pm_proc_cmd_status
+802E7660 802E7710   228 btm_pm_proc_mode_change
+802E7888 802E7938    44 btm_sco_init
+802E78CC 802E797C   1DC btm_esco_conn_rsp
+802E7AA8 802E7B58   18C btm_sco_chk_pend_unpark
+802E7C34 802E7CE4   1E0 btm_sco_conn_req
+802E7E14 802E7EC4   1A0 btm_sco_connected
+802E7FB4 802E8064    B8 BTM_RemoveSco
+802E806C 802E811C    84 btm_remove_sco_links
+802E80F0 802E81A0   114 btm_sco_removed
+802E8204 802E82B4    B4 btm_sco_acl_removed
+802E82BC 802E836C   1A8 BTM_ChangeEScoLinkParms
+802E8464 802E8514   104 btm_esco_proc_conn_chg
+802E8568 802E8618    70 btm_is_sco_active
+802E85D8 802E8688    60 btm_num_sco_links_active
+802E8638 802E86E8    88 btm_is_sco_active_by_bdaddr
+802E86C0 802E8770    78 BTM_SecRegister
+802E8738 802E87E8    50 BTM_SecAddRmtNameNotifyCallback
+802E8788 802E8838    54 BTM_SecDeleteRmtNameNotifyCallback
+802E87DC 802E888C    B0 BTM_SetPinType
+802E888C 802E893C   228 BTM_SetSecurityLevel
+802E8AB4 802E8B64    C4 BTM_PINCodeReply
+802E8B78 802E8C28   1DC BTM_DeviceAuthorized
+802E8D54 802E8E04   3CC BTM_SecBond
+802E9120 802E91D0   464 btm_sec_l2cap_access_req
+802E9584 802E9634   29C btm_sec_mx_access_request
+802E9820 802E98D0   12C btm_sec_conn_req
+802E994C 802E99FC    1C btm_sec_init
+802E9968 802E9A18    40 btm_sec_dev_reset
+802E99A8 802E9A58    B4 btm_sec_abort_access_req
+802E9A5C 802E9B0C   2E8 btm_sec_rmt_name_request_complete
+802E9D44 802E9DF4   344 btm_sec_auth_complete
+802EA088 802EA138    FC btm_sec_mkey_comp_event
+802EA184 802EA234   13C btm_sec_encrypt_change
+802EA2C0 802EA370    40 btm_sec_is_bonding
+802EA300 802EA3B0   480 btm_sec_connected
+802EA780 802EA830    BC btm_sec_disconnect
+802EA83C 802EA8EC   13C btm_sec_disconnected
+802EA978 802EAA28   1AC btm_sec_link_key_notification
+802EAB24 802EABD4   130 btm_sec_link_key_request
+802EAC54 802EAD04    74 btm_sec_pin_code_request_timeout
+802EACC8 802EAD78   35C btm_sec_pin_code_request
+802EB024 802EB0D4    50 btm_sec_update_clock_offset
+802EB074 802EB124   3E0 btm_sec_execute_procedure
+802EB454 802EB504   11C btm_sec_start_authorization
+802EB570 802EB620    E0 btm_sec_collision_timeout
+802EB650 802EB700    34 btm_read_trusted_mask
+802EB684 802EB734   5B8 btu_hcif_process_event
+802EBC3C 802EBCEC   18C btu_hcif_send_cmd
+802EBDC8 802EBE78    DC btu_hcif_connection_comp_evt
+802EBEA4 802EBF54    8C btu_hcif_connection_request_evt
+802EBF30 802EBFE0   100 btu_hcif_qos_setup_comp_evt
+802EC030 802EC0E0    E0 btu_hcif_esco_connection_comp_evt
+802EC110 802EC1C0   158 btu_hcif_hdl_command_complete
+802EC268 802EC318   118 btu_hcif_command_complete_evt
+802EC380 802EC430   200 btu_hcif_hdl_command_status
+802EC580 802EC630   128 btu_hcif_command_status_evt
+802EC6A8 802EC758   158 btu_hcif_cmd_timeout
+802EC800 802EC8B0    E0 btu_hcif_link_key_notification_evt
+802EC8E0 802EC990    2C btu_init_core
+802EC90C 802EC9BC    4C BTE_Init
+802EC958 802ECA08    E0 WBT_ExtCreateRecord
+802ECA38 802ECAE8    60 GAP_Init
+802ECA98 802ECB48    70 gap_conn_init
+802ECB08 802ECBB8   18C gap_connect_ind
+802ECC94 802ECD44   1DC gap_connect_cfm
+802ECE70 802ECF20   13C gap_config_ind
+802ECFAC 802ED05C   1EC gap_config_cfm
+802ED198 802ED248   1F8 gap_disconnect_ind
+802ED390 802ED440   110 gap_data_ind
+802ED4A0 802ED550   134 gap_congestion_ind
+802ED5D4 802ED684   1D8 btm_cback
+802ED7C4 802ED874   218 gap_find_addr_name_cb
+802ED9DC 802EDA8C   1B4 gap_find_addr_inq_cb
+802EDB90 802EDC40    60 gap_convert_btm_status
+802EDBF0 802EDCA0    A8 btsnd_hcic_inquiry
+802EDC98 802EDD48    60 btsnd_hcic_inq_cancel
+802EDCF8 802EDDA8    C0 btsnd_hcic_per_inq_mode
+802EDDB8 802EDE68    E0 btsnd_hcic_create_conn
+802EDE98 802EDF48    88 btsnd_hcic_disconnect
+802EDF20 802EDFD0    8C btsnd_hcic_add_SCO_conn
+802EDFAC 802EE05C    60 btsnd_hcic_accept_conn
+802EE00C 802EE0BC    5C btsnd_hcic_reject_conn
+802EE068 802EE118   1A0 btsnd_hcic_link_key_req_reply
+802EE208 802EE2B8    A0 btsnd_hcic_link_key_neg_reply
+802EE2A8 802EE358   1E4 btsnd_hcic_pin_code_req_reply
+802EE48C 802EE53C    A0 btsnd_hcic_pin_code_neg_reply
+802EE52C 802EE5DC    90 btsnd_hcic_change_conn_type
+802EE5BC 802EE66C    7C btsnd_hcic_auth_request
+802EE638 802EE6E8    8C btsnd_hcic_set_conn_encrypt
+802EE6C4 802EE774    D8 btsnd_hcic_rmt_name_req
+802EE79C 802EE84C    A0 btsnd_hcic_rmt_name_req_cancel
+802EE83C 802EE8EC    7C btsnd_hcic_rmt_features_req
+802EE8B8 802EE968    7C btsnd_hcic_rmt_ver_req
+802EE934 802EE9E4    7C btsnd_hcic_read_rmt_clk_offset
+802EE9B0 802EEA60    FC btsnd_hcic_setup_esco_conn
+802EEAAC 802EEB5C    E8 btsnd_hcic_accept_esco_conn
+802EEB94 802EEC44    60 btsnd_hcic_reject_esco_conn
+802EEBF4 802EECA4    B4 btsnd_hcic_hold_mode
+802EECA8 802EED58    CC btsnd_hcic_sniff_mode
+802EED74 802EEE24    84 btsnd_hcic_exit_sniff_mode
+802EEDF8 802EEEA8    B4 btsnd_hcic_park_mode
+802EEEAC 802EEF5C    84 btsnd_hcic_exit_park_mode
+802EEF30 802EEFE0    B0 btsnd_hcic_switch_role
+802EEFE0 802EF090    94 btsnd_hcic_write_policy_set
+802EF074 802EF124    5C btsnd_hcic_reset
+802EF0D0 802EF180   1BC btsnd_hcic_set_event_filter
+802EF28C 802EF33C    74 btsnd_hcic_write_pin_type
+802EF300 802EF3B0    60 btsnd_hcic_read_stored_key
+802EF360 802EF410   1C0 btsnd_hcic_write_stored_key
+802EF520 802EF5D0    B0 btsnd_hcic_delete_stored_key
+802EF5D0 802EF680   140 btsnd_hcic_change_name
+802EF710 802EF7C0    38 btsnd_hcic_write_page_tout
+802EF748 802EF7F8    30 btsnd_hcic_write_scan_enable
+802EF778 802EF828    44 btsnd_hcic_write_pagescan_cfg
+802EF7BC 802EF86C    44 btsnd_hcic_write_inqscan_cfg
+802EF800 802EF8B0    74 btsnd_hcic_write_auth_enable
+802EF874 802EF924    74 btsnd_hcic_write_encr_mode
+802EF8E8 802EF998    44 btsnd_hcic_write_dev_class
+802EF92C 802EF9DC    44 btsnd_hcic_write_auto_flush_tout
+802EF970 802EFA20    BC btsnd_hcic_set_host_buf_size
+802EFA2C 802EFADC    94 btsnd_hcic_write_link_super_tout
+802EFAC0 802EFB70    70 btsnd_hcic_write_cur_iac_lap
+802EFB30 802EFBE0    60 btsnd_hcic_read_local_ver
+802EFB90 802EFC40    5C btsnd_hcic_read_local_features
+802EFBEC 802EFC9C    28 btsnd_hcic_read_buffer_size
+802EFC14 802EFCC4    60 btsnd_hcic_read_bd_addr
+802EFC74 802EFD24    7C btsnd_hcic_get_link_quality
+802EFCF0 802EFDA0    78 btsnd_hcic_read_rssi
+802EFD68 802EFE18   420 btsnd_hcic_set_afh_channels
+802F0188 802F0238    30 btsnd_hcic_write_inqscan_type
+802F01B8 802F0268    30 btsnd_hcic_write_inquiry_mode
+802F01E8 802F0298    30 btsnd_hcic_write_pagescan_type
+802F0218 802F02C8    F4 btsnd_hcic_vendor_spec_cmd
+802F030C 802F03BC    68 HID_DevInit
+802F0374 802F0424    C0 hidd_conn_initiate
+802F0434 802F04E4    C8 hidd_proc_repage_timeout
+802F04FC 802F05AC   1D8 hidd_pm_set_now
+802F06D4 802F0784   158 hidd_pm_proc_mode_change
+802F082C 802F08DC    4C hidd_pm_inact_timeout
+802F0878 802F0928    C8 HID_HostGetSDPRecord
+802F0940 802F09F0   450 hidh_search_callback
+802F0D90 802F0E40    44 HID_HostInit
+802F0DD4 802F0E84    7C HID_HostRegister
+802F0E50 802F0F00    E4 HID_HostDeregister
+802F0F34 802F0FE4   190 HID_HostAddDev
+802F10C4 802F1174    C8 HID_HostRemoveDev
+802F118C 802F123C    64 HID_HostOpenDev
+802F11F0 802F12A0   140 HID_HostWriteDev
+802F1330 802F13E0    A0 HID_HostCloseDev
+802F13D0 802F1480   228 HID_HostSetSecurityLevel
+802F15F8 802F16A8   158 hidh_conn_reg
+802F1750 802F1800    A4 hidh_conn_disconnect
+802F17F4 802F18A4   130 hidh_sec_check_complete_term
+802F1924 802F19D4   258 hidh_l2cif_connect_ind
+802F1B7C 802F1C2C   14C hidh_proc_repage_timeout
+802F1CC8 802F1D78   214 hidh_sec_check_complete_orig
+802F1EDC 802F1F8C   348 hidh_l2cif_connect_cfm
+802F2224 802F22D4   2A8 hidh_l2cif_config_ind
+802F24CC 802F257C   30C hidh_l2cif_config_cfm
+802F27D8 802F2888   2C4 hidh_l2cif_disconnect_ind
+802F2A9C 802F2B4C   248 hidh_l2cif_disconnect_cfm
+802F2CE4 802F2D94   1F8 hidh_l2cif_cong_ind
+802F2EDC 802F2F8C   398 hidh_l2cif_data_ind
+802F3274 802F3324   29C hidh_conn_snd_data
+802F3510 802F35C0    FC hidh_conn_initiate
+802F360C 802F36BC    2C hidh_conn_dereg
+802F3638 802F36E8   19C L2CA_Register
+802F37D4 802F3884    90 L2CA_Deregister
+802F3864 802F3914   234 L2CA_ConnectReq
+802F3A98 802F3B48   190 L2CA_ConnectRsp
+802F3C28 802F3CD8    B8 L2CA_ConfigReq
+802F3CE0 802F3D90    D0 L2CA_ConfigRsp
+802F3DB0 802F3E60    A4 L2CA_DisconnectReq
+802F3E54 802F3F04    A4 L2CA_DisconnectRsp
+802F3EF8 802F3FA8   124 L2CA_DataWrite
+802F401C 802F40CC    C8 L2CA_SetIdleTimeout
+802F40E4 802F4194   100 L2CA_SetIdleTimeoutByBdAddr
+802F41E4 802F4294    1C L2CA_SetTraceLevel
+802F4204 802F42B4    4C l2c_csm_execute
+802F4250 802F4300   294 l2c_csm_closed
+802F44E4 802F4594   170 l2c_csm_orig_w4_sec_comp
+802F4654 802F4704   168 l2c_csm_term_w4_sec_comp
+802F47BC 802F486C   244 l2c_csm_w4_l2cap_connect_rsp
+802F4A00 802F4AB0   1D8 l2c_csm_w4_l2ca_connect_rsp
+802F4BD8 802F4C88   3C8 l2c_csm_config
+802F4FA0 802F5050   25C l2c_csm_open
+802F51FC 802F52AC   1E4 l2c_csm_w4_l2cap_disconnect_rsp
+802F53E0 802F5490   15C l2c_csm_w4_l2ca_disconnect_rsp
+802F553C 802F55EC   1A4 forward_peer_data
+802F56E0 802F5790   154 l2c_link_hci_conn_req
+802F5834 802F58E4   238 l2c_link_hci_conn_comp
+802F5A6C 802F5B1C    B4 l2c_link_sec_comp
+802F5B20 802F5BD0    BC l2c_link_hci_disc_comp
+802F5BDC 802F5C8C    70 l2c_link_hci_qos_violation
+802F5C4C 802F5CFC   174 l2c_link_timeout
+802F5DC0 802F5E70   108 l2c_link_send_to_lower
+802F5EC8 802F5F78   2CC l2c_link_check_send_pkts
+802F6194 802F6244   198 l2c_link_adjust_allocation
+802F632C 802F63DC    E4 l2c_link_process_num_completed_pkts
+802F6410 802F64C0    14 l2c_link_processs_num_bufs
+802F6424 802F64D4   1D0 l2cap_link_chk_pkt_start
+802F65F4 802F66A4    6C l2cap_link_chk_pkt_end
+802F6660 802F6710    80 l2c_link_role_changed
+802F66E0 802F6790    6C l2c_link_role_change_failed
+802F674C 802F67FC    DC l2c_link_segments_xmitted
+802F6828 802F68D8    44 l2c_pin_code_request
+802F686C 802F691C   114 l2c_init
+802F6980 802F6A30   330 l2c_rcv_acl_data
+802F6CB0 802F6D60   A70 process_l2cap_cmd
+802F7720 802F77D0    50 l2c_process_timeout
+802F7770 802F7820   12C l2c_process_held_packets
+802F789C 802F794C    D4 l2cu_allocate_lcb
+802F7970 802F7A20   100 l2cu_release_lcb
+802F7A70 802F7B20    88 l2cu_find_lcb_by_bd_addr
+802F7AF8 802F7BA8    90 l2cu_find_lcb_by_handle
+802F7B88 802F7C38    10 l2cu_get_conn_role
+802F7B98 802F7C48    C4 l2cu_build_header
+802F7C5C 802F7D0C    FC l2cu_send_peer_cmd_reject
+802F7D58 802F7E08    C4 l2cu_send_peer_connect_req
+802F7E1C 802F7ECC    D8 l2cu_send_peer_connect_rsp
+802F7EF4 802F7FA4    C0 l2cu_reject_connection
+802F7FB4 802F8064   2F8 l2cu_send_peer_config_req
+802F82AC 802F835C   2F8 l2cu_send_peer_config_rsp
+802F85A4 802F8654   1B4 l2cu_send_peer_config_rej
+802F8758 802F8808    D4 l2cu_send_peer_disc_req
+802F882C 802F88DC    C0 l2cu_send_peer_disc_rsp
+802F88EC 802F899C   170 l2cu_send_peer_echo_req
+802F8A5C 802F8B0C   19C l2cu_send_peer_echo_rsp
+802F8BF8 802F8CA8    A4 l2cu_send_peer_info_rsp
+802F8C9C 802F8D4C   10C l2cu_allocate_ccb
+802F8DA8 802F8E58   1A4 l2cu_release_ccb
+802F8F4C 802F8FFC    5C l2cu_find_ccb_by_cid
+802F8FA8 802F9058    4C l2cu_allocate_rcb
+802F8FF4 802F90A4    10 l2cu_release_rcb
+802F9004 802F90B4    B8 l2cu_find_rcb_by_psm
+802F90BC 802F916C   148 l2cu_process_peer_cfg_req
+802F9204 802F92B4    40 l2cu_process_peer_cfg_rsp
+802F9244 802F92F4   110 l2cu_process_our_cfg_req
+802F9354 802F9404    40 l2cu_process_our_cfg_rsp
+802F9394 802F9444    6C l2cu_device_reset
+802F9400 802F94B0   118 l2cu_create_conn
+802F9518 802F95C8    D0 l2cu_create_conn_after_switch
+802F95E8 802F9698    90 l2cu_find_lcb_by_state
+802F9678 802F9728    E8 l2cu_lcb_disconnecting
+802F9760 802F9810    50 RFCOMM_Init
+802F97B0 802F9860   160 PORT_StartCnf
+802F9910 802F99C0    9C PORT_StartInd
+802F99AC 802F9A5C   1B0 PORT_ParNegInd
+802F9B5C 802F9C0C   104 PORT_ParNegCnf
+802F9C60 802F9D10   140 PORT_DlcEstablishInd
+802F9DA0 802F9E50   144 PORT_DlcEstablishCnf
+802F9EE4 802F9F94   150 PORT_PortNegInd
+802FA034 802FA0E4   118 PORT_PortNegCnf
+802FA14C 802FA1FC   178 PORT_ControlInd
+802FA2C4 802FA374    C4 PORT_ControlCnf
+802FA388 802FA438    C8 PORT_LineStatusInd
+802FA450 802FA500    68 PORT_DlcReleaseInd
+802FA4B8 802FA568    A0 PORT_CloseInd
+802FA558 802FA608    98 Port_TimeOutCloseMux
+802FA5F0 802FA6A0   200 PORT_DataInd
+802FA7F0 802FA8A0   130 PORT_FlowInd
+802FA920 802FA9D0    F8 port_rfc_send_tx_data
+802FAA18 802FAAC8   194 port_rfc_closed
+802FABAC 802FAC5C   17C port_select_mtu
+802FAD28 802FADD8    DC port_release_port
+802FAE04 802FAEB4    54 port_find_mcb_dlci_port
+802FAE58 802FAF08    88 port_find_dlci_port
+802FAEE0 802FAF90    70 port_flow_control_user
+802FAF50 802FB000    68 port_get_signal_changes
+802FAFB8 802FB068   1CC port_flow_control_peer
+802FB184 802FB234    7C rfcomm_l2cap_if_init
+802FB200 802FB2B0    8C RFCOMM_ConnectInd
+802FB28C 802FB33C   104 RFCOMM_ConnectCnf
+802FB5A4 802FB654   124 RFCOMM_DisconnectInd
+802FB6C8 802FB778   2A0 RFCOMM_BufDataInd
+802FB968 802FBA18   134 RFCOMM_CongestionStatusInd
+802FBA9C 802FBB4C    1C rfc_save_lcid_mcb
+802FBAB8 802FBB68    44 rfc_mx_sm_execute
+802FBAFC 802FBBAC   214 rfc_mx_sm_state_idle
+802FBD10 802FBDC0   1BC rfc_mx_sm_state_wait_conn_cnf
+802FBECC 802FBF7C   128 rfc_mx_sm_state_configure
+802FBFF4 802FC0A4   174 rfc_mx_sm_sabme_wait_ua
+802FC168 802FC218   120 rfc_mx_sm_state_wait_sabme
+802FC288 802FC338   118 rfc_mx_sm_state_connected
+802FC3A0 802FC450   178 rfc_mx_sm_state_disc_wait_ua
+802FC518 802FC5C8    F4 rfc_mx_conf_cnf
+802FC60C 802FC6BC    F0 rfc_mx_conf_ind
+802FC6FC 802FC7AC    90 rfc_port_sm_execute
+802FC78C 802FC83C   174 rfc_port_sm_state_closed
+802FC900 802FC9B0   19C rfc_port_sm_sabme_wait_ua
+802FCA9C 802FCB4C   1BC rfc_port_sm_term_wait_sec_check
+802FCC58 802FCD08   150 rfc_port_sm_orig_wait_sec_check
+802FCDA8 802FCE58   1EC rfc_port_sm_opened
+802FCF94 802FD044   11C rfc_port_sm_disc_wait_ua
+802FD0B0 802FD160    E8 rfc_process_pn
+802FD198 802FD248   30C rfc_process_rpn
+802FD4A4 802FD554   16C rfc_process_msc
+802FD610 802FD6C0    8C rfc_process_rls
+802FD6A0 802FD750     8 rfc_process_test_rsp
+802FD6A8 802FD758    64 rfc_process_fcon
+802FD70C 802FD7BC    64 rfc_process_fcoff
+802FD770 802FD820    88 rfc_process_l2cap_congestion
+802FD7F8 802FD8A8    A4 rfc_set_port_state
+802FD89C 802FD94C    2C RFCOMM_StartRsp
+802FD8C8 802FD978    68 RFCOMM_DlcEstablishReq
+802FD930 802FD9E0    70 RFCOMM_DlcEstablishRsp
+802FD9A0 802FDA50    E0 RFCOMM_ParNegReq
+802FDA80 802FDB30    28 RFCOMM_ParNegRsp
+802FDAA8 802FDB58    BC RFCOMM_PortNegReq
+802FDB64 802FDC14    20 RFCOMM_PortNegRsp
+802FDB84 802FDC34    A4 RFCOMM_ControlReq
+802FDC28 802FDCD8    A4 RFCOMM_FlowReq
+802FDCCC 802FDD7C    98 RFCOMM_LineStatusReq
+802FDD64 802FDE14    2C RFCOMM_DlcReleaseReq
+802FDD90 802FDE40    38 RFCOMM_DataReq
+802FDDC8 802FDE78    B0 rfc_send_sabme
+802FDE78 802FDF28    B0 rfc_send_ua
+802FDF28 802FDFD8    C4 rfc_send_dm
+802FDFEC 802FE09C    B0 rfc_send_disc
+802FE09C 802FE14C   198 rfc_send_buf_uih
+802FE234 802FE2E4    E8 rfc_send_pn
+802FE31C 802FE3CC    84 rfc_send_fcon
+802FE3A0 802FE450    84 rfc_send_fcoff
+802FE424 802FE4D4   120 rfc_send_msc
+802FE544 802FE5F4    B0 rfc_send_rls
+802FE5F4 802FE6A4   11C rfc_send_rpn
+802FE710 802FE7C0    A8 rfc_send_test
+802FE7B8 802FE868    C0 rfc_send_credit
+802FE878 802FE928   574 rfc_parse_data
+802FEDEC 802FEE9C   624 rfc_process_mx_message
+802FF410 802FF4C0    38 rfc_calc_fcs
+802FF448 802FF4F8    4C rfc_check_fcs
+802FF494 802FF544   158 rfc_alloc_multiplexer_channel
+802FF5EC 802FF69C    88 rfc_release_multiplexer_channel
+802FF674 802FF724    74 rfc_timer_start
+802FF6E8 802FF798    58 rfc_timer_stop
+802FF740 802FF7F0    80 rfc_port_timer_start
+802FF7C0 802FF870    58 rfc_port_timer_stop
+802FF818 802FF8C8    C4 rfc_check_mcb_active
+802FF8DC 802FF98C    3C rfcomm_process_timeout
+802FF918 802FF9C8    54 rfc_sec_check_complete
+802FF96C 802FFA1C   158 rfc_port_closed
+802FFAC4 802FFB74    8C rfc_inc_credit
+802FFB50 802FFC00    3C rfc_dec_credit
+802FFB8C 802FFC3C    64 rfc_check_send_cmd
+802FFBF0 802FFCA0   378 SDP_InitDiscoveryDb
+802FFF68 80300018    5C SDP_ServiceSearchRequest
+802FFFC4 80300074    64 SDP_ServiceSearchAttributeRequest
+80300028 803000D8    28 SDP_FindAttributeInRec
+80300050 80300100    CC SDP_FindServiceInDb
+8030011C 803001CC   108 SDP_FindServiceUUIDInDb
+80300224 803002D4   360 SDP_SetLocalDiRecord
+80300584 80300634   4B0 SDP_GetLocalDiRecord
+80300A34 80300AE4    24 SDP_SetTraceLevel
+80300A58 80300B08   13C sdp_db_service_search
+80300B94 80300C44    D8 find_uuid_in_seq
+80300C6C 80300D1C    5C sdp_db_find_record
+80300CC8 80300D78    40 sdp_db_find_attr_in_rec
+80300D08 80300DB8    E0 SDP_CreateRecord
+80300DE8 80300E98   114 SDP_DeleteRecord
+80300EFC 80300FAC   398 SDP_AddAttribute
+80301294 80301344    D8 SDP_AddUuidSequence
+8030136C 8030141C   17C SDP_AddServiceClassIdList
+803014E8 80301598   23C SDP_DeleteAttribute
+80301724 803017D4    EC sdpu_build_uuid_seq
+80301810 803018C0   130 sdp_snd_service_search_req
+80301940 803019F0    34 sdp_disc_connected
+80301974 80301A24   140 sdp_disc_server_rsp
+80301AB4 80301B64   148 process_service_search_rsp
+80301BFC 80301CAC   2A8 process_service_attr_rsp
+80301EA4 80301F54   2D4 process_service_search_attr_rsp
+80302178 80302228   1EC save_attr_seq
+80302364 80302414    A0 add_record
+80302404 803024B4   598 add_attr
+8030299C 80302A4C   1A0 sdp_init
+80302B3C 80302BEC    C4 sdp_connect_ind
+80302C00 80302CB0   190 sdp_connect_cfm
+80302D90 80302E40   13C sdp_config_ind
+80302ECC 80302F7C   17C sdp_config_cfm
+80303048 803030F8    F8 sdp_disconnect_ind
+80303140 803031F0    D4 sdp_data_ind
+80303214 803032C4   114 sdp_conn_originate
+80303328 803033D8    9C sdp_disconnect
+803033C4 80303474    BC sdp_disconnect_cfm
+80303480 80303530    88 sdp_conn_timeout
+80303508 803035B8   154 sdp_server_handle_client_req
+8030365C 8030370C   410 process_service_search
+80303A6C 80303B1C   390 process_service_attr_req
+80303DFC 80303EAC   41C process_service_search_attr_req
+80304218 803042C8    90 sdpu_find_ccb_by_cid
+803042A8 80304358    74 sdpu_allocate_ccb
+8030431C 803043CC    38 sdpu_release_ccb
+80304354 80304404   1D0 sdpu_build_attrib_seq
+80304524 803045D4   154 sdpu_build_attrib_entry
+80304678 80304728   13C sdpu_build_n_send_error
+803047B4 80304864   350 sdpu_extract_uid_seq
+80304B04 80304BB4   250 sdpu_extract_attr_seq
+80304D54 80304E04    D0 sdpu_get_len_from_type
+80304E24 80304ED4    E0 sdpu_is_base_uuid
+80304F04 80304FB4   274 sdpu_compare_uuid_arrays
+80305178 80305228    90 sdpu_compare_uuid_with_attr
+80305208 803052B8    50 sdpu_sort_attr_list
+80305258 80305308    A8 USB_LOG
+80305300 803053B0    AC USB_ERR
+803053AC 8030545C    F8 IUSB_OpenLib
+803054A4 80305554     8 IUSB_CloseLib
+803054AC 8030555C   15C _intBlkCtrlCb
+80305608 803056B8   134 IUSB_OpenDeviceIds
+8030573C 803057EC   114 IUSB_CloseDeviceAsync
+80305850 80305900   32C __IntrBlkMsgInt
+80305B7C 80305C2C    74 IUSB_ReadIntrMsgAsync
+80305BF0 80305CA0    74 IUSB_ReadBlkMsgAsync
+80305C64 80305D14    74 IUSB_WriteBlkMsgAsync
+80305CD8 80305D88   594 __CtrlMsgInt
+8030626C 8030631C    8C IUSB_WriteCtrlMsgAsync
+8030651C 803065CC   1DC WPADiSendData
+803066F8 803067A8   104 WPADiRadioSensitivity
+803067FC 803068AC   BAC IsControllerDataChanged
+803073A8 80307458   10C CheckButtonCombination
+803074B4 80307564   184 WPADiCheckContInputs
+80307638 803076E8   728 WPADiManageHandler
+80307D80 80307E30   270 __ClearControlBlock
+80307FF0 803080A0   210 WPADiInitSub
+80308200 803082B0    54 WPADInit
+803082AC 8030835C    34 WPADGetSensorBarPosition
+803082E0 80308390    D4 setupCallback
+803083B4 80308464    E4 abortConnCallback
+80308498 80308548   8DC firmwareCheckCallback
+80308D74 80308E24   100 WPADiRetrieveChannel
+80308E74 80308F24   444 WPADiConnCallback
+803092B8 80309368    6C WPADiRecvCallback
+80309324 803093D4    D8 WPADGetAccGravityUnit
+803093FC 803094AC    24 DisconnectCallback
+80309420 803094D0    C4 WPADDisconnect
+803094E4 80309594    8C WPADProbe
+80309570 80309620    68 WPADSetSamplingCallback
+803095D8 80309688    68 WPADSetConnectCallback
+80309640 803096F0    68 WPADSetExtensionCallback
+803096A8 80309758    48 WPADGetDataFormat
+803096F0 803097A0    B0 WPADSetDataFormat
+803097A0 80309850    54 __infoCallback
+803097F4 803098A4   220 WPADGetInfoAsync
+80309A14 80309AC4    CC WPADControlMotor
+80309AE0 80309B90    34 WPADEnableMotor
+80309B14 80309BC4    34 WPADIsMotorEnabled
+80309B48 80309BF8   1E8 WPADControlLed
+80309D30 80309DE0    AC WPADSaveConfig
+80309DDC 80309E8C   1A0 WPADRead
+80309F7C 8030A02C   17C WPADSetAutoSamplingBuf
+8030A0F8 8030A1A8    C4 WPADiExcludeButton
+8030A1BC 8030A26C   180 WPADiCopyOut
+8030A33C 8030A3EC    44 WPADIsSpeakerEnabled
+8030A380 8030A430  161C WPADControlSpeaker
+8030B99C 8030BA4C    34 WPADGetSpeakerVolume
+8030B9D0 8030BA80    50 WPADSetSpeakerVolume
+8030BA20 8030BAD0   138 IsBusyStream
+8030BB58 8030BC08    84 WPADCanSendStreamData
+8030BBDC 8030BC8C   210 WPADSendStreamData
+8030BDEC 8030BE9C     8 WPADGetDpdSensitivity
+8030BDF4 8030BEA4    44 WPADIsDpdEnabled
+8030BE38 8030BEE8    30 __dpdCb
+8030BE68 8030BF18  107C WPADControlDpd
+8030CEE4 8030CF94   234 __SendData
+8030D118 8030D1C8   210 WPADiSendSetReportType
+8030D328 8030D3D8   1B4 WPADiSendWriteDataCmd
+8030D4DC 8030D58C   1B8 WPADiSendWriteData
+8030D694 8030D744   1AC WPADiSendReadData
+8030D840 8030D8F0    60 WPADiClearQueue
+8030D8A0 8030D950   128 abortInitExtension
+8030D9C8 8030DA78   644 getDevConfig
+8030E00C 8030E0BC   500 getExtConfig
+8030E50C 8030E5BC   270 getExtType
+8030E77C 8030E82C   190 getGameInfo
+8030E90C 8030E9BC    B0 WPADiHIDParser
+8030E9BC 8030EA6C   410 __a1_20_status_report
+8030EDCC 8030EE7C   390 __a1_21_user_data
+8030F15C 8030F20C   244 __a1_22_ack
+8030F3A0 8030F450   2D8 __parse_dpd_data
+8030F678 8030F728   1B8 __a1_30_data_type
+8030F830 8030F8E0   240 __a1_31_data_type
+8030FA70 8030FB20   7B8 __a1_32_data_type
+80310228 803102D8   274 __a1_33_data_type
+803104A0 80310550   86C __a1_35_data_type
+80310D0C 80310DBC   20C __a1_36_data_type
+80310F18 80310FC8   85C __a1_37_data_type
+80311778 80311828   5E4 __a1_3e_data_type
+80311D5C 80311E0C   5F4 __a1_3f_data_type
+80312354 80312404   6F0 WPADiCreateKey
+80312A44 80312AF4   6F8 WPADiCreateKeyFor3rd
+8031313C 803131EC   2C0 WPADiDecode
+8031344C 803134FC    50 App_MEMalloc
+803134EC 8031359C    78 SyncFlushCallback
+80313564 80313614    58 DeleteFlushCallback
+803135BC 8031366C    58 ShutFlushCallback
+80313628 803136D8   158 WUDiIsSyncDisabled
+80313780 80313830   10C WUDiSaveDeviceToNand
+8031388C 8031393C   164 WUDiSyncDone
+803139F0 80313AA0   83C SyncHandler
+8031424C 803142FC    98 WUDiTerminateDevice
+803142E4 80314394    B4 WUDiDeleteDevice
+80314398 80314448   134 DeleteAllHandler
+803144EC 8031459C   114 WUDiClearUnregisteredDevice
+80314600 803146B0   1D4 EnableStackHandler
+803147F4 803148A4   124 WUDiGetRegisteredDevice
+80314918 803149C8    E4 InitHandler
+80314A1C 80314ACC    84 ShutdownHandler
+80314AC0 80314B70   38C InitCore
+80314E4C 80314EFC    F8 WUDInit
+80314F44 80314FF4    4C WUDRegisterAllocator
+80315428 803154D8    98 WUDStopSyncSimple
+803154C0 80315570    EC WUDSetDisableChannel
+803155AC 8031565C    5C WUDSetHidRecvCallback
+80315608 803156B8    5C WUDSetHidConnCallback
+80315664 80315714    58 WUDSetVisibility
+803156C0 80315770   178 remove_patch_cb
+80315838 803158E8   230 write_patch_cb
+80315A68 80315B18    D4 install_patch_cb
+80315B3C 80315BEC   158 WUDiInitSub
+80315C94 80315D44   118 WUDiRegisterDevice
+80315DAC 80315E5C   144 WUDiRemoveDevice
+80315EF0 80315FA0    D8 WUDiGetDevInfo
+80315FC8 80316078    C0 WUDiGetNewDevInfo
+80316088 80316138   118 WUDiMoveTopSmpDevInfoPtr
+803161A0 80316250   118 WUDiMoveBottomSmpDevInfoPtr
+803162B8 80316368   158 WUDiMoveTopOfDisconnectedSmpDevice
+80316410 803164C0   118 WUDiMoveTopStdDevInfoPtr
+80316528 803165D8   118 WUDiMoveBottomStdDevInfoPtr
+80316640 803166F0   158 WUDiMoveTopOfDisconnectedStdDevice
+80316798 80316848    34 CleanupCallback
+803167CC 8031687C   554 WUDSecurityCallback
+80316D20 80316DD0   1EC WUDSearchCallback
+80316F0C 80316FBC   338 WUDVendorSpecificCallback
+80317244 803172F4    50 WUDDeviceStatusCallback
+80317294 80317344   2EC WUDStoredLinkKeyCallback
+80317580 80317630    F4 WUDPowerManagerCallback
+80317674 80317724    54 _WUDGetDevAddr
+803176C8 80317778    5C _WUDGetQueuedSize
+80317724 803177D4    5C _WUDGetNotAckedSize
+80317780 80317830    3C _WUDGetLinkNumber
+803177BC 8031786C   4E8 WUDHidHostCallback
+80317CA4 80317D54    3C bta_hh_co_data
+80317CE0 80317D90    10 bta_hh_co_open
+80317CF0 80317DA0    10 bta_hh_co_close
+80317D00 80317DB0     8 bta_dm_co_get_compress_memory
+80317D08 80317DB8    50 WUD_DEBUGPrint
+803183E8 80318498   194 calc_button_repeat
+8031857C 8031862C   194 calc_acc_horizon
+80318710 803187C0   124 calc_acc_vertical
+80318834 803188E4   608 read_kpad_acc
+80318E3C 80318EEC   1E8 select_2obj_first
+80319024 803190D4   228 select_2obj_continue
+8031924C 803192FC   1B4 select_1obj_first
+80319400 803194B0   174 select_1obj_continue
+80319574 80319624   3E8 calc_dpd_variable
+8031995C 80319A0C   458 read_kpad_dpd
+80319DB4 80319E64   128 clamp_stick_circle
+80319EDC 80319F8C   224 clamp_stick_cross
+8031A100 8031A1B0   278 read_kpad_stick
+8031A378 8031A428   718 KPADRead
+8031AA90 8031AB40   35C KPADInit
+8031B12C 8031B1DC    A0 ARCInitHandle
+8031B1CC 8031B27C   2A4 ARCOpen
+8031B470 8031B520    50 ARCFastOpen
+8031B4C0 8031B570   264 ARCConvertPathToEntrynum
+8031B724 8031B7D4   1C8 entryToPath
+8031B8EC 8031B99C    14 ARCGetStartAddrInMem
+8031B900 8031B9B0     8 ARCGetStartOffset
+8031B908 8031B9B8     8 ARCGetLength
+8031DA74 8031DB24    10 connect__Q210homebutton10ControllerFv
+8031DA88 8031DB38     8 setSpeakerVol__Q210homebutton10ControllerFf
+8031DA90 8031DB40    9C playSound__Q210homebutton10ControllerFi
+8031DB2C 8031DBDC    60 isPlayingSoundId__Q210homebutton10ControllerCFi
+8031DB8C 8031DC3C    10 initSound__Q210homebutton10ControllerFv
+8031DB9C 8031DC4C   238 updateSound__Q210homebutton10ControllerFv
+8031DDD4 8031DE84    10 isPlayReady__Q210homebutton10ControllerCFv
+8031DDE8 8031DE98    64 startMotor__Q210homebutton10ControllerFv
+8031DE4C 8031DEFC    30 stopMotor__Q210homebutton10ControllerFv
+803276EC 8032779C     C GetFrameSize__Q36nw4hbm3lyt13AnimTransformCFv
+8033B7A4 80337FF0   234 Bind__Q34nw4r3g3d7ResFileFQ34nw4r3g3d7ResFile
+8033B9D8 80338224   200 Release__Q34nw4r3g3d7ResFileFv
+8033BBD8 80338424   2C4 Init__Q34nw4r3g3d7ResFileFv
+8033BE9C 803386E8   120 Terminate__Q34nw4r3g3d7ResFileFv
+8033BFBC 80338808   94C CheckRevision__Q34nw4r3g3d7ResFileCFv
+8033C908 80339154    44 GetResByteCode__Q34nw4r3g3d6ResMdlCFPCc
+8033C9E0 8033922C    54 GetResNode__Q34nw4r3g3d6ResMdlCFi
+8033CA34 80339280    54 GetResNode__Q34nw4r3g3d6ResMdlCFUl
+8033CA88 803392D4    34 GetResNodeNumEntries__Q34nw4r3g3d6ResMdlCFv
+8033CABC 80339308    54 GetResVtxPos__Q34nw4r3g3d6ResMdlCFi
+8033CB10 8033935C    54 GetResVtxPos__Q34nw4r3g3d6ResMdlCFUl
+8033CB64 803393B0    34 GetResVtxPosNumEntries__Q34nw4r3g3d6ResMdlCFv
+8033CB98 803393E4    54 GetResVtxNrm__Q34nw4r3g3d6ResMdlCFi
+8033CBEC 80339438    54 GetResVtxNrm__Q34nw4r3g3d6ResMdlCFUl
+8033CC40 8033948C    34 GetResVtxNrmNumEntries__Q34nw4r3g3d6ResMdlCFv
+8033CC74 803394C0    54 GetResVtxClr__Q34nw4r3g3d6ResMdlCFi
+8033CCC8 80339514    54 GetResVtxClr__Q34nw4r3g3d6ResMdlCFUl
+8033CD1C 80339568    34 GetResVtxClrNumEntries__Q34nw4r3g3d6ResMdlCFv
+8033CD50 8033959C    54 GetResVtxTexCoord__Q34nw4r3g3d6ResMdlCFi
+8033CDA4 803395F0    54 GetResVtxFurPos__Q34nw4r3g3d6ResMdlCFi
+8033E348 8033AB94    58 CallDisplayList__Q34nw4r3g3d6ResTevCFb
+8033E3A0 8033ABEC    64 CopyTo__Q34nw4r3g3d6ResTevFPv
+8033E404 8033AC50    18 DCStore__Q34nw4r3g3d6ResTevFb
+8033E41C 8033AC68    20 GetParent__Q34nw4r3g3d6ResMatFv
+8033E43C 8033AC88    1C DCStore__Q34nw4r3g3d9ResMatPixFb
+8033E458 8033ACA4    1C DCStore__Q34nw4r3g3d14ResMatTevColorFb
+8033E474 8033ACC0    1C DCStore__Q34nw4r3g3d20ResMatIndMtxAndScaleFb
+8033E490 8033ACDC    1C DCStore__Q34nw4r3g3d17ResMatTexCoordGenFb
+8033E50C 8033AD58    3C CopyTo__Q34nw4r3g3d9ResMatPixCFPv
+8033E548 8033AD94    3C CopyTo__Q34nw4r3g3d14ResMatTevColorCFPv
+8033E584 8033ADD0    3C CopyTo__Q34nw4r3g3d20ResMatIndMtxAndScaleCFPv
+8033E5C0 8033AE0C    3C CopyTo__Q34nw4r3g3d17ResMatTexCoordGenCFPv
+8033E5FC 8033AE48    34 GetTexObj__Q34nw4r3g3d9ResTexObjCF11_GXTexMapID
+8033E630 8033AE7C    34 GetTexObj__Q34nw4r3g3d9ResTexObjF11_GXTexMapID
+8033E664 8033AEB0    44 IsValidTexObj__Q34nw4r3g3d9ResTexObjCF11_GXTexMapID
+8033E6A8 8033AEF4    88 CopyTo__Q34nw4r3g3d9ResTexObjCFPv
+8033E730 8033AF7C    34 GetTlut__Q34nw4r3g3d10ResTlutObjCF7_GXTlut
+8033E764 8033AFB0    34 GetTlut__Q34nw4r3g3d10ResTlutObjF7_GXTlut
+8033E798 8033AFE4    44 IsValidTlut__Q34nw4r3g3d10ResTlutObjCF7_GXTlut
+8033E7DC 8033B028    88 CopyTo__Q34nw4r3g3d10ResTlutObjCFPv
+8033E864 8033B0B0    D4 CopyTo__Q34nw4r3g3d9ResTexSrtCFPv
+8033F688 8033BED4    C8 Bind__Q34nw4r3g3d6ResMatFQ34nw4r3g3d7ResFile
+8033F750 8033BF9C    B0 Release__Q34nw4r3g3d6ResMatFv
+8033FB88 8033C3D4    24 Init__Q34nw4r3g3d6ResMatFv
+8033FBAC 8033C3F8    20 GetResTev__Q34nw4r3g3d6ResMatFv
+8033FBCC 8033C418    20 GetResTev__Q34nw4r3g3d6ResMatCFv
+8033FBEC 8033C438   2DC Bind__Q34nw4r3g3d14ResTexPlttInfoFQ34nw4r3g3d7ResFileQ34nw4r3g3d9ResTexObjQ34nw4r3g3d10ResTlutObj
+8033FEC8 8033C714    34 SetArray__Q34nw4r3g3d9ResVtxPosFv
+8033FEFC 8033C748    40 GetArray__Q34nw4r3g3d9ResVtxPosCFPPCvPUc
+8033FF3C 8033C788    5C CopyTo__Q34nw4r3g3d9ResVtxPosCFPv
+8033FF98 8033C7E4    34 SetArray__Q34nw4r3g3d9ResVtxNrmFv
+8033FFCC 8033C818    40 GetArray__Q34nw4r3g3d9ResVtxNrmCFPPCvPUc
+8034000C 8033C858    5C CopyTo__Q34nw4r3g3d9ResVtxNrmCFPv
+80340068 8033C8B4    40 SetArray__Q34nw4r3g3d9ResVtxClrF7_GXAttr
+803400A8 8033C8F4    40 GetArray__Q34nw4r3g3d9ResVtxClrCFPPCvPUc
+803400E8 8033C934    5C CopyTo__Q34nw4r3g3d9ResVtxClrCFPv
+80340144 8033C990    40 GetArray__Q34nw4r3g3d14ResVtxTexCoordCFPPCvPUc
+80340184 8033C9D0    74 SetArray__Q34nw4r3g3d12ResVtxFurPosFUs
+803401F8 8033CA44    18 DCStore__Q34nw4r3g3d9ResVtxPosFb
+80340210 8033CA5C    18 DCStore__Q34nw4r3g3d9ResVtxNrmFb
+80340258 8033CAA4    18 DCStore__Q34nw4r3g3d9ResVtxClrFb
+80340270 8033CABC    18 DCStore__Q34nw4r3g3d14ResVtxTexCoordFb
+80340288 8033CAD4    18 DCStore__Q34nw4r3g3d7ResPlttFb
+803402A0 8033CAEC    BC GetTexObjParam__Q34nw4r3g3d6ResTexCFPPvPUsPUsP9_GXTexFmtPfPfPUc
+8034035C 8033CBA8    BC GetTexObjCIParam__Q34nw4r3g3d6ResTexCFPPvPUsPUsP11_GXCITexFmtPfPfPUc
+80340418 8033CC64     C Init__Q34nw4r3g3d6ResTexFv
+80340424 8033CC70   130 PatchChrAnmResult__Q34nw4r3g3d7ResNodeCFPQ34nw4r3g3d12ChrAnmResult
+80340554 8033CDA0   168 CalcChrAnmResult__Q34nw4r3g3d7ResNodeCFPQ34nw4r3g3d12ChrAnmResult
+803406BC 8033CF08   12C GetResKeyFrameAnmResult__Q34nw4r3g3d6detailFPCQ34nw4r3g3d18ResKeyFrameAnmDataf
+803407E8 8033D034   100 GetResColorAnmResult__Q34nw4r3g3d6detailFPCQ34nw4r3g3d21ResColorAnmFramesDataf
+803408E8 8033D134   120 GetAnmResult__Q34nw4r3g3d9ResAnmVisCFUlf
+80340A08 8033D254   16C GetAnmResult__Q34nw4r3g3d9ResAnmClrCFPQ34nw4r3g3d12ClrAnmResultUlf
+80340B74 8033D3C0    AC SearchFrame__Q34nw4r3g3d30@unnamed@g3d_resanmtexpat_cpp@FPCQ34nw4r3g3d19ResAnmTexPatAnmDataf
+80340C20 8033D46C   180 GetAnmResult__Q34nw4r3g3d12ResAnmTexPatCFPQ34nw4r3g3d15TexPatAnmResultUlf
+80340DA0 8033D5EC   170 Bind__Q34nw4r3g3d12ResAnmTexPatFQ34nw4r3g3d7ResFile
+80340F10 8033D75C   1A0 Release__Q34nw4r3g3d12ResAnmTexPatFv
+803410B0 8033D8FC   414 GetAnmResult__Q34nw4r3g3d12ResAnmTexSrtCFPQ34nw4r3g3d15TexSrtAnmResultUlf
+803414C4 8033DD10   2B8 GetAnmScale__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r4math4VEC3PCQ34nw4r3g3d17ResAnmChrNodeDataPCQ44nw4r3g3d17ResAnmChrNodeData7AnmDataf
+8034177C 8033DFC8   12C CalcAnimationFVS<Q44nw4r3g3d27@unnamed@g3d_resanmchr_cpp@46CAnmFmtTraits<Q34nw4r3g3d18ResAnmChrFVS96Data>>__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPCQ34nw4r3g3d16ResAnmChrFVSDataf_f
+803418A8 8033E0F4   170 CalcAnimationFVS<Q44nw4r3g3d27@unnamed@g3d_resanmchr_cpp@46CAnmFmtTraits<Q34nw4r3g3d18ResAnmChrFVS48Data>>__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPCQ34nw4r3g3d16ResAnmChrFVSDataf_f
+80341A18 8033E264   1C0 CalcAnimationFVS<Q44nw4r3g3d27@unnamed@g3d_resanmchr_cpp@46CAnmFmtTraits<Q34nw4r3g3d18ResAnmChrFVS32Data>>__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPCQ34nw4r3g3d16ResAnmChrFVSDataf_f
+80341BD8 8033E424   A5C GetAnmRotation__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r4math5MTX34PQ34nw4r4math4VEC3RCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataPCQ44nw4r3g3d17ResAnmChrNodeData7AnmDataf
+80342634 8033EE80   270 GetAnmTranslation__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r4math4VEC3PCQ34nw4r3g3d17ResAnmChrNodeDataPCQ44nw4r3g3d17ResAnmChrNodeData7AnmDataf
+803428A4 8033F0F0    18 GetAnmResult___Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+803428BC 8033F108    8C GetAnmResult_T__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+80342948 8033F194    6C GetAnmResult_R__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+803429B4 8033F200    40 GetAnmResult_S__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+803429F4 8033F240    A8 GetAnmResult_RT__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+80342A9C 8033F2E8    9C GetAnmResult_SR__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+80342B38 8033F384    98 GetAnmResult_ST__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+80342BD0 8033F41C    B8 GetAnmResult_SRT__Q34nw4r3g3d27@unnamed@g3d_resanmchr_cpp@FPQ34nw4r3g3d12ChrAnmResultRCQ34nw4r3g3d17ResAnmChrInfoDataPCQ34nw4r3g3d17ResAnmChrNodeDataf
+80342C88 8033F4D4    80 GetAnmResult__Q34nw4r3g3d9ResAnmChrCFPQ34nw4r3g3d12ChrAnmResultUlf
+803433D4 8033FC20    D0 GetAnmResult__Q34nw4r3g3d14ResAnmAmbLightCFPQ34nw4r3g3d17AmbLightAnmResultf
+803434A4 8033FCF0   3F8 GetAnmResult__Q34nw4r3g3d11ResAnmLightCFPQ34nw4r3g3d14LightAnmResultf
+8034389C 803400E8   160 GetAnmResult__Q34nw4r3g3d9ResAnmFogCFPQ34nw4r3g3d12FogAnmResultf
+80343A1C 80340268   318 GetAnmResult__Q34nw4r3g3d12ResAnmCameraCFPQ34nw4r3g3d15CameraAnmResultf
+803448F8 80341144   150 Construct__Q34nw4r3g3d12AnmObjVisResFP12MEMAllocatorPiQ34nw4r3g3d9ResAnmVisQ34nw4r3g3d6ResMdl
+80344A48 80341294    64 SetFrame__Q34nw4r3g3d12AnmObjVisResFf
+80344AC4 80341310    84 UpdateFrame__Q34nw4r3g3d12AnmObjVisResFv
+80344C4C 80341498    34 GetResult__Q34nw4r3g3d12AnmObjVisResFUl
+80344C80 803414CC    BC ApplyVisAnmResult__Q24nw4r3g3dFQ34nw4r3g3d6ResMdlPQ34nw4r3g3d9AnmObjVis
+80344D3C 80341588    8C ApplyVisAnmResult__Q24nw4r3g3dFPUcQ34nw4r3g3d6ResMdlPQ34nw4r3g3d9AnmObjVis
+80344F3C 80341788    1C TestExistence__Q34nw4r3g3d12AnmObjMatClrCFUl
+803455FC 80341E48   530 ApplyClrAnmResult__Q24nw4r3g3dFQ34nw4r3g3d10ResMatChanQ34nw4r3g3d14ResMatTevColorPCQ34nw4r3g3d12ClrAnmResult
+80345B2C 80342378    10 __ad__Q34nw4r2ut5ColorCFUl
+80345B3C 80342388    10 __or__Q34nw4r2ut5ColorCFUl
+803471D0 80343A1C    64 __dt__Q34nw4r3g3d13AnmObjChrNodeFv
+80347234 80343A80    EC Attach__Q34nw4r3g3d13AnmObjChrNodeFiPQ34nw4r3g3d12AnmObjChrRes
+80347320 80343B6C   118 Detach__Q34nw4r3g3d13AnmObjChrNodeFi
+80347438 80343C84    60 DetachAll__Q34nw4r3g3d13AnmObjChrNodeFv
+80347498 80343CE4    78 UpdateFrame__Q34nw4r3g3d13AnmObjChrNodeFv
+803476C8 80343F14    F0 Bind__Q34nw4r3g3d13AnmObjChrNodeFQ34nw4r3g3d6ResMdl
+803477B8 80344004   100 Bind__Q34nw4r3g3d13AnmObjChrNodeFQ34nw4r3g3d6ResMdlUlQ44nw4r3g3d9AnmObjChr10BindOption
+803478B8 80344104    B8 Release__Q34nw4r3g3d13AnmObjChrNodeFv
+80347970 803441BC   13C Release__Q34nw4r3g3d13AnmObjChrNodeFQ34nw4r3g3d6ResMdlUlQ44nw4r3g3d9AnmObjChr10BindOption
+80347AAC 803442F8    90 G3dProc__Q34nw4r3g3d13AnmObjChrNodeFUlUlPv
+80347B3C 80344388   174 Construct__Q34nw4r3g3d14AnmObjChrBlendFP12MEMAllocatorPUlQ34nw4r3g3d6ResMdli
+80348868 803450B4   1F8 Bind__Q34nw4r3g3d12AnmObjChrResFQ34nw4r3g3d6ResMdlUlQ44nw4r3g3d9AnmObjChr10BindOption
+80348A60 803452AC   1CC Release__Q34nw4r3g3d12AnmObjChrResFQ34nw4r3g3d6ResMdlUlQ44nw4r3g3d9AnmObjChr10BindOption
+80348E2C 80345678    7C IsDerivedFrom__Q34nw4r3g3d14AnmObjChrBlendCFQ44nw4r3g3d6G3dObj7TypeObj
+80348F4C 80345798    68 __dt__Q34nw4r3g3d14AnmObjChrBlendFv
+8034902C 80345878    1C TestExistence__Q34nw4r3g3d9AnmObjShpCFUl
+8034A574 80346DC0    78 Destroy__Q34nw4r3g3d6G3dObjFv
+8034A644 80346E90     8 PlayPolicy_Onetime__Q24nw4r3g3dFfff
+8034A64C 80346E98    70 PlayPolicy_Loop__Q24nw4r3g3dFfff
+8034A6BC 80346F08    28 SetAnmFlag__Q34nw4r3g3d6AnmObjFQ44nw4r3g3d6AnmObj7AnmFlagb
+8034A6E4 80346F30    18 TestAnmFlag__Q34nw4r3g3d6AnmObjCFQ44nw4r3g3d6AnmObj7AnmFlag
+8034A6FC 80346F48    80 GDSetGenMode2__Q34nw4r3g3d4fifoFUcUcUcUc11_GXCullMode
+8034A77C 80346FC8    30 GDSetCullMode__Q34nw4r3g3d4fifoF11_GXCullMode
+8034A7AC 80346FF8    70 GDSetTexCoordScale2__Q34nw4r3g3d4fifoF13_GXTexCoordIDUsUcUcUsUcUc
+8034A81C 80347068   298 GDSetIndTexMtx__Q34nw4r3g3d4fifoFUlRCQ34nw4r4math5MTX34
+8034AAB4 80347300    5C GDResetCurrentMtx__Q34nw4r3g3d4fifoFv
+8034AB10 8034735C    7C GDSetCurrentMtx__Q34nw4r3g3d4fifoFPCUl
+8034AB8C 803473D8    80 GDLoadTexMtxImm3x3__Q34nw4r3g3d4fifoFRCQ34nw4r4math5MTX33Ul
+8034AC0C 80347458    DC Copy32ByteBlocks__Q34nw4r3g3d6detailFPvPCvUl
+8034ACE8 80347534    C8 ZeroMemory32ByteBlocks__Q34nw4r3g3d6detailFPvUl
+8034ADB0 803475FC   3E4 EnvironmentMapping__Q44nw4r3g3d6detail19ScnDependentMtxFuncFPQ34nw4r4math5MTX34ScSc
+8034B194 803479E0   12C ProjectionMapping__Q44nw4r3g3d6detail19ScnDependentMtxFuncFPQ34nw4r4math5MTX34ScSc
+8034B2C0 80347B0C   44C EnvironmentSpecularMapping__Q44nw4r3g3d6detail19ScnDependentMtxFuncFPQ34nw4r4math5MTX34ScSc
+8034B71C 80347F68    70 FifoSend__Q44nw4r3g3d8G3DState13IndTexMtxInfoCFv
+8034B7D8 80348024    F4 SetLightSetting__Q54nw4r3g3d8G3DState23@unnamed@g3d_state_cpp@10LightStateFRCQ34nw4r3g3d12LightSetting
+8034B8CC 80348118   418 LoadLightSet__Q54nw4r3g3d8G3DState23@unnamed@g3d_state_cpp@10LightStateFiPUlPUlPUlPUlPQ34nw4r3g3d11AmbLightObj
+8034BCE4 80348530    98 __ct__Q54nw4r3g3d8G3DState23@unnamed@g3d_state_cpp@14CameraMtxStateFv
+8034BD7C 803485C8    70 LoadResMatMisc__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d10ResMatMisc
+8034BDEC 80348638   268 LoadResTexObj__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d9ResTexObj
+8034C054 803488A0   14C LoadResTlutObj__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d10ResTlutObj
+8034C1A0 803489EC   1CC LoadResGenMode__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d10ResGenMode
+8034C36C 80348BB8   210 LoadResTev__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d6ResTev
+8034C57C 80348DC8    AC LoadResMatPix__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d9ResMatPix
+8034C628 80348E74    AC LoadResMatTevColor__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d14ResMatTevColor
+8034C6D4 80348F20    B8 LoadResMatIndMtxAndScale__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d20ResMatIndMtxAndScale
+8034C78C 80348FD8   1D0 LoadResMatIndMtxAndScale__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d20ResMatIndMtxAndScaleRQ44nw4r3g3d8G3DState8IndMtxOp
+8034C95C 803491A8   72C LoadResMatChan__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d10ResMatChanUlUlUlUl8_GXColorb
+8034D088 803498D4    90 LoadResMatTexCoordGen__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d17ResMatTexCoordGen
+8034D118 80349964   2AC LoadResTexSrt__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d9ResTexSrt
+8034D3C4 80349C10   1A4 LoadResShpPrePrimitive__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d6ResShp
+8034D568 80349DB4   348 LoadResShpPrimitive__Q34nw4r3g3d8G3DStateFQ34nw4r3g3d6ResShpPCQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34
+8034D8B0 8034A0FC    88 SetViewPosNrmMtxArray__Q34nw4r3g3d8G3DStateFPCQ34nw4r4math5MTX34PCQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34
+8034D938 8034A184    C4 GetViewNrmMtxPtr__Q34nw4r3g3d8G3DStateFUl
+8034F3B0 8034BBFC    B0 GetModelLocalAxisY2__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math4VEC3PCQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34
+8034F460 8034BCAC    C8 GetModelLocalAxisY3__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math4VEC3PCQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34
+8034F528 8034BD74   22C Calc_BILLBOARD_STD__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34bPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlUl
+8034F754 8034BFA0   2C4 Calc_BILLBOARD_PERSP_STD__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34bPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlUl
+8034FA18 8034C264   2CC Calc_BILLBOARD_ROT__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34bPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlUl
+8034FCE4 8034C530   364 Calc_BILLBOARD_PERSP_ROT__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34bPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlUl
+80350048 8034C894   264 Calc_BILLBOARD_Y__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34bPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlUl
+803502AC 8034CAF8   288 Calc_BILLBOARD_PERSP_Y__Q34nw4r3g3d26@unnamed@g3d_calcview_cpp@FPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34bPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlUl
+80350534 8034CD80   324 CalcView__Q24nw4r3g3dFPQ34nw4r4math5MTX34PQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34PCUlUlPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlPQ34nw4r4math5MTX34
+80350858 8034D0A4   49C CalcView_LC__Q24nw4r3g3dFPQ34nw4r4math5MTX34PQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34PCUlUlPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlPQ34nw4r4math5MTX34
+80350CF4 8034D540   55C CalcView_LC_DMA_ModelMtx__Q24nw4r3g3dFPQ34nw4r4math5MTX34PQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34PCUlUlPCQ34nw4r4math5MTX34Q34nw4r3g3d6ResMdlPQ34nw4r4math5MTX34
+80351250 8034DA9C    88 CalcTexMtx__Q24nw4r3g3dFPQ34nw4r4math5MTX34bRCQ34nw4r3g3d6TexSrtQ44nw4r3g3d6TexSrt4FlagQ44nw4r3g3d13TexSrtTypedef13TexMatrixMode
+80352844 8034F090   138 SetUpMdlZ__Q34nw4r3g3d22@unnamed@g3d_draw_cpp@FPUlQ34nw4r3g3d6ResMdlPCQ34nw4r4math5MTX34PCUcPQ34nw4r3g3d21DrawResMdlReplacement
+8035297C 8034F1C8   228 DrawResMdlDirectly__Q24nw4r3g3dFQ34nw4r3g3d6ResMdlPCQ34nw4r4math5MTX34PCQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34PCUcPCUcPQ34nw4r3g3d21DrawResMdlReplacementUl
+80352BA4 8034F3F0    3C FrontToBack__Q34nw4r3g3d22@unnamed@g3d_draw_cpp@FRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ
+80352BE0 8034F42C    64 BackToFront__Q34nw4r3g3d22@unnamed@g3d_draw_cpp@FRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ
+80352C44 8034F490   5BC sort<PQ54nw4r3g3d6detail7workmem4MdlZ,PFRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ_b>__3stdFPQ54nw4r3g3d6detail7workmem4MdlZPQ54nw4r3g3d6detail7workmem4MdlZPFRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ_b_v
+80353200 8034FA4C   5BC sort<PQ54nw4r3g3d6detail7workmem4MdlZ,RPFRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ_b>__3stdFPQ54nw4r3g3d6detail7workmem4MdlZPQ54nw4r3g3d6detail7workmem4MdlZRPFRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ_b_v
+803537BC 80350008   260 __sort132<RPFRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ_b,PQ54nw4r3g3d6detail7workmem4MdlZ>__3stdFPQ54nw4r3g3d6detail7workmem4MdlZPQ54nw4r3g3d6detail7workmem4MdlZPQ54nw4r3g3d6detail7workmem4MdlZRPFRCQ54nw4r3g3d6detail7workmem4MdlZRCQ54nw4r3g3d6detail7workmem4MdlZ_b_v
+80353A1C 80350268     8 __ct__Q34nw4r3g3d6CameraFPQ34nw4r3g3d10CameraData
+80353A24 80350270    50 Init__Q34nw4r3g3d6CameraFv
+80353A74 803502C0   11C Init__Q34nw4r3g3d6CameraFUsUsUsUsUsUs
+80353B90 803503DC    34 SetPosition__Q34nw4r3g3d6CameraFRCQ34nw4r4math4VEC3
+80353C34 80350480   220 SetPosture__Q34nw4r3g3d6CameraFRCQ44nw4r3g3d6Camera11PostureInfo
+80353F08 80350754    48 SetCameraMtxDirectly__Q34nw4r3g3d6CameraFRCQ34nw4r4math5MTX34
+80353F50 8035079C    38 SetPerspective__Q34nw4r3g3d6CameraFffff
+80353F88 803507D4    40 SetOrtho__Q34nw4r3g3d6CameraFffffff
+8035404C 80350898    9C SetViewport__Q34nw4r3g3d6CameraFffff
+803540E8 80350934    18 SetViewportZRange__Q34nw4r3g3d6CameraFff
+80354134 80350980    70 GetViewport__Q34nw4r3g3d6CameraCFPfPfPfPfPfPf
+803541A4 803509F0    60 GetCameraMtx__Q34nw4r3g3d6CameraCFPQ34nw4r4math5MTX34
+80354204 80350A50    DC GetProjectionMtx__Q34nw4r3g3d6CameraCFPQ34nw4r4math5MTX44
+803542E0 80350B2C    D0 GetProjectionTexMtx__Q34nw4r3g3d6CameraCFPQ34nw4r4math5MTX34
+803543B0 80350BFC    80 GetEnvironmentTexMtx__Q34nw4r3g3d6CameraCFPQ34nw4r4math5MTX34
+80354430 80350C7C    84 GXSetViewport__Q34nw4r3g3d6CameraCFv
+803544B4 80350D00    C8 GXSetProjection__Q34nw4r3g3d6CameraCFv
+8035457C 80350DC8    24 GXSetScissor__Q34nw4r3g3d6CameraCFv
+803545A0 80350DEC    1C GXSetScissorBoxOffset__Q34nw4r3g3d6CameraCFv
+803545BC 80350E08   404 UpdateCameraMtx__Q34nw4r3g3d6CameraCFv
+803549C0 8035120C   15C CalcTexMtx_Basic__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34bRCQ34nw4r3g3d6TexSrtQ44nw4r3g3d6TexSrt4Flag
+80354B1C 80351368   168 CalcWorldMtx_Basic__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34PQ34nw4r4math4VEC3PCQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3UlPCQ34nw4r3g3d12ChrAnmResult
+80354CBC 80351508    94 MakeTexSrtMtx_R__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80354D88 803515D4    BC MakeTexSrtMtx_SR__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80354E44 80351690    B0 MakeTexSrtMtx_RT__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80354F44 80351790    DC MakeTexSrtMtx_SRT__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355020 8035186C    78 ProductTexSrtMtx_S__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355098 803518E4   130 ProductTexSrtMtx_R__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+803551C8 80351A14    28 ProductTexSrtMtx_T__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+803551F0 80351A3C   194 ProductTexSrtMtx_SR__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355384 80351BD0   160 ProductTexSrtMtx_RT__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+8035556C 80351DB8   1A8 ProductTexSrtMtx_SRT__Q54nw4r3g3d6detail3dcc22@unnamed@g3d_maya_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355714 80351F60    9C CalcTexMtx_Maya__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34bRCQ34nw4r3g3d6TexSrtQ44nw4r3g3d6TexSrt4Flag
+803557B0 80351FFC   190 CalcWorldMtx_Maya_SSC_Apply__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34PQ34nw4r4math4VEC3PCQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3UlPCQ34nw4r3g3d12ChrAnmResult
+80355978 803521C4    88 MakeTexSrtMtx_R__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355A38 80352284    A0 MakeTexSrtMtx_SR__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355AD8 80352324    C8 MakeTexSrtMtx_RT__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355BF0 8035243C    C8 MakeTexSrtMtx_SRT__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355CB8 80352504    78 ProductTexSrtMtx_S__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355D30 8035257C   110 ProductTexSrtMtx_R__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355E64 803526B0   13C ProductTexSrtMtx_SR__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80355FA0 803527EC   12C ProductTexSrtMtx_RT__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356154 803529A0   15C ProductTexSrtMtx_SRT__Q54nw4r3g3d6detail3dcc21@unnamed@g3d_xsi_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+803562B0 80352AFC    9C CalcTexMtx_Xsi__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34bRCQ34nw4r3g3d6TexSrtQ44nw4r3g3d6TexSrt4Flag
+8035634C 80352B98   1B0 CalcWorldMtx_Xsi__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34PQ34nw4r4math4VEC3PCQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3UlPCQ34nw4r3g3d12ChrAnmResult
+803564FC 80352D48    48 MakeTexSrtMtx_S__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356544 80352D90    AC MakeTexSrtMtx_R__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356628 80352E74    B4 MakeTexSrtMtx_SR__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+803566DC 80352F28    CC MakeTexSrtMtx_RT__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+803567A8 80352FF4    58 MakeTexSrtMtx_ST__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356800 8035304C    CC MakeTexSrtMtx_SRT__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+803568CC 80353118    80 ProductTexSrtMtx_S__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+8035694C 80353198   124 ProductTexSrtMtx_R__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356A94 803532E0   144 ProductTexSrtMtx_SR__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356BD8 80353424   140 ProductTexSrtMtx_RT__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356D18 80353564    94 ProductTexSrtMtx_ST__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356DAC 803535F8   164 ProductTexSrtMtx_SRT__Q54nw4r3g3d6detail3dcc24@unnamed@g3d_3dsmax_cpp@FPQ34nw4r4math5MTX34RCQ34nw4r3g3d6TexSrt
+80356F10 8035375C    9C CalcTexMtx_3dsmax__Q44nw4r3g3d6detail3dccFPQ34nw4r4math5MTX34bRCQ34nw4r3g3d6TexSrtQ44nw4r3g3d6TexSrt4Flag
+80356FAC 803537F8    A8 CalcWorldMtx__Q34nw4r3g3d6ScnObjFPCQ34nw4r4math5MTX34PUl
+80357054 803538A0    14 CalcViewMtx__Q34nw4r3g3d6ScnObjFPCQ34nw4r4math5MTX34
+80357068 803538B4    EC __ct__Q34nw4r3g3d6ScnObjFP12MEMAllocator
+80357154 803539A0    84 __dt__Q34nw4r3g3d6ScnObjFv
+803571D8 80353A24   198 SetScnObjOption__Q34nw4r3g3d6ScnObjFUlUl
+80357370 80353BBC    D0 GetScnObjOption__Q34nw4r3g3d6ScnObjCFUlPUl
+80357440 80353C8C    8C SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34
+803574CC 80353D18    4C GetMtx__Q34nw4r3g3d6ScnObjCFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePQ34nw4r4math5MTX34
+80357518 80353D64     C GetValueForSortOpa__Q34nw4r3g3d6ScnObjCFv
+80358B00 8035534C   220 SetGlbSettings__Q34nw4r3g3d7ScnRootFv
+80358D20 8035556C   188 CalcAnmScn__Q34nw4r3g3d7ScnRootFv
+80358EA8 803556F4    4C CalcWorld__Q34nw4r3g3d7ScnRootFv
+80358F10 8035575C    78 CalcView__Q34nw4r3g3d7ScnRootFv
+80358F88 803557D4    EC GatherDrawScnObj__Q34nw4r3g3d7ScnRootFv
+80359074 803558C0    60 ZSort__Q34nw4r3g3d7ScnRootFv
+803591E8 80355A34    FC __ct__Q34nw4r3g3d7ScnRootFP12MEMAllocatorPQ34nw4r3g3d13IScnObjGatherPPQ34nw4r3g3d6ScnObjUlUlUlPQ34nw4r3g3d8LightObjPQ34nw4r3g3d11AmbLightObjPQ34nw4r3g3d12LightSetData
+80359360 80355BAC   120 Add__Q34nw4r3g3d12ScnObjGatherFPQ34nw4r3g3d6ScnObjbb
+803594E0 80355D2C    40 LessZSortOpa__Q34nw4r3g3d25@unnamed@g3d_scnroot_cpp@FPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj
+80359520 80355D6C    40 LessZSortXlu__Q34nw4r3g3d25@unnamed@g3d_scnroot_cpp@FPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj
+80359560 80355DAC   380 sort<PPQ34nw4r3g3d6ScnObj,PFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b>__3stdFPPQ34nw4r3g3d6ScnObjPPQ34nw4r3g3d6ScnObjPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b_v
+803598E0 8035612C   380 sort<PPQ34nw4r3g3d6ScnObj,RPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b>__3stdFPPQ34nw4r3g3d6ScnObjPPQ34nw4r3g3d6ScnObjRPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b_v
+80359C60 803564AC   100 __sort132<RPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b,PPQ34nw4r3g3d6ScnObj>__3stdFPPQ34nw4r3g3d6ScnObjPPQ34nw4r3g3d6ScnObjPPQ34nw4r3g3d6ScnObjRPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b_v
+80359EE0 8035672C    64 Sort__Q34nw4r3g3d12ScnObjGatherFPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_bPFPCQ34nw4r3g3d6ScnObjPCQ34nw4r3g3d6ScnObj_b
+8035A150 8035699C   25C ScnMdlSmpl_CalcPosture__Q34nw4r3g3d12ScnMdlSimpleFUlPCQ34nw4r4math5MTX34
+8035A3AC 80356BF8    34 ScnMdlSmpl_G3DPROC_GATHER_SCNOBJ__Q34nw4r3g3d12ScnMdlSimpleFUlPQ34nw4r3g3d13IScnObjGather
+8035A3E0 80356C2C   34C ScnMdlSmpl_G3DPROC_CALC_VIEW__Q34nw4r3g3d12ScnMdlSimpleFUlPCQ34nw4r4math5MTX34
+8035A72C 80356F78   890 G3dProc__Q34nw4r3g3d12ScnMdlSimpleFUlUlPv
+8035AFBC 80357808    48 SetScnObjOption__Q34nw4r3g3d12ScnMdlSimpleFUlUl
+8035B004 80357850    40 GetScnObjOption__Q34nw4r3g3d12ScnMdlSimpleCFUlPUl
+8035B044 80357890   5FC SetAnmObj__Q34nw4r3g3d12ScnMdlSimpleFPQ34nw4r3g3d6AnmObjQ44nw4r3g3d12ScnMdlSimple10AnmObjType
+8035B640 80357E8C   178 RemoveAnmObj__Q34nw4r3g3d12ScnMdlSimpleFPQ34nw4r3g3d6AnmObj
+8035B7B8 80358004    EC RemoveAnmObj__Q34nw4r3g3d12ScnMdlSimpleFQ44nw4r3g3d12ScnMdlSimple10AnmObjType
+8035B974 803581C0    B8 UpdateFrame__Q34nw4r3g3d12ScnMdlSimpleFv
+8035BA6C 803582B8    24 GetViewPosMtxArray__Q34nw4r3g3d12ScnMdlSimpleFv
+8035BA90 803582DC    34 GetViewNrmMtxArray__Q34nw4r3g3d12ScnMdlSimpleFv
+8035BAC4 80358310    34 GetViewTexMtxArray__Q34nw4r3g3d12ScnMdlSimpleFv
+8035BAF8 80358344   218 __ct__Q34nw4r3g3d12ScnMdlSimpleFP12MEMAllocatorQ34nw4r3g3d6ResMdlPQ34nw4r4math5MTX34PUlPQ34nw4r4math5MTX34PQ34nw4r4math5MTX33PQ34nw4r4math5MTX34ii
+8035BD10 8035855C   124 __dt__Q34nw4r3g3d12ScnMdlSimpleFv
+8035CF48 80359794   6D0 ScnMdl_G3DPROC_CALC_MAT__Q34nw4r3g3d6ScnMdlFUlPv
+8035D618 80359E64   4B4 G3dProc__Q34nw4r3g3d6ScnMdlFUlUlPv
+8035DACC 8035A318    48 SetScnObjOption__Q34nw4r3g3d6ScnMdlFUlUl
+8035DB14 8035A360    48 GetScnObjOption__Q34nw4r3g3d6ScnMdlCFUlPUl
+8035DB5C 8035A3A8   3B4 InitBuffer__Q34nw4r3g3d6ScnMdlFv
+8035DF10 8035A75C   34C CleanMatBuffer__Q34nw4r3g3d6ScnMdlFUlUl
+8035E25C 8035AAA8   164 SetAnmObj__Q34nw4r3g3d6ScnMdlFPQ34nw4r3g3d6AnmObjQ44nw4r3g3d12ScnMdlSimple10AnmObjType
+8035E3C0 8035AC0C   1F8 RemoveAnmObj__Q34nw4r3g3d6ScnMdlFPQ34nw4r3g3d6AnmObj
+8035E5B8 8035AE04    50 RemoveAnmObj__Q34nw4r3g3d6ScnMdlFQ44nw4r3g3d12ScnMdlSimple10AnmObjType
+8035E638 8035AE84    68 __dt__Q34nw4r3g3d6ScnMdlFv
+8035E6A0 8035AEEC    80 IsDerivedFrom__Q34nw4r3g3d6ScnMdlCFQ44nw4r3g3d6G3dObj7TypeObj
+8035E75C 8035AFA8   410 CalcMaterialDirectly__Q24nw4r3g3dFQ34nw4r3g3d6ResMdlPQ34nw4r3g3d12AnmObjTexPatPQ34nw4r3g3d12AnmObjTexSrtPQ34nw4r3g3d12AnmObjMatClr
+8035EB6C 8035B3B8    F4 G3dInit__Q24nw4r3g3dFb
+8035EC68 8035B4B4     8 __ct__Q34nw4r3g3d3FogFPQ34nw4r3g3d7FogData
+8035EC70 8035B4BC    70 Init__Q34nw4r3g3d3FogFv
+8035ECE0 8035B52C    54 CopyTo__Q34nw4r3g3d3FogCFPv
+8035EDBC 8035B608    20 SetFogRangeAdjParam__Q34nw4r3g3d3FogFUsUsRCQ34nw4r4math5MTX44
+8035EDDC 8035B628    88 SetGP__Q34nw4r3g3d3FogCFv
+8035EE64 8035B6B0    14 Clear__Q34nw4r3g3d8LightObjFv
+8035EE78 8035B6C4    48 InitLightColor__Q34nw4r3g3d8LightObjF8_GXColor
+8035EEC0 8035B70C    3C InitLightPos__Q34nw4r3g3d8LightObjFfff
+8035EEFC 8035B748    40 InitLightDir__Q34nw4r3g3d8LightObjFfff
+8035EF3C 8035B788    40 InitLightSpot__Q34nw4r3g3d8LightObjFf9_GXSpotFn
+8035EF7C 8035B7C8    40 InitLightAttnA__Q34nw4r3g3d8LightObjFfff
+8035EFBC 8035B808    40 InitLightDistAttn__Q34nw4r3g3d8LightObjFff13_GXDistAttnFn
+8035EFFC 8035B848    40 InitLightAttnK__Q34nw4r3g3d8LightObjFfff
+8035F07C 8035B8C8    60 InitLightShininess__Q34nw4r3g3d8LightObjFf
+8035F0DC 8035B928    1C GetLightPos__Q34nw4r3g3d8LightObjCFPQ34nw4r4math4VEC3
+8035F0F8 8035B944    1C GetLightDir__Q34nw4r3g3d8LightObjCFPQ34nw4r4math4VEC3
+8035F128 8035B974   43C __ct__Q34nw4r3g3d12LightSettingFPQ34nw4r3g3d8LightObjPQ34nw4r3g3d11AmbLightObjUlPQ34nw4r3g3d12LightSetDataUl
+8035F564 8035BDB0   190 Import__Q34nw4r3g3d12LightSettingFRCQ34nw4r3g3d12LightSetting
+8035F6F4 8035BF40   120 ApplyViewMtx__Q34nw4r3g3d12LightSettingFRCQ34nw4r4math5MTX34Ul
+8035F814 8035C060    70 SelectLightObj__Q34nw4r3g3d8LightSetFUli
+8035F884 8035C0D0    68 SelectAmbLightObj__Q34nw4r3g3d8LightSetFi
+8035F8EC 8035C138   7F8 CalcVtx__Q24nw4r3g3dFQ34nw4r3g3d6ResMdlPQ34nw4r3g3d9AnmObjShpPPQ34nw4r3g3d13ResVtxPosDataPPQ34nw4r3g3d13ResVtxNrmDataPPQ34nw4r3g3d13ResVtxClrData
+8036AF70 803677BC    24 MTX33Identity__Q24nw4r4mathFPQ34nw4r4math5MTX33
+8036AF94 803677E0    34 MTX34ToMTX33__Q24nw4r4mathFPQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34
+8036AFC8 80367814    C8 MTX34InvTranspose__Q24nw4r4mathFPQ34nw4r4math5MTX33PCQ34nw4r4math5MTX34
+8036B090 803678DC    20 MTX34Zero__Q24nw4r4mathFPQ34nw4r4math5MTX34
+8036B0B0 803678FC    54 MTX34Scale__Q24nw4r4mathFPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3
+8036B104 80367950    6C MTX34Trans__Q24nw4r4mathFPQ34nw4r4math5MTX34PCQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3
+8036B170 803679BC    38 MTX34RotAxisFIdx__Q24nw4r4mathFPQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3f
+8036B1A8 803679F4   14C MTX34RotXYZFIdx__Q24nw4r4mathFPQ34nw4r4math5MTX34fff
+8036B2F4 80367B40    90 VEC3TransformNormal__Q24nw4r4mathFPQ34nw4r4math4VEC3PCQ34nw4r4math5MTX34PCQ34nw4r4math4VEC3
+8036B384 80367BD0    34 MTX44Identity__Q24nw4r4mathFPQ34nw4r4math5MTX44
+8036B3B8 80367C04    44 MTX44Copy__Q24nw4r4mathFPQ34nw4r4math5MTX44PCQ34nw4r4math5MTX44
+8036C2B8 80368B04   120 List_Insert__Q24nw4r2utFPQ34nw4r2ut4ListPvPv
+8036C3D8 80368C24    6C List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv
+8036C444 80368C90    20 List_GetNext__Q24nw4r2utFPCQ34nw4r2ut4ListPCv
+8036C464 80368CB0    1C List_GetPrev__Q24nw4r2utFPCQ34nw4r2ut4ListPCv
+8036C54C 80368D98    44 Clear__Q44nw4r2ut6detail12LinkListImplFv
+8036C5BC 80368E08    30 Erase__Q44nw4r2ut6detail12LinkListImplFPQ34nw4r2ut12LinkListNode
+8036C770 80368FBC    10 __ct__Q34nw4r2ut19TagProcessorBase<c>Fv
+8036CAD8 80369324    10 __ct__Q34nw4r2ut19TagProcessorBase<w>Fv
+8036D510 80369D5C    D4 FindGlyphIndex__Q44nw4r2ut6detail11ResFontBaseCFPCQ34nw4r2ut11FontCodeMapUs
+8036E828 8036B074    60 GetFontHeight__Q34nw4r2ut10CharWriterCFv
+8036E888 8036B0D4   130 Print__Q34nw4r2ut10CharWriterFUs
+8036E9B8 8036B204   27C PrintGlyph__Q34nw4r2ut10CharWriterFfffRCQ34nw4r2ut5Glyph
+8036EC34 8036B480   150 UpdateVertexColor__Q34nw4r2ut10CharWriterFv
+8036ED84 8036B5D0   34C SetupGXWithColorMapping__Q34nw4r2ut10CharWriterFQ34nw4r2ut5ColorQ34nw4r2ut5Color
+8036F6A8 8036BEF4   688 CalcLineRectImpl__Q34nw4r2ut17TextWriterBase<c>FPQ34nw4r2ut4RectPPCci
+8036FD30 8036C57C    38 GetCharStrmReader__Q34nw4r2ut4FontCFv
+8036FD68 8036C5B4   110 CalcStringRectImpl__Q34nw4r2ut17TextWriterBase<c>FPQ34nw4r2ut4RectPCci
+8036FE78 8036C6C4   A38 PrintImpl__Q34nw4r2ut17TextWriterBase<c>FPCci
+803708B0 8036D0FC   74C AdjustCursor__Q34nw4r2ut17TextWriterBase<c>FPfPfPCci
+80372F08 8036F754    84 __dt__Q34nw4r2ut17TextWriterBase<w>Fv
+80372F8C 8036F7D8    68 GetLineHeight__Q34nw4r2ut17TextWriterBase<w>CFv
+80372FF4 8036F840    6C CalcStringWidth__Q34nw4r2ut17TextWriterBase<w>CFPCwi
+80373060 8036F8AC    98 CalcStringRect__Q34nw4r2ut17TextWriterBase<w>CFPQ34nw4r2ut4RectPCwi
+803730F8 8036F944    AC Print__Q34nw4r2ut17TextWriterBase<w>FPCwi
+803731A4 8036F9F0   104 CalcLineRectImpl__Q34nw4r2ut17TextWriterBase<w>FPQ34nw4r2ut4RectPPCwi
+803732A8 8036FAF4    94 CalcStringRectImpl__Q34nw4r2ut17TextWriterBase<w>FPQ34nw4r2ut4RectPCwi
+8037333C 8036FB88   19C PrintImpl__Q34nw4r2ut17TextWriterBase<w>FPCwi
+803734F0 8036FD3C    84 Draw__Q34nw4r2ef9DrawOrderFPQ34nw4r2ef6EffectRCQ34nw4r2ef8DrawInfo
+80373574 8036FDC0    78 Add__Q34nw4r2ef9DrawOrderFPQ34nw4r2ef6EffectPQ34nw4r2ef15ParticleManager
+803735EC 8036FE38    10 Remove__Q34nw4r2ef9DrawOrderFPQ34nw4r2ef6EffectPQ34nw4r2ef15ParticleManager
+803735FC 8036FE48    64 __ct__Q34nw4r2ef6EffectFv
+80373660 8036FEAC    60 __dt__Q34nw4r2ef6EffectFv
+803736C0 8036FF0C   134 Initialize__Q34nw4r2ef6EffectFPQ34nw4r2ef12EffectSystemPQ34nw4r2ef15EmitterResourceUs
+80373804 80370050   104 Closing__Q34nw4r2ef6EffectFPQ34nw4r2ef7Emitter
+80373908 80370154    E0 CreateEmitter__Q34nw4r2ef6EffectFPQ34nw4r2ef15EmitterResourceUcUs
+803739E8 80370234    88 RetireEmitter__Q34nw4r2ef6EffectFPQ34nw4r2ef7Emitter
+80373A70 803702BC    D8 RetireEmitterAll__Q34nw4r2ef6EffectFv
+80373BCC 80370418   3EC Calc__Q34nw4r2ef6EffectFb
+80373FB8 80370804    30 Draw__Q34nw4r2ef6EffectFRCQ34nw4r2ef8DrawInfo
+8037F668 8037BEB4    8C Closing__Q34nw4r2ef15ParticleManagerFPQ34nw4r2ef8Particle
+8037F77C 8037BFC8    C0 RetireParticleAll__Q34nw4r2ef15ParticleManagerFv
+8037F83C 8037C088   138 Initialize__Q34nw4r2ef15ParticleManagerFPQ34nw4r2ef7EmitterPQ34nw4r2ef15EmitterResource
+8037F9B4 8037C200   12C CreateParticle__Q34nw4r2ef15ParticleManagerFUsQ34nw4r4math4VEC3Q34nw4r4math4VEC3PCQ34nw4r4math5MTX34fPCQ34nw4r2ef21EmitterInheritSettingPQ34nw4r2ef8ParticleUs
+8037FAE0 8037C32C  1270 Calc__Q34nw4r2ef15ParticleManagerFv
+80380D50 8037D59C   2E0 Draw__Q34nw4r2ef15ParticleManagerFRCQ34nw4r2ef8DrawInfo
+80381030 8037D87C    D8 CalcGlobalMtx__Q34nw4r2ef15ParticleManagerFPQ34nw4r4math5MTX34
+80381108 8037D954    6C BeginCalc__Q34nw4r2ef15ParticleManagerFb
+80381174 8037D9C0    40 EndCalc__Q34nw4r2ef15ParticleManagerFv
+803811B4 8037DA00    F4 BeginDraw__Q34nw4r2ef15ParticleManagerFv
+803812AC 8037DAF8   420 Draw_ModifyColor__Q34nw4r2ef15ParticleManagerFPQ34nw4r2ef8ParticleP8_GXColorP8_GXColor
+803816DC 8037DF28     C GetInstance__Q34nw4r2ef8ResourceFv
+803816E8 8037DF34   164 breffRelocate__Q24nw4r2efFPQ34nw4r2ef13EffectProject
+8038184C 8037E098    B8 breffSearchName__Q24nw4r2efFPQ34nw4r2ef13EffectProjectPCc
+80381904 8037E150    94 breffIndexOf__Q24nw4r2efFPQ34nw4r2ef13EffectProjectUs
+80381998 8037E1E4    8C breftRelocate__Q24nw4r2efFPQ34nw4r2ef14TextureProject
+80381A24 8037E270    B8 breftSearchName__Q24nw4r2efFPQ34nw4r2ef14TextureProjectPCc
+80381ADC 8037E328    7C Add__Q34nw4r2ef8ResourceFPUc
+80387898 803840E4   1E4 Create__Q34nw4r2ef19DrawStrategyBuilderFUl
+80387C3C 80384488   310 __ct__Q34nw4r2ef16DrawStrategyImplFv
+80387F4C 80384798    70 InitTexture__Q34nw4r2ef16DrawStrategyImplFRCQ34nw4r2ef18EmitterDrawSetting
+8038CE88 803896D4     8 GetYoungestParticle__Q34nw4r2ef16DrawStrategyImplFPQ34nw4r2ef15ParticleManager
+8038CE90 803896DC     C GetElderParticle__Q34nw4r2ef16DrawStrategyImplFPQ34nw4r2ef15ParticleManagerPQ34nw4r2ef8Particle
+8038CE9C 803896E8    48 GetMoveDir__Q34nw4r2ef8ParticleFPQ34nw4r4math4VEC3
+8038CEE4 80389730   3B0 CalcRotate__Q24nw4r2efFPQ34nw4r2ef8ParticleUc
+80392B14 8038F360   1E4 DrawSectionEnd_BSpline__Q34nw4r2ef24DrawSmoothStripeStrategyFRCQ44nw4r2ef24DrawSmoothStripeStrategy6VertexRCQ44nw4r2ef24DrawSmoothStripeStrategy6VertexRCQ44nw4r2ef24DrawSmoothStripeStrategy6Vertexi
+80392CF8 8038F544   8D4 DrawSectionTube_BSpline__Q34nw4r2ef24DrawSmoothStripeStrategyFiiRCQ44nw4r2ef24DrawSmoothStripeStrategy10VertexTubeRCQ44nw4r2ef24DrawSmoothStripeStrategy10VertexTubeRCQ44nw4r2ef24DrawSmoothStripeStrategy10VertexTubeiPCQ44nw4r2ef24DrawSmoothStripeStrategy13Trigonometric
+803935D0 8038FE1C   34C DrawSmoothStripe_BSpline_ConnectNone__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeiiRCQ34nw4r4math4VEC3RCQ34nw4r4math4VEC3
+8039391C 80390168     C GetDrawOrder__Q34nw4r2ef24DrawSmoothStripeStrategyCFRCQ34nw4r2ef18EmitterDrawSetting
+80393928 80390174     C GetStripeTexmapType__Q34nw4r2ef24DrawSmoothStripeStrategyCFRCQ34nw4r2ef18EmitterDrawSetting
+80393938 80390184   420 DrawSmoothStripe_BSpline_ConnectRing__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeiiRCQ34nw4r4math4VEC3RCQ34nw4r4math4VEC3
+80393D58 803905A4   4A4 DrawSmoothStripe_BSpline_ConnectEmitter__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeiiRCQ34nw4r4math4VEC3RCQ34nw4r4math4VEC3
+803941FC 80390A48    48 GetYoungestDrawParticle__Q34nw4r2ef16DrawStrategyImplFPQ34nw4r2ef15ParticleManager
+80394268 80390AB4    38 __ct__Q44nw4r2ef24DrawSmoothStripeStrategy6VertexFRCQ34nw4r4math4VEC3RCQ34nw4r4math4VEC3f
+803942A0 80390AEC    3C __as__Q44nw4r2ef24DrawSmoothStripeStrategy6VertexFRCQ44nw4r2ef24DrawSmoothStripeStrategy6Vertex
+803942DC 80390B28   2F8 DrawSmoothStripeTube_BSpline_ConnectNone__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeii
+803945D4 80390E20   3B4 DrawSmoothStripeTube_BSpline_ConnectRing__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeii
+80394988 803911D4   568 DrawSmoothStripeTube_BSpline_ConnectEmitter__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeii
+80394EF0 8039173C   218 DrawSmoothStripeTube__Q34nw4r2ef24DrawSmoothStripeStrategyFPQ44nw4r2ef24DrawSmoothStripeStrategy18AheadContextStripeii

@@ -1,0 +1,46 @@
+diff --git a/lib/gx/texture.cpp b/lib/gx/texture.cpp
+index 07f1bf8..43ab8d8 100644
+--- a/lib/gx/texture.cpp
++++ b/lib/gx/texture.cpp
+@@ -1148,6 +1148,11 @@ void resolve_sampled_textures(const ShaderInfo& info) noexcept {
+     } else if (obj.has_data()) {
+       handle = texture::resolve_static_texture(obj);
+     }
++    if (copyRef == nullptr && obj.has_data()) {
++      // A no_cache object stores no entry, but this binding still holds bytes read under the current revision:
++      // without this, the next GXInvalidateTexAll is skipped and the slot keeps its old pixels.
++      s_validationRevisionUsed = true;
++    }
+ 
+     obj.mFormat = resolved_format_for_handle(handle);
+     textureBind = gfx::TextureBind{obj, std::move(handle), s_bindGeneration};
+diff --git a/tests/gx_texture_cache_test.cpp b/tests/gx_texture_cache_test.cpp
+index 8193fbe..539d1ef 100644
+--- a/tests/gx_texture_cache_test.cpp
++++ b/tests/gx_texture_cache_test.cpp
+@@ -1027,6 +1027,25 @@ TEST_F(GxTextureCacheTest, InvalidateTexAllStillRevalidatesStreamingSource) {
+   EXPECT_EQ(testing::texture_writes(), 1);
+ }
+ 
++// The texobj of a loaded slot may be destroyed and rebuilt while the slot stays bound: the console keeps sampling the
++// slot's address, and GXInvalidateTexAll makes it fetch the current bytes on every frame.
++TEST_F(GxTextureCacheTest, InvalidateTexAllRevalidatesBoundTextureOfDestroyedObject) {
++  std::array<uint8_t, 16> pixels{};
++  g_gxState.loadedTextures[0] = make_texture(pixels.data(), 1);
++  ShaderInfo info{};
++  info.sampledTextures.set(0);
++  resolve_sampled_textures(info);
++  evict_texture_object(1);
++
++  for (uint8_t frame = 1; frame <= 4; ++frame) {
++    texture::end_frame();
++    pixels[7] = frame;
++    texture::invalidate_sources();
++    resolve_sampled_textures(info);
++    EXPECT_EQ(testing::uploaded_content(g_gxState.textures[0].ref), XXH64(pixels.data(), pixels.size(), 0));
++  }
++}
++
+ TEST_F(GxTextureCacheTest, MissReusesValidationDigest) {
+   Pixels pixels{};
+   const auto obj = make_texture(pixels.data(), 1);

@@ -1,0 +1,35 @@
+# Nie ins Repo: Disc, extrahierte Dateien, uebersetzter Spielcode, Schluessel
+*.wbfs
+*.wbf[0-9]
+*.nfs
+*.iso
+*.rvz
+*.wia
+*.gcz
+*.ciso
+*.nkit*
+*.dol
+*.rso
+*.rel
+*.sel
+*.thp
+*.rsd
+*.rsp
+*.cpk
+*.ssd
+*.arc
+*.brres
+*.mds
+*.whd
+/ref/
+/work/
+/build*/
+/generated/
+func_8*.cpp
+keys.bin
+common-key*
+# Bauergebnisse
+[Bb]in/
+[Oo]bj/
+__pycache__/
+*.o

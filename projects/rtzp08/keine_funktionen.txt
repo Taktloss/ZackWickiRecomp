@@ -1,0 +1,35 @@
+# Werte in main.dol, die wie Codezeiger aussehen, aber keine fehlende Funktion bezeichnen.
+# Einzeln am Maschinencode und am Umfeld der Fundstelle geprueft (M1).
+800044C0 Text "Metrowerks..." hinter memset in .init, kein Code
+80006420 Kopiertabelle _rom_copy_info in .init, von __init_data gelesen
+800064A4 Tabelle _bss_init_info in .init, von __init_data gelesen
+8028AA20 Marke __DBVECTOR in OSExceptionVector, dient nur als Adresse zum Kopieren
+8028AA60 Ende-Marke __OSEVEnd (nop nach rfi) von OSExceptionVector
+8028FE68 Marke in OSDisableInterrupts, dient OSLoadContext nur zum Adressvergleich
+80292644 Ende-Marke __OSSystemCallVectorEnd (nop nach rfi)
+80080000 Zufallstreffer in Ausnahmetabellen bei 80006618
+800A0000 Zufallstreffer in Ausnahmetabellen bei 8000BB20
+80005B0C Zufallstreffer in Daten bei 80463B38, Nachbarwerte sind keine Zeiger
+80006100 Zufallstreffer in Daten bei 803E10AC, Nachbarwerte sind keine Zeiger
+80006400 Zufallstreffer in Daten bei 803D746C, Nachbarwerte sind keine Zeiger
+8011F6CC Zufallstreffer in Daten bei 804D9F34, Nachbarwerte sind keine Zeiger
+80040034 Zufallstreffer in Daten bei 8049DA08, Nachbarwerte sind keine Zeiger
+80050034 Zufallstreffer in Daten bei 803EA0F4, Nachbarwerte sind keine Zeiger
+80060000 Zufallstreffer in Daten bei 8040CE04, Nachbarwerte sind keine Zeiger
+80070000 Zufallstreffer in Daten bei 804964EC, Nachbarwerte sind keine Zeiger
+80091000 Zufallstreffer in Daten bei 804160D8, Nachbarwerte sind keine Zeiger
+800BB828 Zufallstreffer in Daten bei 803E1F64, Nachbarwerte sind keine Zeiger
+800C0100 Zufallstreffer in Daten bei 8045500C, Nachbarwerte sind keine Zeiger
+800C0A00 Zufallstreffer in Daten bei 80452998, Nachbarwerte sind keine Zeiger
+800C247C Zufallstreffer in Daten bei 804E0FC4, Nachbarwerte sind keine Zeiger
+80100F00 Zufallstreffer in Daten bei 803ECE64, Nachbarwerte sind keine Zeiger
+80110000 Zufallstreffer in Daten bei 804A5E6C, Nachbarwerte sind keine Zeiger
+8014FF40 Zufallstreffer in Daten bei 8040AF94, Nachbarwerte sind keine Zeiger
+80153400 Zufallstreffer in Daten bei 80448C44, Nachbarwerte sind keine Zeiger
+80170000 Zufallstreffer in Daten bei 804804BC, Nachbarwerte sind keine Zeiger
+801AEB60 Zufallstreffer in Daten bei 804D6D64, Nachbarwerte sind keine Zeiger
+801D0EB0 Zufallstreffer in Daten bei 80540BD4, Nachbarwerte sind keine Zeiger
+801FE6E4 Zufallstreffer in Daten bei 804D7F60, Nachbarwerte sind keine Zeiger
+80220000 Zufallstreffer in Daten bei 8047A5F8, Nachbarwerte sind keine Zeiger
+80286EA4 Zufallstreffer in Daten bei 804D4DB8, Nachbarwerte sind keine Zeiger
+80340018 Zufallstreffer in Daten bei 80487F9C, Nachbarwerte sind keine Zeiger

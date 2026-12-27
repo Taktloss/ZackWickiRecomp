@@ -1,0 +1,36 @@
+# Fremde Quellen
+
+`engine/wiicompiled/` ist eine Kopie aus MadWorldRecomp (`78174c2`), dort aus Wiicompiled `c097908` (GPL-3.0) entstanden.
+Lizenztexte und Hinweise liegen im Ordner. `patches/aurora/` enthält kurze Aurora-Ausschnitte (MIT).
+`ref/` liegt nur lokal und ist in `.gitignore`.
+
+| Projekt | Commit | Lizenz | Nutzung |
+|---|---|---|---|
+| patchzyy/Wiicompiled | `c097908` | GPL-3.0 | Basis, in `engine/wiicompiled/` |
+| darkuni/zak-wiki-recomp | `4a1fee9` | MIT, Copyright (c) 2026 darkuni | SDK-Namen in `projects/rtzp08/sdk_map.txt`, Notizen; `src/gen` nicht übernommen |
+| encounter/nod | `ebd80ca` | MIT/Apache-2.0 | `nodtool` liest die Standardformate, nur lokal |
+| encounter/decomp-toolkit | `3eb7314` | MIT/Apache-2.0 | Funktionsliste, nur lokal |
+
+MIT-Text zu darkuni/zak-wiki-recomp:
+
+MIT License
+
+Copyright (c) 2026 darkuni
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

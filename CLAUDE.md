@@ -1,0 +1,50 @@
+# Zack & Wiki Recomp
+
+Native PC-Version von Zack & Wiki: Quest for Barbaros' Treasure (Wii, Europa, `RTZP08` Rev 0) per statischer Rekompilierung.
+Plan und Reihenfolge: `PLAN.md`. Stand: `STATUS.md`. Vorlage ist `~/Projects/MadWorldRecomp` (dort nichts ändern).
+
+## Regeln
+- Skill `wii-recomp` bei jeder Aufgabe laden, `fehlerfaelle.md` zuerst lesen. Neue allgemeine Befunde dort nachtragen.
+- Nichts behaupten, was nicht geprüft ist. "Kompiliert" heißt nicht "läuft".
+- Nie ins Repo: Disc, extrahierte Dateien, Texturen, Schlüssel, übersetzter Spielcode.
+  `tools/check_repo.py` prüft das vor jedem Commit (`--install` richtet den Hook ein).
+- Übersetzten Code nie von Hand ändern. Übersetzer, Konfiguration oder Hooks anpassen.
+- Jeder Stub loggt sich und steht in `STUBS.md`.
+- Nach drei erfolglosen Versuchen stoppen und Befunde aufschreiben.
+- Code ohne klare Lizenz nicht kopieren. Fremdes in `THIRD_PARTY.md` eintragen.
+- Der nächste Meilenstein beginnt erst nach Abnahme durch den Prüfer (`.claude/agents/pruefer.md`) und dem OK des Nutzers.
+- Rechenlast begrenzen: Bauen und Testen auf höchstens 4 Kernen (`taskset -c 0-3 nice -n 15 …`).
+- US-Adressen (darkuni) nie ungeprüft für Europa verwenden.
+
+## Aufbau
+- `engine/wiicompiled/`: Übersetzer (C#) und Laufzeit (C++20), Kopie aus MadWorldRecomp `78174c2` mit eigenen Änderungen
+- `projects/rtzp08/`: Konfiguration, Ausnahmen der Funktionsliste, Symbolabgleich USA → Europa (`sdk_map.txt`)
+- `patches/aurora/`: eigene Änderungen an Aurora
+- `tools/`: eigene Werkzeuge
+- `ref/`, `work/`: nur lokal (fremde Repos, Disc-Inhalt, Ausgaben)
+
+## Befehle
+```bash
+(cd ref/nod && cargo build --release -p nodtool)      # einmalig, ref/nod = encounter/nod ebd80ca
+python3 tools/disc.py <eigene Disc> work/disc         # jedes Format, prüft die Fassung
+(cd work/dtk && ./dtk dol split config.yml out)       # Funktionsliste von decomp-toolkit
+python3 tools/make_function_map.py work/dtk/symbols.txt work/disc/sys/main.dol projects/rtzp08/keine_funktionen.txt work/rtzp08/MAP.txt
+(cd engine/wiicompiled/translator && dotnet build Translator.sln -c Release)
+(cd engine/wiicompiled/translator && dotnet test tests/Translator.Tests/Translator.Tests.csproj -c Release --no-build)   # etwa 1 min
+dotnet engine/wiicompiled/translator/src/Translator.Cli/bin/Release/net8.0/Translator.Cli.dll \
+  translate-recursive 0x8000403C --project projects/rtzp08/recomp.yml --prune-stale
+python3 tools/check_jump_tables.py work/disc/sys/main.dol work/rtzp08/MAP.txt work/rtzp08/generated/functions
+python3 tools/compile_translated.py work/rtzp08 4     # alles kompilieren, etwa 4 min
+python3 tools/check_wide_paired.py work/disc/sys/main.dol work/rtzp08/MAP.txt
+python3 tools/cputest/run.py work/cputest             # CPU-Vergleich mit Dolphin und qemu
+python3 -m unittest discover tools/tests              # Gegentests der Werkzeuge
+python3 tools/formattest.py <andere Wii-Disc> <Zack & Wiki NKit> work/disc_dolphin/DATA work/formate
+python3 tools/map_us_eu.py ref/zak-wiki-recomp/config/symbols.txt work/dtk/symbols.txt work/disc/sys/main.dol projects/rtzp08/sdk_map.txt
+python3 tools/find_spin_loops.py work/disc/sys/main.dol   # Warteschleifen, die der Compiler entfernen könnte
+python3 tools/refs.py <Adresse|Name>                  # Datenzugriffe und Aufrufe einer Funktion
+```
+
+## Ersatzfunktionen (natives)
+- Angemeldet wird mit der Adresse von Mario Kart Wii PAL; `guest_versions.inc` übersetzt sie je Region.
+- Zack & Wiki ist Region `Rtzp08`, bisher nur im Übersetzer und ohne Zeilen in der Tabelle: Es wird nichts ersetzt. Eintragen ist M2.
+- Eine unbekannte Spielkennung behandelt der Übersetzer still wie Mario Kart Wii. Kennung deshalb nie ändern, ohne die Region anzulegen.
