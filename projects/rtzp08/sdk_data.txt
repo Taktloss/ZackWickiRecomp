@@ -1,0 +1,32 @@
+# SDK-Variablen: Mario Kart Wii PAL (erste, letzte) -> Zack & Wiki PAL (erste), Beleg.
+# Aus tools/match_sdk.py (vorschlag_daten.txt): Funktionen mit gleichem Code wie in MadWorld greifen an gleicher Stelle
+# darauf zu. Wo die Abstaende innerhalb eines Bereichs wechseln, ist er geteilt.
+80343740 80343E07 80670DA0 GX: FifoObj, GXData (+80), GPFifo, CPUFifo
+803867B0 803867DF 806E4C38 GX: CPUFifoReady, GXCurrentThread, FinishQueue, DrawDone
+803886C8 803886CB 806EB770 GX: __GXData
+80350860 803508BF 80653870 VI: HorVer
+80386B38 80386BEF 806E4958 VI: Initialisierung, CurrTvMode, Callbacks, Zaehler
+80386448 80386483 806E4A48 AI: __AI_init_flag, Stack, Callback
+80386608 80386627 806E4BF0 DSP: init, assert, Tasks
+80386520 8038652B 806E4B20 AX: Init-Merker
+80385800 80385807 806E4090 AX: DSP-Vektoren
+802F81A0 802F825F 80657A80 AX: DSPTaskInfo, DRAM (+60)
+8027F820 8027F823 80533A20 AX: DSP-Programm
+803470F0 80347133 8063CFB0 OS: __OSErrorTable, FPSCR-Bits (+40)
+80347498 80347B7F 8064DA98 OS: DefaultThread, RunQueue (+318), IdleContext (+418)
+80385AA8 80385AAB 806E3FA0 OS: __OSFpscrEnableBits
+80385AE0 80385AE3 806E3FC8 OS: SwitchThreadCallback
+80386868 803868A3 806E4748 OS: OSExceptionTable, AlarmQueue (+38)
+803868D8 803868FB 806E47B8 OS: InterruptHandlerTable (803868F8)
+80386918 80386923 806E47F8 OS: Reschedule, RunQueueHint, RunQueueBits
+80386934 8038694B 806E4814 OS: STM, PowerCallback (+14)
+803867E8 803867FB 806E4D30 IPC: IPCInit
+80385920 8038592F 806E4150 ISFS: __fsFd, Pfad (+8)
+80386774 80386787 806E4D18 ISFS: __devfs, lo, hi, hId
+80346D20 80346D5F 80674180 NAND: s_homeDir
+80386848 8038684B 806E4D68 NAND: s_libState
+80343230 8034324F 80653410 DVD: WaitingQueue
+803434E0 8034355F 80653620 DVD: Kontexte aus DVDLowInit
+80386664 803866B3 806E489C DVD: Canceling, ResumeFromHere, PausingFlag
+803866C8 803866F7 806E48F0 DVD: executing (803866F0)
+80386718 80386727 806E4930 DVD: Kontextzaehler (80386720)

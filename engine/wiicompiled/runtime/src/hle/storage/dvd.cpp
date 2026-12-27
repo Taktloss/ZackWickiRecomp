@@ -204,8 +204,8 @@ static const fs::path& GetDvdRoot() {
             if (!file.read(id, 6)) {
                 FailDvdRoot("Configured DVD root has an unreadable or truncated sys/boot.bin", bootBin);
             }
-            const bool isMadWorld = ::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p;
-            if (isMadWorld ? std::memcmp(id, ::GuestRegion::CurrentFacts().gameId, 6) != 0
+            const bool otherGame = ::GuestRegion::IsOtherGame(::GuestRegion::Current());
+            if (otherGame ? std::memcmp(id, ::GuestRegion::CurrentFacts().gameId, 6) != 0
                            : std::memcmp(id, "RMC", 3) == 0 && id[3] != ::GuestRegion::CurrentFacts().letter) {
                 FailDvd("dvd_region_mismatch", "DVD region mismatch",
                         std::string("Configured DVD root has disc ID '") + id +

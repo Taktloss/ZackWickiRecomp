@@ -126,7 +126,7 @@ public sealed record RuntimeNativeIndex(
     public RuntimeNativeIndex ForRegion(GuestAddressTable table, GuestRegion region)
     {
         bool Keep(uint pal) => 
-            !GuestRegions.IsOtherGame(region) && !GuestAddressTable.IsMadWorldOnly(pal) || table.TryMap(pal, region, out _);
+            !GuestRegions.IsOtherGame(region) && !GuestAddressTable.IsGameOnly(pal) || table.TryMap(pal, region, out _);
         return new RuntimeNativeIndex(
             Registrations.Where(entry => Keep(entry.Address))
                 .Select(entry => entry with { Address = table.Map(entry.Address, region) }).ToArray(),

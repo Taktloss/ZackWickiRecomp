@@ -30,11 +30,23 @@ namespace {
 #define GX_FATAL_STUB(addr, sym) \
     extern "C" void gx_stub_##addr(CpuContext* ctx) { (void)ctx; HaltGX(MKW_GADDR(addr), sym); }
 
+// GXPoke* only sets up how the CPU writes to the EFB, and Zack & Wiki never touches it (no 0xC8xxxxxx address in
+// its code). GXSetBreakPtCallback(0) is only called on the way out, and break points are not supported.
+#define GX_NO_EFFECT_STUB(addr, sym)                                                                      \
+    extern "C" void gx_stub_##addr(CpuContext* ctx) {                                                     \
+        static bool s_logged = false;                                                                     \
+        if (!s_logged) {                                                                                  \
+            s_logged = true;                                                                              \
+            RT_LOG(RT_TAG_GX) << sym << " called (stubbed, no effect): r3=" << ctx->gpr[3] << std::endl;  \
+        }                                                                                                 \
+        if (MKW_GADDR(addr) == MKW_GADDR(8016d054)) ctx->gpr[3] = 0; /* no previous callback */           \
+    }
+
 GX_FATAL_STUB(8016b49c, "__GX__DefaultTexRegionCallback_8016b49c") PPC_NATIVE_OVERRIDE_VOID(8016b49c, gx_stub_8016b49c, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016b590, "__GX__DefaultTlutRegionCallback_8016b590") PPC_NATIVE_OVERRIDE_VOID(8016b590, gx_stub_8016b590, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016b5b4, "__GX__Shutdown_8016b5b4") PPC_NATIVE_OVERRIDE_VOID(8016b5b4, gx_stub_8016b5b4, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016c668, "GX__CPInterruptHandler_8016c668") PPC_NATIVE_OVERRIDE_VOID(8016c668, gx_stub_8016c668, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016d054, "GX__SetBreakPtCallback_8016d054") PPC_NATIVE_OVERRIDE_VOID(8016d054, gx_stub_8016d054, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016d054, "GX__SetBreakPtCallback_8016d054") PPC_NATIVE_OVERRIDE_VOID(8016d054, gx_stub_8016d054, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016d098, "GX__EnableBreakPt_8016d098") PPC_NATIVE_OVERRIDE_VOID(8016d098, gx_stub_8016d098, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016d138, "GX__DisableBreakPt_8016d138") PPC_NATIVE_OVERRIDE_VOID(8016d138, gx_stub_8016d138, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016d1fc, "__GX__CleanGPFifo_8016d1fc") PPC_NATIVE_OVERRIDE_VOID(8016d1fc, gx_stub_8016d1fc, (CpuContext* ctx), (ctx));
@@ -162,14 +174,14 @@ GX_FATAL_STUB(8016e578, "GX__SetTexCoordGen2_caseD_6_8016e578") PPC_NATIVE_OVERR
 GX_FATAL_STUB(8016e588, "GX__SetTexCoordGen2_caseD_7_8016e588") PPC_NATIVE_OVERRIDE_VOID(8016e588, gx_stub_8016e588, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016e6e4, "__GX__Abort_8016e6e4") PPC_NATIVE_OVERRIDE_VOID(8016e6e4, gx_stub_8016e6e4, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016e848, "GX__AbortFrame_8016e848") PPC_NATIVE_OVERRIDE_VOID(8016e848, gx_stub_8016e848, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016eb94, "GX__PokeAlphaMode_8016eb94") PPC_NATIVE_OVERRIDE_VOID(8016eb94, gx_stub_8016eb94, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016eba4, "GX__PokeAlphaUpdate_8016eba4") PPC_NATIVE_OVERRIDE_VOID(8016eba4, gx_stub_8016eba4, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016ebbc, "GX__PokeAlphaUpdate_8016ebbc") PPC_NATIVE_OVERRIDE_VOID(8016ebbc, gx_stub_8016ebbc, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016ebd0, "GX__PokeBlendMode_8016ebd0") PPC_NATIVE_OVERRIDE_VOID(8016ebd0, gx_stub_8016ebd0, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016ec2c, "GX__PokeColorUpdate_8016ec2c") PPC_NATIVE_OVERRIDE_VOID(8016ec2c, gx_stub_8016ec2c, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016ec40, "GX__PokeDstAlpha_8016ec40") PPC_NATIVE_OVERRIDE_VOID(8016ec40, gx_stub_8016ec40, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016ec58, "GX__PokeDither_8016ec58") PPC_NATIVE_OVERRIDE_VOID(8016ec58, gx_stub_8016ec58, (CpuContext* ctx), (ctx));
-GX_FATAL_STUB(8016ec6c, "GX__PokeZMode_8016ec6c") PPC_NATIVE_OVERRIDE_VOID(8016ec6c, gx_stub_8016ec6c, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016eb94, "GX__PokeAlphaMode_8016eb94") PPC_NATIVE_OVERRIDE_VOID(8016eb94, gx_stub_8016eb94, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016eba4, "GX__PokeAlphaUpdate_8016eba4") PPC_NATIVE_OVERRIDE_VOID(8016eba4, gx_stub_8016eba4, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016ebbc, "GX__PokeAlphaUpdate_8016ebbc") PPC_NATIVE_OVERRIDE_VOID(8016ebbc, gx_stub_8016ebbc, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016ebd0, "GX__PokeBlendMode_8016ebd0") PPC_NATIVE_OVERRIDE_VOID(8016ebd0, gx_stub_8016ebd0, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016ec2c, "GX__PokeColorUpdate_8016ec2c") PPC_NATIVE_OVERRIDE_VOID(8016ec2c, gx_stub_8016ec2c, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016ec40, "GX__PokeDstAlpha_8016ec40") PPC_NATIVE_OVERRIDE_VOID(8016ec40, gx_stub_8016ec40, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016ec58, "GX__PokeDither_8016ec58") PPC_NATIVE_OVERRIDE_VOID(8016ec58, gx_stub_8016ec58, (CpuContext* ctx), (ctx));
+GX_NO_EFFECT_STUB(8016ec6c, "GX__PokeZMode_8016ec6c") PPC_NATIVE_OVERRIDE_VOID(8016ec6c, gx_stub_8016ec6c, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016f23c, "__GX__SendFlushPrim_8016f23c") PPC_NATIVE_OVERRIDE_VOID(8016f23c, gx_stub_8016f23c, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(8016f414, "__GX__SetGenMode_8016f414") PPC_NATIVE_OVERRIDE_VOID(8016f414, gx_stub_8016f414, (CpuContext* ctx), (ctx));
 GX_FATAL_STUB(801724f8, "GX__InitFogAdjTable_801724f8") PPC_NATIVE_OVERRIDE_VOID(801724f8, gx_stub_801724f8, (CpuContext* ctx), (ctx));

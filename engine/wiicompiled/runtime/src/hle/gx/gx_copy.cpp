@@ -162,7 +162,7 @@ PPC_NATIVE_OVERRIDE_VOID(8016fc24, GX__SetDispCopyGamma_8016fc24, (uint32_t g), 
 // Copy Execution
 // ============================================================================
 
-extern "C" void GX__CopyDisp_8016fc38(uint32_t da, uint32_t c) {
+static void SubmitDisplayCopy(uint32_t da, uint32_t c) {
     EnsureAuroraFrameActive();
     if (GxWorker::ShouldDefer()) {
         // The copy is ordered with draws in Aurora's FIFO; frame end drains it.
@@ -171,12 +171,27 @@ extern "C" void GX__CopyDisp_8016fc38(uint32_t da, uint32_t c) {
         });
     } else {
         GXCopyDisp(GuestToHostPtr(da), (GXBool)c);
+    }
+}
+
+// Zack & Wiki 0x8027AD2C (r3 = clear): copies into the back buffer in the middle of a frame, only to clear
+// depth or alpha of the EFB under the current write masks. 0x8027AC5C later copies the finished picture into
+// the same buffer and queues it for display. So this one must reach the EFB, but never the screen.
+extern "C" void ClearEfbByCopy_ZackWiki(uint32_t clear) {
+    SubmitDisplayCopy(Memory::Read32(0x806E46E0u), clear);
+}
+
+PPC_NATIVE_OVERRIDE_VOID(E027AD2C, ClearEfbByCopy_ZackWiki, (uint32_t clear), (clear));
+
+extern "C" void GX__CopyDisp_8016fc38(uint32_t da, uint32_t c) {
+    SubmitDisplayCopy(da, c);
+    if (!GxWorker::ShouldDefer()) {
         // ImGui draw lists remain owned by the render worker until encoding completes.
         aurora_wait_for_frame_worker();
     }
     ++g_gxFrameCount;
     VI_HLE_SetXfbReady(da);
-    if (::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p) {
+    if (::GuestRegion::IsOtherGame(::GuestRegion::Current())) {
         // The opaque start screen otherwise waits for Mario Kart Wii's strap scene.
         settings_overlay::NotifyStrapInputAccepted();
     }

@@ -894,7 +894,7 @@ void Shutdown() {
 }
 
 Bluetooth::RemoteHost& Host() {
-    if (::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p) {
+    if (::GuestRegion::IsOtherGame(::GuestRegion::Current())) {
         static HostWithVirtualRemote* host = new HostWithVirtualRemote();
         return *host;
     }

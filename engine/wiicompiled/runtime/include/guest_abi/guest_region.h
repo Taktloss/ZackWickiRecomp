@@ -8,7 +8,7 @@
 //   MKW_GADDR_CT(801A9E84)    same, as a constant expression; translated code only
 //
 // guest_versions.inc maps PAL ranges to the other regions. A PAL address outside every range
-// of a Mario Kart Wii region does not compile. For MadWorld it yields UnmappedMarker and is logged.
+// of a Mario Kart Wii region does not compile. For another game it yields UnmappedMarker and is logged.
 
 #include <cstddef>
 #include <cstdint>
@@ -21,18 +21,25 @@ enum class Id : uint8_t {
     NtscJ = 2,
     // MadWorld PAL (RZZP8P). A different game: only the SDK parts have a counterpart.
     Rzzp8p = 3,
+    // Zack & Wiki PAL (RTZP08). Another game as well.
+    Rtzp08 = 4,
 };
-inline constexpr size_t kCount = 4;
+inline constexpr size_t kCount = 5;
 
-// What a PAL address without a MadWorld counterpart becomes: unique per address (so constant
+// A game other than Mario Kart Wii: only part of the runtime's addresses has a counterpart.
+constexpr bool IsOtherGame(Id region) { return region == Id::Rzzp8p || region == Id::Rtzp08; }
+
+// What a PAL address without a counterpart in another game becomes: unique per address (so constant
 // expressions stay distinct) and never a mapped guest address.
 // 0x70xxxxxx, because 0x00xxxxxx is the physical view of MEM1 and would alias game code.
 constexpr uint32_t UnmappedMarker(uint32_t pal) { return 0x70000000u | (pal & 0x00FFFFFFu); }
 constexpr bool IsUnmapped(uint32_t address) { return (address >> 24) == 0x70u; }
 
-// Natives for functions only MadWorld has are registered as 0xF0xxxxxx, meaning its 0x80xxxxxx.
-// Mario Kart Wii regions leave them out. The translator applies the same rule (GuestAddressTable.cs).
-constexpr bool IsMadWorldOnly(uint32_t pal) { return pal >= 0xF0000000u; }
+// Natives for functions only one game has: 0xF0xxxxxx means MadWorld's 0x80xxxxxx, 0xE0xxxxxx Zack & Wiki's.
+// Every other region leaves them out. The translator applies the same rule (GuestAddressTable.cs).
+constexpr bool IsGameOnly(uint32_t pal) { return pal >= 0xE0000000u; }
+constexpr Id GameOnlyRegion(uint32_t pal) { return pal >= 0xF0000000u ? Id::Rzzp8p : Id::Rtzp08; }
+constexpr uint32_t GameOnlyAddress(uint32_t pal) { return (pal & 0x0FFFFFFFu) | 0x80000000u; }
 
 struct Row {
     uint32_t address[kCount];
@@ -78,8 +85,8 @@ struct Mapping {
 };
 
 constexpr Mapping Map(uint32_t pal, Id region) {
-    if (IsMadWorldOnly(pal)) {
-        return {region == Id::Rzzp8p, pal - 0x70000000u};
+    if (IsGameOnly(pal)) {
+        return {region == GameOnlyRegion(pal), GameOnlyAddress(pal)};
     }
     if (region == Id::Pal) {
         return {true, pal};
@@ -108,7 +115,10 @@ constexpr Row RowOf(uint32_t pal) {
     const Mapping ntscU = Map(pal, Id::NtscU);
     const Mapping ntscJ = Map(pal, Id::NtscJ);
     const Mapping madWorld = Map(pal, Id::Rzzp8p);
-    return ntscU.found && ntscJ.found ? Row{{pal, ntscU.address, ntscJ.address, madWorld.found ? madWorld.address : UnmappedMarker(pal)}}
+    const Mapping zackWiki = Map(pal, Id::Rtzp08);
+    return ntscU.found && ntscJ.found ? Row{{pal, ntscU.address, ntscJ.address,
+                                             madWorld.found ? madWorld.address : UnmappedMarker(pal),
+                                             zackWiki.found ? zackWiki.address : UnmappedMarker(pal)}}
                                       : throw "PAL address outside guest_abi/guest_versions.inc";
 }
 
@@ -121,18 +131,19 @@ namespace GuestRegion {
 
 inline Id Current() noexcept { return static_cast<Id>(kMkwGuestRegion); }
 
-// Logs once per address that the runtime names something MadWorld has no known counterpart for.
+// Logs once per address that the runtime names something the running game has no known counterpart for.
 void ReportUnmapped(uint32_t pal, const char* what) noexcept;
 
 template <uint32_t Pal>
 inline uint32_t Address() noexcept {
     constexpr Row row = RowOf(Pal);
-    if constexpr (IsUnmapped(row.address[3])) {
-        if (Current() == Id::Rzzp8p) {
+    if constexpr (IsUnmapped(row.address[3]) || IsUnmapped(row.address[4])) {
+        if (IsUnmapped(row.In(Current()))) {
             ReportUnmapped(Pal, "address");
         }
         return row.In(Current());
-    } else if constexpr (row.address[1] == Pal && row.address[2] == Pal && row.address[3] == Pal) {
+    } else if constexpr (row.address[1] == Pal && row.address[2] == Pal && row.address[3] == Pal &&
+                         row.address[4] == Pal) {
         return Pal;
     } else {
         return row.In(Current());
@@ -144,7 +155,7 @@ template <uint32_t Pal>
 inline bool Is(uint32_t target) noexcept {
     constexpr Row row = RowOf(Pal);
     return (target == row.address[0] || target == row.address[1] || target == row.address[2] ||
-            target == row.address[3]) &&
+            target == row.address[3] || target == row.address[4]) &&
            target == row.In(Current());
 }
 
@@ -154,7 +165,7 @@ inline bool Is(uint32_t target) noexcept {
 inline uint32_t Translate(uint32_t pal) noexcept {
     const Mapping mapping = Map(pal, Current());
     if (!mapping.found) {
-        if (Current() == Id::Rzzp8p || IsMadWorldOnly(pal)) {
+        if (IsOtherGame(Current()) || IsGameOnly(pal)) {
             return UnmappedMarker(pal);
         }
         FatalUnknownAddress(pal);
@@ -200,6 +211,10 @@ inline constexpr Facts kFacts[kCount] = {
      // IOS53 comes from the disc's TMD, revision 0x1011 is what its apploader demands (0x81200420).
      // The date is only printed; it is still IOS36's (unverified).
      0x38500000u, 0x800062F0u, 0x00351011u, 0x00030110u, true},
+    {"RTZP08", 'P', 0x52545A50u, 1u, 0x806FE7E0u, "EUR", "RVL-001(EUR)", "LEH", "PAL", "EU",
+     // Arena start: OSInit's own fallback (0x8028A40C). IOS21 comes from the TMD, revision 0x0202 is what the
+     // apploader demands (0x81200420). The date is only printed; it is still IOS36's (unverified).
+     0x30380000u, 0x8000403Cu, 0x00150202u, 0x00030110u, true},
 };
 
 inline const Facts& CurrentFacts() noexcept { return kFacts[static_cast<size_t>(Current())]; }

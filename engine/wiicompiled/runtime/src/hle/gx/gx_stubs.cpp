@@ -21,8 +21,20 @@ extern "C" void GX__SetDrawSync_8016ed08(uint32_t token) {
     } } catch (...) {}
 }
 
-extern "C" void GX__SetDrawSync_8016e9fc(uint32_t token) { GX__SetDrawSync_8016ed08(token); }
+// Drawing is queued in order and the guest never sees the GPU lag, so a token counts as reached once it is set.
+static uint16_t s_lastDrawSyncToken = 0;
+
+extern "C" void GX__SetDrawSync_8016e9fc(uint32_t token) {
+    GX__SetDrawSync_8016ed08(token);
+    s_lastDrawSyncToken = static_cast<uint16_t>(token);
+}
 PPC_NATIVE_OVERRIDE_VOID(8016e9fc, GX__SetDrawSync_8016e9fc, (uint32_t token), (token));
+
+// Zack & Wiki 0x802B4DB4 GXReadDrawSync (reads the pixel engine). The game skips drawing while the answer differs
+// from the token it set last. The token interrupt itself does not come; the game's own fallback at 0x8024D660 then
+// swaps the frame buffers.
+extern "C" uint32_t GXReadDrawSync_ZackWiki() { return s_lastDrawSyncToken; }
+PPC_NATIVE_OVERRIDE(E02B4DB4, GXReadDrawSync_ZackWiki, uint32_t, (), ());
 
 extern "C" void GX__FinishInterruptHandler_8016ed94() {
     try {

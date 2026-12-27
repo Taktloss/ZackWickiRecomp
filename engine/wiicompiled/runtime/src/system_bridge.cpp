@@ -818,12 +818,16 @@ void SystemBridge::SeedLowMemDefaults(const Memory::Config& config) {
         }
     }
 
+    // The console's boot code leaves its TV format here (0 NTSC, 1 PAL). OSGetFontEncode asks the video chip
+    // (CC00206E) for a Japanese console when it finds NTSC.
+    entries.push_back({0x800000CCu, ::GuestRegion::CurrentFacts().viTvFormat, "TV format"});
+
     // Seed OS clock values used by SDK timing helpers (OSBusClock/OSClock).
     entries.push_back({0x800000F8u, kBusClockHz, "__OSBusClock"});
     entries.push_back({0x800000FCu, kCpuClockHz, "__OSClock"});
     entries.push_back({0x80003140u, kIos36Version, "IOS36 version"});
     entries.push_back({0x80003144u, kIos36Date, "IOS36 date"});
-    if (::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p) {
+    if (::GuestRegion::IsOtherGame(::GuestRegion::Current())) {
         // Written by the disc's apploader, which does not run here; OSInit refuses older firmware.
         entries.push_back({0x80003188u, kIos36Version, "Required IOS version"});
     }

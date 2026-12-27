@@ -47,7 +47,7 @@ public:
                   bool mustRemainDynamicallyDispatchable = true)
     {
         if (::GuestRegion::IsUnmapped(address)) {
-            return; // a Mario Kart Wii function MadWorld does not have
+            return; // a function the running game does not have
         }
         TranslatedFunctionInfo info;
         info.address = address;
@@ -139,7 +139,7 @@ public:
                   bool mustRemainDynamicallyDispatchable = true)
     {
         if (::GuestRegion::IsUnmapped(address)) {
-            return; // a Mario Kart Wii function MadWorld does not have
+            return; // a function the running game does not have
         }
         TranslatedFunctionInfo info;
         info.address = address;

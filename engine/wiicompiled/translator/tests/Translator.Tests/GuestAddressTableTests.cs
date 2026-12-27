@@ -87,7 +87,8 @@ public sealed class GuestAddressTableTests
         var index = new RuntimeNativeIndex(
             [new RuntimeNativeRegistration(0x801A9E84, "Known", "os.cpp", false, true),
              new RuntimeNativeRegistration(0x8023BD38, "Unknown", "egg.cpp", false, true),
-             new RuntimeNativeRegistration(0xF0314C50, "OwnOnly", "audio.cpp", false, true)],
+             new RuntimeNativeRegistration(0xF0314C50, "OwnOnly", "audio.cpp", false, true),
+             new RuntimeNativeRegistration(0xE0314C60, "ZackOnly", "audio.cpp", false, true)],
             [new RuntimeNativeAbiEntry(0x801A9E84, ["r3"], []), new RuntimeNativeAbiEntry(0x8023BD38, ["r3"], [])],
             [new RuntimeNativeEffectEntry(0x801A9E84, Calls(0x801A9E84), true),
              new RuntimeNativeEffectEntry(0x801A9E85, Calls(0x8023BD38), true)]);
@@ -100,7 +101,7 @@ public sealed class GuestAddressTableTests
             Assert.Equal(0x80301B00u, ours.Effects.Single().Address);
             // Zack & Wiki has no rows here: neither Mario Kart Wii nor MadWorld addresses may leak in.
             var other = index.ForRegion(table, GuestRegion.Rtzp08);
-            Assert.Empty(other.Registrations);
+            Assert.Equal((0x80314C60u, "ZackOnly"), other.Registrations.Select(entry => (entry.Address, entry.Symbol)).Single());
             Assert.Empty(other.VoidStubAbis);
             Assert.Empty(other.Effects);
         });
@@ -116,12 +117,15 @@ public sealed class GuestAddressTableTests
         var index = RuntimeNativeIndexBuilder.Build(sources);
         Assert.NotEmpty(index.Registrations);
         foreach (var region in Enum.GetValues<GuestRegion>().Where(static region => !GuestRegions.IsOtherGame(region)))
-            Assert.Equal(index.Registrations.Count(entry => !GuestAddressTable.IsMadWorldOnly(entry.Address)),
+            Assert.Equal(index.Registrations.Count(entry => !GuestAddressTable.IsGameOnly(entry.Address)),
                 index.ForRegion(table, region).Registrations.Length);
         // MadWorld shares only the SDK. Each address keeps one native; a shrinking count means a lost mapping.
         var madWorld = index.ForRegion(table, GuestRegion.Rzzp8p).Registrations;
         Assert.InRange(madWorld.Length, 300, index.Registrations.Length - 1);
         Assert.All(madWorld, entry => Assert.InRange(entry.Address, 0x80004000u, 0x8052B5DFu));
+        var zackWiki = index.ForRegion(table, GuestRegion.Rtzp08).Registrations;
+        Assert.InRange(zackWiki.Length, 300, index.Registrations.Length - 1);
+        Assert.All(zackWiki, entry => Assert.InRange(entry.Address, 0x80004000u, 0x80392DDFu));
     }
 
     // Every function both MAPs name uniquely, and every verified data address, must port exactly.

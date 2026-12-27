@@ -316,3 +316,20 @@ PPC_NATIVE_OVERRIDE_VOID(8012e654, PPCDisableSpeculation_8012e654, (), ());
 
 PPC_SPR_STUB_BODY(PPCMthid4_8012e684, "PPCMthid4 called (stubbed) - Move To HID4")
 PPC_NATIVE_OVERRIDE_VOID(8012e684, PPCMthid4_8012e684, (), ());
+
+// Zack & Wiki 0x80292068 __OSReadROM(dest, length, offset): reads the boot ROM, here only for the system font at
+// 0x1FCF00. There is no ROM, so it reads as empty. ReadFont then finds no "Yay" header, OSLoadFont returns 0 and
+// the game switches its text output with the system font off (0x802844E0). Returning 0 instead would make ReadFont
+// retry forever.
+extern "C" uint32_t OSReadROM_ZackWiki(uint32_t dest, uint32_t length, uint32_t offset)
+{
+    static bool s_logged = false;
+    if (!s_logged) {
+        s_logged = true;
+        RT_LOG(RT_TAG_OS) << "__OSReadROM (stubbed): no boot ROM, offset 0x" << std::hex << offset << std::dec
+                          << " reads as empty, so there is no system font" << std::endl;
+    }
+    std::memset(Memory::GetPointer(dest, length), 0, length);
+    return 1;
+}
+PPC_NATIVE_OVERRIDE(E0292068, OSReadROM_ZackWiki, uint32_t, (uint32_t dest, uint32_t length, uint32_t offset), (dest, length, offset));

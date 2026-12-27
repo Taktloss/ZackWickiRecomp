@@ -11,7 +11,7 @@ public enum GuestRegion
     NtscJ = 2,
     /// <summary>MadWorld PAL. Another game: only SDK functions have a counterpart.</summary>
     Rzzp8p = 3,
-    /// <summary>Zack &amp; Wiki PAL. Another game as well; without rows in the table nothing is replaced.</summary>
+    /// <summary>Zack &amp; Wiki PAL. Another game as well; its rows come from tools/make_region_table.py.</summary>
     Rtzp08 = 4,
 }
 
@@ -100,15 +100,15 @@ public sealed partial class GuestAddressTable
         ? address
         : throw new InvalidDataException($"PAL address 0x{pal:X8} has no {region} address in {SourcePath}.");
 
-    /// <summary>0xF0xxxxxx registers a native for MadWorld's own 0x80xxxxxx (guest_region.h, IsMadWorldOnly).</summary>
-    public static bool IsMadWorldOnly(uint pal) => pal >= 0xF0000000;
+    /// <summary>0xF0xxxxxx registers a native for MadWorld's own 0x80xxxxxx, 0xE0xxxxxx for Zack &amp; Wiki's (guest_region.h, IsGameOnly).</summary>
+    public static bool IsGameOnly(uint pal) => pal >= 0xE0000000;
 
     public bool TryMap(uint pal, GuestRegion region, out uint address)
     {
-        if (IsMadWorldOnly(pal))
+        if (IsGameOnly(pal))
         {
-            address = pal - 0x70000000;
-            return region == GuestRegion.Rzzp8p;
+            address = (pal & 0x0FFFFFFF) | 0x80000000;
+            return region == (pal >= 0xF0000000 ? GuestRegion.Rzzp8p : GuestRegion.Rtzp08);
         }
         address = pal;
         if (region == GuestRegion.Pal)

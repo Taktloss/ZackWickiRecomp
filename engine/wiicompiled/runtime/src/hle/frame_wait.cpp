@@ -42,3 +42,34 @@ extern "C" void FrameWait_MadWorld(CpuContext* cpu)
     cpu->gpr[4] = wanted;
 }
 PPC_NATIVE_OVERRIDE_VOID(F026F2AC, FrameWait_MadWorld, (CpuContext* ctx), (ctx));
+
+// Zack & Wiki 0x802819EC: "have no more than r3 of my 60 Hz alarms passed?" (unsigned counter <= r3). The end of
+// frame at 0x8027AB8C calls it in a loop without any system call, so nothing would deliver the alarm that
+// raises the counter. Interrupts are taken here instead.
+extern "C" uint32_t FrameStillWaiting_ZackWiki(uint32_t wanted)
+{
+    using namespace std::chrono_literals;
+    constexpr uint32_t kAlarmsPassed = 0x80636724u;
+    static std::chrono::steady_clock::time_point s_waitingSince{};
+    static bool s_reported = false;
+
+    if (Memory::Read32(kAlarmsPassed) > wanted) {
+        s_waitingSince = {};
+        s_reported = false;
+        return 0;
+    }
+    OSRestoreInterrupts_Guest_801a65d4(OS__DisableInterrupts_801a65ac());
+    Audio_HLE_PollDeferred();
+    if (Memory::Read32(kAlarmsPassed) <= wanted) {
+        const auto now = std::chrono::steady_clock::now();
+        if (s_waitingSince == std::chrono::steady_clock::time_point{}) {
+            s_waitingSince = now;
+        } else if (!s_reported && now - s_waitingSince > 1s) {
+            s_reported = true;
+            RT_LOG(RT_TAG_OS) << "end of frame: the 60 Hz alarm has not come for a second\n";
+        }
+        std::this_thread::sleep_for(500us);
+    }
+    return 1;
+}
+PPC_NATIVE_OVERRIDE(E02819EC, FrameStillWaiting_ZackWiki, uint32_t, (uint32_t wanted), (wanted));

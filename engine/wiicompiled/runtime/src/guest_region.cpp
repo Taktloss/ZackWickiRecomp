@@ -20,7 +20,7 @@ void ReportUnmapped(uint32_t pal, const char* what) noexcept {
     static std::set<uint32_t> seen;
     const std::lock_guard lock(mutex);
     if (seen.insert(pal).second) {
-        std::fprintf(stderr, "[region] MadWorld has no known counterpart for %s 0x%08X\n", what, pal);
+        std::fprintf(stderr, "[region] %s has no known counterpart for %s 0x%08X\n", CurrentFacts().gameId, what, pal);
     }
 }
 

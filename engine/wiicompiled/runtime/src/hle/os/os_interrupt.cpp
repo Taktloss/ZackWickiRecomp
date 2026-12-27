@@ -112,7 +112,7 @@ static void CheckModulePlacement()
 
 static void DeliverPendingInterrupts()
 {
-    if (::GuestRegion::Current() != ::GuestRegion::Id::Rzzp8p) {
+    if (!::GuestRegion::IsOtherGame(::GuestRegion::Current())) {
         return;
     }
     static thread_local bool delivering = false;
@@ -129,7 +129,9 @@ static void DeliverPendingInterrupts()
         Guard() { delivering = true; }
         ~Guard() { delivering = false; }
     } guard;
-    CheckModulePlacement();
+    if (::GuestRegion::Current() == ::GuestRegion::Id::Rzzp8p) {
+        CheckModulePlacement();
+    }
     VI_HLE_ProcessRetracesDeferred(8);
     OS_HLE_ProcessAlarmsDeferred(8);
 }
