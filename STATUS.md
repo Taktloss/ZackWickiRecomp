@@ -29,7 +29,7 @@
 - Die nachgebildete Fernbedienung hat einen Nunchuk, das Spiel braucht keinen. Zeigen, Drehen, Schütteln und echte Wiimote ungetestet
 - Zum Testen: kein fertiger Debug-Modus gefunden, aber 41 Stufen samt `STAGE_TEST` (`STG_00_00`) auf der Disc. Funktionen mit Stufennummer:
   `80178C24` bis `80178EA4`, `801F1114`. Daraus einen Stufensprung bauen
-- `tools/find_mmio.py` nennt 41 Funktionen mit Hardwarezugriff ohne Ersatz (Fehlerbildschirm, Debugger, Herunterfahren, GameCube-Pad …).
+- `tools/find_mmio.py` nennt 42 Funktionen mit Hardwarezugriff ohne Ersatz (Fehlerbildschirm, Debugger, Herunterfahren, GameCube-Pad …).
   Läuft eine davon, bricht das Spiel mit Meldung ab
 - Eine Meldung `[audio] output queue full` je Lauf, nicht untersucht
 
