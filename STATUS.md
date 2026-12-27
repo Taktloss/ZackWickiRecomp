@@ -5,7 +5,7 @@
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
-**Meilenstein M6:** fertig zur Prüfung.
+**Meilenstein M6:** einmal vom Prüfer abgelehnt, Mängel behoben, Nachprüfung steht aus.
 
 ## M6, geprüft (selbst ausgeführt, 27.12.2026)
 - **Menü** neu: Piratenlook (Holz, Pergament, Zeichnung und Logo zur Laufzeit von der eigenen Disc) und schlichtes modernes Design, wählbar unter
@@ -27,6 +27,12 @@
 - **Windows-Fassung** neu gebaut und unter Wine gestartet: neues Menü gesehen. Einrichtung unter Windows gibt es noch nicht
 - Fehlt die entpackte Disc, sagt das Programm das in einem Fenster (deutsch oder englisch) statt nur im Protokoll. Wird der ganze Ordner
   verschoben, findet `tools/run_game.sh` die Disc am neuen Ort
+
+- **Nach der Ablehnung behoben** und im Spiel oder im nachgestellten Rechner nachgestellt: Was beim Schließen des Menüs noch gedrückt ist, zählt erst
+  nach dem Loslassen für das Spiel (A auf WEITERSPIELEN griff vorher die Palme). Eine beschädigte Disc wird gemeldet und nicht übernommen
+  (`--trotzdem` erzwingt sie), eine neu genannte Disc wird wirklich gelesen, auch mit relativem Pfad. Erklärbilder wechseln mit jedem Knopf und
+  Stick zum Gamepad und mit der Maus zurück. Q belegen blättert nicht mehr um, Escape führt zurück auf EINSTELLUNGEN
+- Es gibt nur einen Platz für die eigene Belegung: Wer eine Vorlage ändert, ersetzt sie. Das steht jetzt im Menü
 
 ## M5, geprüft (selbst ausgeführt, 27.12.2026)
 - **Durchgespielt:** 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0: die Linse mit Testbefehlen für den Winkel)

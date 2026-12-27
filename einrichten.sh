@@ -6,20 +6,23 @@
 #   ./einrichten.sh --menue          traegt das Spiel danach auch ins Startmenue des Rechners ein
 #   ./einrichten.sh --kerne 8        so viele CPU-Kerne benutzen (sonst alle bis auf zwei)
 #   ./einrichten.sh --pruefen        nur nachsehen, was fehlt
+#   ./einrichten.sh --trotzdem DATEI auch eine Disc nehmen, deren Dateien von der bekannten abweichen
 #
 # Ein neuer Aufruf macht dort weiter, wo der letzte aufgehoert hat. Installiert nichts im System, alles bleibt in diesem Ordner
 # (ref/ und work/). Das Ergebnis enthaelt uebersetzten Spielcode und ist nur fuer den eigenen Gebrauch.
 set -euo pipefail
-cd "$(dirname "$(readlink -f "$0")")"
-DISC='' MENUE='' NUR_PRUEFEN='' KERNE=$(($(nproc) > 3 ? $(nproc) - 2 : 1))
+VON=$PWD; cd "$(dirname "$(readlink -f "$0")")"
+DISC='' TROTZDEM='' MENUE='' NUR_PRUEFEN='' KERNE=$(($(nproc) > 3 ? $(nproc) - 2 : 1))
 while [ $# -gt 0 ]; do
   case $1 in
     --menue) MENUE=1 ;;
+    --trotzdem) TROTZDEM=1 ;;
     --pruefen) NUR_PRUEFEN=1 ;;
     --kerne) KERNE=${2:-}; shift; [[ "$KERNE" =~ ^[1-9][0-9]*$ ]] || { echo "--kerne: Zahl ab 1"; exit 2; } ;;
     -h|--help) sed -n '2,12p' "$0" | cut -c3-; exit ;;
     -*) echo "Unbekannt: $1 (Hilfe: --help)"; exit 2 ;;
-    *) DISC=$1 ;;
+    /*|\~*) DISC=$1 ;;
+    *) DISC=$VON/$1 ;;
   esac
   shift
 done
@@ -74,13 +77,18 @@ NR=0
 schritt() { # Name, Befehl …
   NR=$((NR + 1)); local AB=$SECONDS; printf '[%d/7] %s … ' "$NR" "$1"; echo "=== $1" >> "$LOG"; shift
   if ! nice -n 10 bash -euo pipefail -c "$1" >> "$LOG" 2>&1; then
-    echo "FEHLER"; echo; tail -n 15 "$LOG" | cut -c1-300; ende "Das ganze Protokoll steht in $LOG"
+    # Nur dieser Schritt, und wenn er selbst sagt, was los ist, nur das
+    echo "FEHLER"; echo; local TEXT; TEXT=$(tac "$LOG" | sed '/^=== /q' | tac | tail -n +2)
+    grep -A3 '^Fehler: ' <<< "$TEXT" | cut -c1-600 || tail -n 15 <<< "$TEXT" | cut -c1-300
+    ende "Das ganze Protokoll steht in $LOG"
   fi
   echo "fertig ($((SECONDS - AB)) s)"
 }
 
 # --- Disc ---
-if [ ! -f work/disc/sys/main.dol ]; then
+# Eine genannte Disc wird immer gelesen, ausser es ist noch dieselbe wie beim letzten Mal.
+kennung() { stat -Lc '%n %s %Y' "$1"; }
+if [ -n "$DISC" ] || [ ! -f work/disc/sys/main.dol ]; then
   if [ -z "$DISC" ]; then
     TITEL='Zack & Wiki: eigene Disc auswählen (Europa, RTZP08)'
     if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v kdialog >/dev/null; then
@@ -93,9 +101,13 @@ if [ ! -f work/disc/sys/main.dol ]; then
   fi
   [ -n "$DISC" ] || ende "Keine Disc ausgewählt. Aufruf: ./einrichten.sh DATEI"
   DISC=${DISC/#\~/$HOME}
+  [[ "$DISC" = /* ]] || DISC=$VON/$DISC
   [ -e "$DISC" ] || ende "Nicht gefunden: $DISC"
+  DISC=$(readlink -f "$DISC")
+  [ "$DISC" != "$PWD/work/disc" ] || DISC=''
 fi
-export DISC KERNE CARGO_BUILD_JOBS=$KERNE
+if [ -f "$DISC" ] && [ -f work/disc/sys/main.dol ] && [ "$(cat work/disc.quelle 2>/dev/null)" = "$(kennung "$DISC")" ]; then DISC=''; fi
+export DISC TROTZDEM KENNUNG="${DISC:+$(kennung "$DISC")}" KERNE CARGO_BUILD_JOBS=$KERNE
 
 # hole ORDNER QUELLE COMMIT: genau diesen Stand, nichts anderes
 export HOLE='hole() {
@@ -114,7 +126,18 @@ schritt 'Werkzeuge bauen' '
   [ -x work/dtk/dtk ] || { (cd ref/decomp-toolkit && cargo build --release --locked --bin dtk) && cp ref/decomp-toolkit/target/release/dtk work/dtk/dtk; }
   # Ohne die Abfrage von Sicherheitsmeldungen: ist der Dienst nicht erreichbar, scheitert sonst der Bau
   dotnet build engine/wiicompiled/translator/src/Translator.Cli/Translator.Cli.csproj -c Release -p:NuGetAudit=false'
-schritt 'Disc lesen und prüfen' '[ -f work/disc/sys/main.dol ] || python3 tools/disc.py "$DISC" work/disc'
+schritt 'Disc lesen und prüfen' '
+  [ -n "$DISC" ] || { echo "Schon gelesen: work/disc"; exit 0; }
+  rm -rf work/disc.neu
+  MELDUNG=$(python3 tools/disc.py "$DISC" work/disc.neu 2>&1) || { echo "$MELDUNG"; exit 1; }
+  echo "$MELDUNG"
+  if grep -q "^WARNUNG" <<< "$MELDUNG" && [ -z "$TROTZDEM" ]; then
+    rm -rf work/disc.neu
+    echo "Fehler: Die Disc ist vermutlich beschädigt und wurde nicht übernommen. $(grep "^WARNUNG" <<< "$MELDUNG" | cut -d" " -f2-)"
+    echo "Eine andere Kopie nehmen, oder mit --trotzdem doch diese benutzen."
+    exit 1
+  fi
+  rm -rf work/disc; mv work/disc.neu work/disc; echo "$KENNUNG" > work/disc.quelle'
 schritt 'Funktionen suchen' '
   if [ ! -s work/rtzp08/MAP.txt ]; then
     touch work/dtk/symbols.txt work/dtk/splits.txt; mkdir -p work/rtzp08

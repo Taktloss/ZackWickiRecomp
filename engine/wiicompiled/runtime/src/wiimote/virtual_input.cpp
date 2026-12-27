@@ -247,6 +247,11 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
     VirtualInput input;
     SDL_Gamepad* pad = Pad(nowUs);
     float swingX = 0, swingY = 0, aimX = 0, aimY = 0, padX = 0, padY = 0; // padY: down is positive
+    if (const uint32_t count = InputBindings::InputBlockCount(); InputBindings::InputBlocked() || count != m_blockCount) {
+        m_blockCount = count;
+        m_stale = ~uint64_t{0};
+        m_sticksStale = true;
+    }
     if (!InputBindings::InputBlocked()) {
         if (pad != nullptr) {
             controls |= ReadPad(pad);
@@ -264,11 +269,15 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
             }
             swingX = Axis(pad, SDL_GAMEPAD_AXIS_RIGHTX);
             swingY = -Axis(pad, SDL_GAMEPAD_AXIS_RIGHTY);
+            m_sticksStale &= length > kDeadZone || std::hypot(swingX, swingY) > kDeadZone;
+            if (m_sticksStale) input.stickX = input.stickY = padX = padY = aimX = aimY = swingX = swingY = 0;
         }
         const uint64_t keys = ReadKeyboardAndMouse();
         if (keys != 0) g_gamepadUsedLast = false;
-        else if (controls != 0 || padX != 0 || padY != 0 || std::hypot(swingX, swingY) > kDeadZone) g_gamepadUsedLast = true;
+        else if ((controls & ~m_stale) != 0 || padX != 0 || padY != 0 || std::hypot(swingX, swingY) > kDeadZone) g_gamepadUsedLast = true;
         controls |= keys;
+        m_stale &= controls;
+        controls &= ~m_stale;
     }
     for (Press& press : m_script) {
         const uint64_t t = nowUs - m_startUs;
@@ -325,6 +334,10 @@ VirtualInput VirtualInputSource::Read(uint64_t nowUs, bool rumble) {
         m_padY = std::clamp(m_padY + aimY * kAimPerSecond * (16.0f / 9.0f) * seconds, -1.0f, 1.0f);
     } else if (std::fabs(mouse.x - m_mouseX) + std::fabs(mouse.y - m_mouseY) > 0.01f) {
         m_padPoints = false;
+    }
+    if (std::fabs(mouse.x - m_restX) + std::fabs(mouse.y - m_restY) > 0.01f) {
+        m_restX = mouse.x;
+        m_restY = mouse.y;
         g_gamepadUsedLast = false;
     }
     if (m_padPoints && !InputBindings::InputBlocked()) {

@@ -36,6 +36,10 @@ private:
     std::vector<Aim> m_aims;
     float m_tilt = 0, m_notches = 0; // where the wheel wants the remote to be, and the notches counted for it
     float m_padX = 0, m_padY = 0, m_mouseX = 0, m_mouseY = 0; // where the left stick has moved the pointer
+    float m_restX = 0, m_restY = 0;                            // where the mouse was when it last counted as moved
+    uint64_t m_stale = 0;                                      // held since the menu, not for the game until let go
+    bool m_sticksStale = false;
+    uint32_t m_blockCount = 0;
     bool m_padPoints = false;                                  // the stick was used after the mouse
     Pose m_pose;             // where it is now, gliding
     uint64_t m_held = 0;     // kUpright or kSideways while one of them is held, and what moves it in there:

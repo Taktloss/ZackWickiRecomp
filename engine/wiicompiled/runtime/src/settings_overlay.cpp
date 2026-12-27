@@ -1216,6 +1216,9 @@ void DrawRemoteBindings() {
     setup_menu::Section(L("Keys, mouse and gamepad", "Tasten, Maus und Gamepad"));
     setup_menu::Note(L("Choose a field, then press what you want there. Left and middle: keyboard or mouse. Right: gamepad.",
                        "Ein Feld w\xC3\xA4hlen, dann dr\xC3\xBC" "cken, was dort hin soll. Links und Mitte: Tastatur oder Maus. Rechts: Gamepad."));
+    if (layout != kOwn && HasOwn()) {
+        setup_menu::Note(L("Changing a key here replaces your own layout.", "Wer hier eine Taste \xC3\xA4ndert, ersetzt damit die gespeicherte eigene Belegung."));
+    }
     DrawRemoteBindingRows(false);
     setup_menu::Section(L("Feel", "Gef\xC3\xBChl"));
     float pull = std::round(Wiimote::Bindings::PullDistance() * 100.0f);

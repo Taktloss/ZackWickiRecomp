@@ -533,8 +533,13 @@ Theme::~Theme() {
 Action Draw(std::span<const Page> pages, int& page, bool justOpened, bool beforeGame, Progress shaders, std::span<const Status> status) {
     UpdateLastDevice();
     const bool prompt = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup);
-    static bool s_hadPrompt = false; // B or Escape that closed a prompt has done its work
-    const bool free = !prompt && !std::exchange(s_hadPrompt, prompt) && !justOpened;
+    // The key that answered a prompt has done its work. ImGui can hand it on some frames later, so wait until it is up.
+    static int s_wait = 0;
+    const bool held = std::ranges::any_of(std::array{ImGuiKey_Q, ImGuiKey_E, ImGuiKey_GamepadL1, ImGuiKey_GamepadR1, ImGuiKey_GamepadFaceRight},
+                                          [](ImGuiKey key) { return ImGui::IsKeyDown(key); });
+    if (prompt || (held && s_wait > 0)) s_wait = 5;
+    else if (s_wait > 0) --s_wait;
+    const bool free = s_wait == 0 && !justOpened;
 
     Action action = Action::None;
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -572,7 +577,10 @@ Action Draw(std::span<const Page> pages, int& page, bool justOpened, bool before
         s_focusFirst = true;
         s_help.clear();
     }
-    const int start = page == kHome && s_shown != kHome && !justOpened ? 1 : 0; // back from the settings
+    static int s_marked = 0; // on the home screen
+    if (justOpened) s_marked = 0;
+    else if (s_shown != kHome) s_marked = 1; // back from the settings
+    const int start = s_marked;
     s_shown = page;
 
     bool back = free && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
@@ -590,6 +598,7 @@ Action Draw(std::span<const Page> pages, int& page, bool justOpened, bool before
             const bool first = s_focusFirst;
             s_focusFirst = first && index == start;
             const bool used = Entry(title, entry, 11u + static_cast<uint32_t>(index)) && free;
+            if (ImGui::IsItemFocused()) s_marked = index;
             s_focusFirst = first && index < start;
             return used;
         };

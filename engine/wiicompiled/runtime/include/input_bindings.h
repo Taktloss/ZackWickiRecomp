@@ -43,6 +43,9 @@ void Reload() noexcept;
 // overlay reports its own state here.
 void SetInputBlocked(bool blocked) noexcept;
 bool InputBlocked() noexcept;
+// Counts how often the input was blocked. The game stands still meanwhile, so whoever reads the devices may never
+// have seen the block itself, but must not take what is still held from the menu.
+uint32_t InputBlockCount() noexcept;
 
 // Mix expression output into a freshly read status set. Call once per guest
 // PADRead, after every other input source has been merged.

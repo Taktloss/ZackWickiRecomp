@@ -26,6 +26,7 @@ struct Binding {
 std::mutex g_mutex;
 std::array<std::array<Binding, kControls.size()>, PAD_CHANMAX> g_bindings;
 bool g_anyBound = false;
+uint32_t g_inputBlockCount = 0;
 bool g_inputBlocked = false;
 
 // Dolphin input names, mapped onto SDL. XInput-style names are exact; DInput
@@ -145,7 +146,13 @@ std::string ConfigKey(uint32_t port, size_t control) {
 
 void SetInputBlocked(bool blocked) noexcept {
     std::lock_guard<std::mutex> lock(g_mutex);
+    if (blocked && !g_inputBlocked) ++g_inputBlockCount;
     g_inputBlocked = blocked;
+}
+
+uint32_t InputBlockCount() noexcept {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_inputBlockCount;
 }
 
 bool InputBlocked() noexcept {
