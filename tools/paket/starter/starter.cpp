@@ -3,7 +3,9 @@
 //
 // start [DISC]             DISC: gleich diese Datei nehmen
 // start --ordner           zeigt, wo Spiel und Spielstand liegen
-// ZACKWIKI_ORDNER=ORDNER   anderer Platz fuer Spiel und Spielstand
+// ZACKWIKI_ORDNER=ORDNER   anderer Platz fuer Spiel und Spielstand, dann ohne Frage beim ersten Start
+//
+// Den beim ersten Start gewaehlten Platz merkt sich platz.txt im ueblichen Ordner.
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -26,6 +28,7 @@
 #include <vector>
 
 #ifndef _WIN32
+#include <sys/statvfs.h>
 #include <unistd.h>
 #endif
 
@@ -49,15 +52,68 @@ std::string Utf8(const fs::path& path) {
 }
 fs::path Path(const std::string& text) { return fs::path(std::u8string(text.begin(), text.end())); }
 
-fs::path DataFolder() {
-    if (const char* chosen = SDL_getenv("ZACKWIKI_ORDNER"); chosen != nullptr && *chosen != 0) return fs::absolute(Path(chosen));
+constexpr const char* kFolderName = "ZackWikiRecomp";
+
+fs::path UsualFolder() {
 #ifdef _WIN32
-    if (const char* local = SDL_getenv("LOCALAPPDATA")) return Path(local) / "ZackWikiRecomp";
+    if (const char* local = SDL_getenv("LOCALAPPDATA")) return Path(local) / kFolderName;
 #else
-    if (const char* data = SDL_getenv("XDG_DATA_HOME"); data != nullptr && *data == '/') return Path(data) / "ZackWikiRecomp";
-    if (const char* home = SDL_getenv("HOME")) return Path(home) / ".local/share/ZackWikiRecomp";
+    if (const char* data = SDL_getenv("XDG_DATA_HOME"); data != nullptr && *data == '/') return Path(data) / kFolderName;
+    if (const char* home = SDL_getenv("HOME")) return Path(home) / ".local/share" / kFolderName;
 #endif
-    return fs::current_path() / "ZackWikiRecomp";
+    return fs::current_path() / kFolderName;
+}
+
+bool Folder(const fs::path& path) {
+    std::error_code error;
+    return fs::is_directory(path, error);
+}
+// Hier war das Spiel schon einmal eingerichtet
+bool Used(const fs::path& path) {
+    std::error_code error;
+    return fs::is_regular_file(path / "work" / "disc" / "sys" / "main.dol", error) || fs::is_regular_file(path / "portable.txt", error);
+}
+
+struct Place {
+    fs::path data;
+    bool ask = false;     // erster Start: der Spieler darf waehlen
+    bool missing = false; // der gemerkte Ordner ist nicht da, zum Beispiel ohne SD-Karte
+    bool forced = false;  // aus ZACKWIKI_ORDNER, wird nicht gemerkt
+};
+
+Place FindPlace() {
+    if (const char* chosen = SDL_getenv("ZACKWIKI_ORDNER"); chosen != nullptr && *chosen != 0) return {fs::absolute(Path(chosen)), false, false, true};
+    const fs::path usual = UsualFolder();
+    std::ifstream in(usual / "platz.txt");
+    std::string line;
+    if (std::getline(in, line) && !line.empty()) {
+        const fs::path data = Path(line);
+        return {data, !Used(data), !Folder(data), false}; // abgebrochen, bevor die Disc gelesen war: noch einmal fragen, dieser Platz steht schon da
+    }
+    return {usual, !Used(usual), false, false};
+}
+
+void Remember(const Place& place) {
+    if (place.forced) return;
+    const fs::path usual = UsualFolder(), note = usual / "platz.txt";
+    std::error_code error;
+    if (place.data == usual) {
+        fs::remove(note, error);
+        return;
+    }
+    fs::create_directories(usual, error);
+    std::ofstream(note, std::ios::binary) << Utf8(place.data) << '\n';
+}
+
+// Ordner, in dem das Spiel landet, wenn der Spieler base waehlt: ein eigener Unterordner, damit nichts verstreut wird
+fs::path Inside(const fs::path& base) { return Used(base) || base.filename() == kFolderName ? base : base / kFolderName; }
+
+// Freier Platz in GB, -1 wenn unbekannt. Der Ordner muss noch nicht da sein.
+int FreeSpace(fs::path path) {
+    while (!Folder(path) && path != path.parent_path()) path = path.parent_path();
+    std::error_code error;
+    const fs::space_info space = fs::space(path, error);
+    return error ? -1 : static_cast<int>(space.available >> 30);
 }
 
 // ---- Sprache. Tabelle in texte.tsv, der deutsche Text ist der Schluessel
@@ -163,6 +219,7 @@ struct Browser {
     int marked = 0;
     float scroll = 0;
     std::string note;
+    bool folders = false; // einen Ordner waehlen statt einer Disc
 
     void Open(const fs::path& to, const fs::path& mark = {}) {
         std::vector<Item> found;
@@ -171,13 +228,13 @@ struct Browser {
             found = Places();
         } else {
             std::error_code error;
-            if (UnpackedDisc(to)) found.push_back({Utf8(to.filename()), to, false}); // man steht schon in der entpackten Disc
+            if (!folders && UnpackedDisc(to)) found.push_back({Utf8(to.filename()), to, false}); // man steht schon in der entpackten Disc
             for (fs::directory_iterator it(to, fs::directory_options::skip_permission_denied, error), end; !error && it != end; it.increment(error)) {
                 std::error_code inner;
                 const std::string name = Utf8(it->path().filename());
                 if (name.empty() || name[0] == '.' || name[0] == '$') continue;
-                if (it->is_directory(inner)) found.push_back({name, it->path(), !UnpackedDisc(it->path())});
-                else if (LooksLikeDisc(it->path())) found.push_back({name, it->path(), false});
+                if (it->is_directory(inner)) found.push_back({name, it->path(), folders || !UnpackedDisc(it->path())});
+                else if (!folders && LooksLikeDisc(it->path())) found.push_back({name, it->path(), false});
             }
             if (error) {
                 note = T("Dieser Ordner lässt sich nicht öffnen.");
@@ -187,6 +244,7 @@ struct Browser {
                 return a.folder != b.folder ? !a.folder : SDL_strcasecmp(a.name.c_str(), b.name.c_str()) < 0; // Discs zuerst
             });
         }
+        if (folders && !to.empty()) found.insert(found.begin(), {T("Diesen Ordner nehmen"), to, false});
         folder = to;
         items = std::move(found);
         scroll = 0;
@@ -376,23 +434,28 @@ private:
     bool m_down = false;
 };
 
+constexpr int kNeeded = 6; // GB, wie in Programm.cs
+
 class Window {
 public:
-    Window(fs::path package, fs::path data) : m_package(std::move(package)), m_data(std::move(data)) {}
+    Window(fs::path package, Place place) : m_package(std::move(package)), m_place(std::move(place)) {}
 
-    // Baut das Spiel. true: fertig, es kann losgehen.
+    // true: weiter geht es. Installed(): das Spiel ist gebaut, sonst muss der Ordner in Chosen() erst geprueft werden.
     bool Run(bool discNeeded, const std::string& disc);
+    bool Installed() const { return m_installed; }
+    const Place& Chosen() const { return m_place; }
 
 private:
-    enum class Page { Choose, Work, Error };
+    enum class Page { Missing, Place, Folder, Choose, Work, Error };
 
     std::vector<std::string> Command(std::initializer_list<std::string> more) const {
-        std::vector<std::string> command{Utf8(m_package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(m_package), "--ziel", Utf8(m_data), "--sprache", g_language, "--begleitet"};
+        std::vector<std::string> command{Utf8(m_package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(m_package), "--ziel", Utf8(m_place.data), "--sprache", g_language, "--begleitet"};
         command.insert(command.end(), more);
         return command;
     }
     void Install(const std::string& disc, bool anyway = false) {
         m_disc = disc;
+        Remember(m_place); // schon jetzt, damit es nach einem Abbruch dort weitergeht
         std::vector<std::string> command = disc.empty() ? Command({}) : Command({"--disc", disc});
         if (anyway) command.emplace_back("--trotzdem");
         m_page = m_job.Start(command) ? Page::Work : Page::Error;
@@ -419,19 +482,25 @@ private:
     }
     bool Hint(float& right, float y, const char* key, const char* what);
     void Frame(float w, float h);
-    void Choose(ImVec2 min, ImVec2 max);
+    void Missing(ImVec2 min, ImVec2 max);
+    void Where(ImVec2 min, ImVec2 max);
+    void TakePlace();
+    void Choose(Browser& browser, const std::string& question, ImVec2 min, ImVec2 max);
     void Work(ImVec2 min, ImVec2 max);
     void Failed(ImVec2 min, ImVec2 max);
 
-    fs::path m_package, m_data;
+    fs::path m_package;
+    ::Place m_place;
+    std::string m_note; // warum der Platz nicht geht
+    int m_row = 0, m_free = -1;
     std::string m_disc;
     Page m_page = Page::Choose;
-    Browser m_browser;
+    Browser m_browser, m_folders;
     Job m_job;
     ImDrawList* m_list = nullptr;
     std::array<ImFont*, 4> m_text{}, m_title{};
     float m_unit = 8;
-    bool m_gamepad = false, m_mouse = false, m_accept = false, m_back = false, m_anyway = false, m_quit = false, m_done = false;
+    bool m_gamepad = false, m_mouse = false, m_accept = false, m_back = false, m_anyway = false, m_quit = false, m_done = false, m_installed = false;
 };
 
 bool Window::Hint(float& right, float y, const char* key, const char* what) {
@@ -450,33 +519,112 @@ bool Window::Hint(float& right, float y, const char* key, const char* what) {
     return hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
 }
 
-void Window::Choose(ImVec2 min, ImVec2 max) {
+// Der gemerkte Ordner ist nicht da. Taucht er wieder auf, geht es von selbst weiter.
+void Window::Missing(ImVec2 min, ImVec2 max) {
+    const float in = m_unit * 5, size = m_unit * 3.4f, width = max.x - min.x - in * 2;
+    float y = min.y + in;
+    y += Write({min.x + in, y}, m_unit * 5, kRed, T("Der Ordner mit dem Spiel fehlt"), 0, true) + m_unit * 2.5f;
+    y += Write({min.x + in, y}, size, kInkFaded, Shorten(Utf8(m_place.data), size, width)) + m_unit * 2.5f;
+    Write({min.x + in, y}, size, kInk, T("Steckt die SD-Karte oder das Laufwerk? Sobald der Ordner wieder da ist, geht es von selbst weiter."), width);
+    if (ImGui::GetFrameCount() % 30 == 0 && Folder(m_place.data)) m_place.missing = false, m_done = true;
+    else if (m_accept) m_place = {UsualFolder(), true, false, false}, m_free = FreeSpace(m_place.data), m_page = Page::Place;
+    else if (m_back) m_quit = true;
+}
+
+void Window::TakePlace() {
+    if (Used(m_place.data)) { // schon eingerichtet, zum Beispiel ein verschobener Ordner: nur noch pruefen
+        m_place.ask = false;
+        m_done = true;
+        return;
+    }
+    if (m_free >= 0 && m_free < kNeeded) return; // steht schon in Rot da
+    std::error_code error;
+    const bool fresh = !Folder(m_place.data);
+    fs::create_directories(m_place.data, error);
+    const fs::path trial = m_place.data / "schreibtest.tmp";
+    const bool written = !error && static_cast<bool>(std::ofstream(trial) << "x" << std::flush);
+    fs::remove(trial, error);
+    m_note = written ? "" : T("In diesen Ordner lässt sich nicht schreiben.");
+#ifndef _WIN32
+    struct statvfs drive {};
+    if (written && statvfs(m_place.data.c_str(), &drive) == 0 && (drive.f_flag & ST_NOEXEC) != 0)
+        m_note = T("Auf diesem Laufwerk dürfen keine Programme starten. Bitte einen anderen Ordner wählen.");
+#endif
+    if (fresh) fs::remove(m_place.data, error); // die Einrichtung legt ihn wieder an, beim Umentscheiden bleibt nichts liegen
+    if (!m_note.empty()) return;
+    if (m_disc.empty()) m_page = Page::Choose;
+    else Install(m_disc);
+}
+
+void Window::Where(ImVec2 min, ImVec2 max) {
+    const float in = m_unit * 5, size = m_unit * 3.4f, width = max.x - min.x - in * 2;
+    float y = min.y + in;
+    y += Write({min.x + in, y}, m_unit * 5, kInk, T("Wohin soll das Spiel?"), 0, true) + m_unit * 2.5f;
+    y += Write({min.x + in, y}, size, kInk, T("In diesem Ordner liegen dann das Spiel, dein Spielstand und deine Mods. Beim Einrichten sind 6 GB nötig, danach belegt es etwa 2 GB."), width) + m_unit * 3;
+
+    const auto pressed = [](std::initializer_list<ImGuiKey> keys) { return std::any_of(keys.begin(), keys.end(), [](ImGuiKey key) { return ImGui::IsKeyPressed(key, true); }); };
+    if (pressed({ImGuiKey_DownArrow, ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickDown})) m_row = 1;
+    if (pressed({ImGuiKey_UpArrow, ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadLStickUp})) m_row = 0;
+    const bool used = Used(m_place.data), tight = !used && m_free >= 0 && m_free < kNeeded;
+    bool open = m_accept;
+    const auto row = [&](int index, float high) {
+        const ImVec2 a{min.x + in * 0.6f, y}, b{max.x - in * 0.6f, y + high};
+        if (m_mouse && ImGui::IsMouseHoveringRect(a, b, false)) {
+            m_row = index;
+            open |= ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+        }
+        if (m_row == index) m_list->AddRectFilled(a, b, IM_COL32(178, 112, 40, 90), m_unit * 0.5f);
+        return m_row == index ? kRed : kInk;
+    };
+    const float line = m_unit * 4.4f, pad = m_unit * 1.2f, first = line * 3 + pad * 2;
+    const ImU32 here = row(0, first);
+    Write({min.x + in, y + pad}, size, here, used ? T("Diesen Ordner nehmen") : T("Hier einrichten"));
+    Write({min.x + in, y + pad + line}, size, kInkFaded, Shorten(Utf8(m_place.data), size, width));
+    std::string state;
+    if (used) state = T("Hier liegt schon ein Zack & Wiki, es wird weiter benutzt.");
+    else if (tight) state = T("Nur {0} GB frei, nötig sind 6 GB", std::to_string(m_free));
+    else if (m_free >= 0) state = T("{0} GB frei", std::to_string(m_free));
+    Write({min.x + in, y + pad + line * 2}, size, tight ? kRed : kInkFaded, state);
+    y += first + m_unit;
+    const float second = line + pad * 2;
+    const ImU32 other = row(1, second);
+    Write({min.x + in, y + pad}, size, other, T("Anderen Ordner wählen"));
+    y += second + m_unit * 1.5f;
+    if (!m_note.empty()) Write({min.x + in, y}, size, kRed, m_note, width);
+    else if (!m_disc.empty()) Write({min.x + in, y}, size, kInkFaded, T("Disc: {0}", Utf8(Path(m_disc).filename())));
+
+    if (open && m_row == 0) TakePlace();
+    else if (open) m_folders.Open({}), m_page = Page::Folder;
+    else if (m_back) m_quit = true;
+}
+
+void Window::Choose(Browser& browser, const std::string& question, ImVec2 min, ImVec2 max) {
     const float in = m_unit * 3, size = m_unit * 3.4f, row = m_unit * 5.4f;
     float y = min.y + in;
-    if (m_browser.folder.empty())
-        y += Write({min.x + in, y}, size, kInk, T("Wo liegt deine Disc von Zack & Wiki (Europa)? Erlaubt sind RVZ, WIA, NKit und entpackte Ordner, mit eigener Schlüsseldatei auch ISO, WBFS, CISO, GCZ und NFS."), max.x - min.x - in * 2);
+    if (browser.folder.empty())
+        y += Write({min.x + in, y}, size, kInk, question, max.x - min.x - in * 2);
     else
-        y += Write({min.x + in, y}, size, kInk, Shorten(Utf8(m_browser.folder), size, max.x - min.x - in * 2));
+        y += Write({min.x + in, y}, size, kInk, Shorten(Utf8(browser.folder), size, max.x - min.x - in * 2));
     y += m_unit * 1.2f;
     m_list->AddLine({min.x + in, y}, {max.x - in, y}, kInkFaded, m_unit * 0.15f);
     y += m_unit * 0.8f;
 
-    auto& items = m_browser.items;
+    auto& items = browser.items;
     const int count = static_cast<int>(items.size()), visible = std::max(1, static_cast<int>((max.y - in * 0.6f - y) / row));
     if (count == 0) Write({min.x + in, y + m_unit}, size, kInkFaded, T("Hier liegt keine Disc."));
     const auto pressed = [](std::initializer_list<ImGuiKey> keys) { return std::any_of(keys.begin(), keys.end(), [](ImGuiKey key) { return ImGui::IsKeyPressed(key, true); }); };
-    int& marked = m_browser.marked;
+    int& marked = browser.marked;
     const int before = marked;
     if (pressed({ImGuiKey_DownArrow, ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickDown})) ++marked;
     if (pressed({ImGuiKey_UpArrow, ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadLStickUp})) --marked;
     if (pressed({ImGuiKey_PageDown, ImGuiKey_GamepadR1})) marked += visible;
     if (pressed({ImGuiKey_PageUp, ImGuiKey_GamepadL1})) marked -= visible;
     marked = std::clamp(marked, 0, std::max(0, count - 1));
-    float& top = m_browser.scroll;
+    float& top = browser.scroll;
     if (m_mouse && ImGui::GetIO().MouseWheel != 0) top -= ImGui::GetIO().MouseWheel * 3;
     if (marked != before) top = std::clamp(top, static_cast<float>(marked - visible + 1), static_cast<float>(marked));
     top = std::clamp(std::floor(top), 0.0f, static_cast<float>(std::max(0, count - visible)));
-    if (m_browser.marked >= visible && before == marked && !m_mouse) top = std::max(top, static_cast<float>(marked - visible + 1));
+    if (browser.marked >= visible && before == marked && !m_mouse) top = std::max(top, static_cast<float>(marked - visible + 1));
 
     bool open = m_accept && count > 0;
     for (int i = static_cast<int>(top); i < count && i < static_cast<int>(top) + visible; ++i) {
@@ -491,7 +639,7 @@ void Window::Choose(ImVec2 min, ImVec2 max) {
         const Item& item = items[static_cast<size_t>(i)];
         const ImU32 color = here ? kRed : item.folder ? kInkFaded : kInk;
         const float ix = min.x + in, mid = at + row * 0.5f, u = m_unit;
-        if (item.folder) {
+        if (item.folder || browser.folders) {
             m_list->AddRectFilled({ix, mid - u * 1.15f}, {ix + u * 1.3f, mid}, color, u * 0.2f);
             m_list->AddRectFilled({ix, mid - u * 0.8f}, {ix + u * 2.8f, mid + u * 1.1f}, color, u * 0.25f);
         } else {
@@ -508,22 +656,27 @@ void Window::Choose(ImVec2 min, ImVec2 max) {
         const float from = y + track * top / static_cast<float>(count);
         m_list->AddRectFilled({x, from}, {x + m_unit * 0.4f, from + track * part}, kInkFaded, m_unit * 0.2f);
     }
-    if (!m_browser.note.empty()) Write({min.x + in, max.y - in - size}, size, kRed, m_browser.note);
+    if (!browser.note.empty()) Write({min.x + in, max.y - in - size}, size, kRed, browser.note);
 
     if (open) {
         const Item chosen = items[static_cast<size_t>(marked)];
-        if (chosen.folder) m_browser.Open(chosen.path);
+        if (chosen.folder) browser.Open(chosen.path);
+        else if (browser.folders) m_place.data = Inside(chosen.path), m_free = FreeSpace(m_place.data), m_note.clear(), m_row = 0, m_page = Page::Place;
         else Install(Utf8(chosen.path));
     } else if (m_back) {
-        if (m_browser.folder.empty()) m_quit = true;
-        else m_browser.Up();
+        if (!browser.folder.empty()) browser.Up();
+        else if (m_place.ask) {
+            if (!browser.folders) m_disc.clear(); // von der Discwahl zurueck: dort waehlt der Spieler neu
+            m_page = Page::Place;
+        }
+        else m_quit = true;
     }
 }
 
 void Window::Work(ImVec2 min, ImVec2 max) {
     int code = 0;
     if (m_job.Finished(code)) {
-        if (code == 0) m_done = true;
+        if (code == 0) m_done = m_installed = true;
         else m_page = Page::Error;
         return;
     }
@@ -569,10 +722,23 @@ void Window::Frame(float w, float h) {
     const Page page = m_page;
     const float y = h - m_unit * 6;
     const char *yes = m_gamepad ? "A" : "Enter", *no = m_gamepad ? "B" : "Esc";
-    if (page == Page::Choose) {
-        m_back |= Hint(end, y, no, T(m_browser.folder.empty() ? "Beenden" : "Zurück").c_str());
+    if (page == Page::Missing) {
+        m_back |= Hint(end, y, no, T("Beenden").c_str());
+        m_accept |= Hint(end, y, yes, T("Anderen Ordner wählen").c_str());
+        Missing(min, max);
+    } else if (page == Page::Place) {
+        m_back |= Hint(end, y, no, T("Beenden").c_str());
+        m_accept |= Hint(end, y, yes, T("Auswählen").c_str());
+        Where(min, max);
+    } else if (page == Page::Folder) {
+        m_back |= Hint(end, y, no, T("Zurück").c_str());
+        const bool take = !m_folders.folder.empty() && m_folders.marked == 0; // die erste Zeile nimmt diesen Ordner
+        m_accept |= Hint(end, y, yes, T(take ? "Auswählen" : "Öffnen").c_str());
+        Choose(m_folders, T("In welchen Ordner soll das Spiel? Es bekommt darin einen eigenen Unterordner."), min, max);
+    } else if (page == Page::Choose) {
+        m_back |= Hint(end, y, no, T(m_browser.folder.empty() && !m_place.ask ? "Beenden" : "Zurück").c_str());
         m_accept |= Hint(end, y, yes, T("Öffnen").c_str());
-        Choose(min, max);
+        Choose(m_browser, T("Wo liegt deine Disc von Zack & Wiki (Europa)? Erlaubt sind RVZ, WIA, NKit und entpackte Ordner, mit eigener Schlüsseldatei auch ISO, WBFS, CISO, GCZ und NFS."), min, max);
     } else if (page == Page::Work) {
         m_back |= Hint(end, y, no, T("Abbrechen").c_str());
         Work(min, max);
@@ -617,7 +783,11 @@ bool Window::Run(bool discNeeded, const std::string& disc) {
     TestPad pad;
     pad.Open();
     m_browser.Open({});
-    if (!discNeeded) Install({});
+    m_folders.folders = true;
+    m_free = FreeSpace(m_place.data);
+    if (m_place.missing) m_page = Page::Missing, m_disc = disc;
+    else if (!discNeeded) Install({});
+    else if (m_place.ask) m_page = Page::Place, m_disc = disc;
     else if (!disc.empty()) Install(disc);
     // Fuer Bilder ohne Bedienung: nach so vielen Bildern eine BMP-Datei schreiben und aufhoeren
     const char* picture = SDL_getenv("ZACKWIKI_STARTBILD");
@@ -651,7 +821,9 @@ bool Window::Run(bool discNeeded, const std::string& disc) {
                 if (std::abs(static_cast<int>(event.gaxis.value)) > 16000) m_mouse = false, m_gamepad = true;
                 break;
             case SDL_EVENT_DROP_FILE:
-                if (m_page != Page::Work && event.drop.data != nullptr && discNeeded) Install(event.drop.data);
+                if (event.drop.data == nullptr || !discNeeded || m_page == Page::Work) break;
+                if (m_page == Page::Choose || m_page == Page::Error) Install(event.drop.data);
+                else m_disc = event.drop.data; // erst der Platz, dann geht es damit los
                 break;
             default: break;
             }
@@ -707,23 +879,33 @@ bool HaveVisualCpp() {
 #endif
 
 int main(int count, char** arguments) {
-    const fs::path data = DataFolder(), package = Path(SDL_GetBasePath());
+    const fs::path package = Path(SDL_GetBasePath());
+    Place place = FindPlace();
     const std::string argument = count > 1 ? arguments[1] : "";
-    if (argument == "--ordner") return std::printf("%s\n", Utf8(data).c_str()), 0;
+    if (argument == "--ordner") return std::printf("%s\n", Utf8(place.data).c_str()), 0;
     LoadTexts(package);
 #ifdef _WIN32
     if (!HaveVisualCpp()) return 1;
 #endif
-    // Die Pruefung ist schnell und braucht kein Fenster
-    Job check;
-    int state = 1;
-    if (check.Start({Utf8(package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(package), "--ziel", Utf8(data), "--sprache", g_language, "--pruefen"}))
-        while (!check.Finished(state)) SDL_Delay(5);
-    if (state != 0 && state != 3 && state != 4) {
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zack & Wiki", check.error.c_str(), nullptr);
-        std::fprintf(stderr, "%s\n", check.error.c_str());
-        return 1;
+    for (;;) {
+        int state = 3;
+        if (!place.missing) {
+            // Die Pruefung ist schnell und braucht kein Fenster
+            Job check;
+            state = 1;
+            if (check.Start({Utf8(package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(package), "--ziel", Utf8(place.data), "--sprache", g_language, "--pruefen"}))
+                while (!check.Finished(state)) SDL_Delay(5);
+            if (state != 0 && state != 3 && state != 4) {
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zack & Wiki", check.error.c_str(), nullptr);
+                std::fprintf(stderr, "%s\n", check.error.c_str());
+                return 1;
+            }
+            if (state == 0) return RunGame(place.data);
+        }
+        Window window(package, place);
+        if (!window.Run(state == 3, argument)) return 1;
+        place = window.Chosen();
+        Remember(place);
+        if (window.Installed()) return RunGame(place.data);
     }
-    if (state != 0 && !Window(package, data).Run(state == 3, argument)) return 1;
-    return RunGame(data);
 }

@@ -21,6 +21,9 @@
   mit einer Schlüsseldatei des Spielers. 37 von 37 Fällen in `test_disc.py`, voller Erststart Linux (entpackter Ordner) und Windows unter Wine (NKit).
   NFS und eine echte `keys.bin` einer Wii nicht getestet
 - **Testdaten für Mario Kart Wii** aus der Vorlage samt dem einen Test dazu entfernt, auch aus dem Verlauf. Alle Commit-Nummern haben sich dadurch geändert
+- **Ordnerauswahl beim ersten Start** (v0.9.2, AppImage `ee06040a…`, ZIP `026ccb1c…`), in fünf Sprachen, mit Tastatur, Maus und Gamepad bedient. Linux ganz durchgespielt:
+  anderer Ordner mit Umlaut, Abbruch und Weitermachen, zweiter Start, verschobener Ordner, fehlender Ordner, kein Schreibrecht. Windows unter Wine: gemerkter
+  Ordner `C:\Spiele ü`, gebaut und zweiter Start. Nicht getestet: echte SD-Karte, zu wenig Platz, Laufwerk mit `noexec`
 - Kleine Punkte des Prüfers zu M9: „Spielcode umwandeln“ statt „Spiel übersetzen“, Platzangabe in zwei Anleitungen, Testdaten der Vorlage nicht im Quelltext-Archiv
 
 ## M9, geprüft (selbst ausgeführt, 28.12.2026)

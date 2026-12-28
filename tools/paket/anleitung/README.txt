@@ -32,11 +32,12 @@ Requirements
   64-bit processor with AVX2 (Intel from 2013, AMD from 2015), graphics card with Vulkan or Direct3D 12, 8 GB of memory recommended.
   Windows 10 or 11, or Linux with glibc 2.35 or newer (for example Ubuntu 22.04, SteamOS 3.5).
 
-Where is what?
+Where is what? (usual folder, you can choose another one at the first start)
   Windows: %LOCALAPPDATA%\ZackWikiRecomp          Linux: ~/.local/share/ZackWikiRecomp
   UserData  settings and save data (nand)         mods  your own mods, one folder per mod
   spiel     the built game                        einrichtung.log  log, in case something goes wrong
   To remove the game, delete this folder. Back up UserData first if you want to keep your save data.
+  To move the game later, move the whole folder, start the program and choose the new place.
 
 Languages: the start window and the game follow the language of your computer (English, German, French, Italian, Spanish).
 

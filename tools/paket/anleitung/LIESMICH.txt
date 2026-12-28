@@ -32,11 +32,12 @@ Voraussetzungen
   64-Bit-Prozessor mit AVX2 (Intel ab 2013, AMD ab 2015), Grafikkarte mit Vulkan oder Direct3D 12, 8 GB Speicher empfohlen.
   Windows 10 oder 11, oder Linux ab glibc 2.35 (zum Beispiel Ubuntu 22.04, SteamOS 3.5).
 
-Wo liegt was?
+Wo liegt was? (üblicher Ordner, beim ersten Start kannst du einen anderen wählen)
   Windows: %LOCALAPPDATA%\ZackWikiRecomp          Linux: ~/.local/share/ZackWikiRecomp
   UserData  Einstellungen und Spielstand (nand)   mods  eigene Mods, ein Ordner je Mod
   spiel     das gebaute Spiel                     einrichtung.log  Protokoll, falls etwas nicht klappt
   Zum Entfernen diesen Ordner löschen. Vorher UserData sichern, wenn der Spielstand bleiben soll.
+  Zum Umziehen den ganzen Ordner verschieben, das Programm starten und den neuen Platz auswählen.
 
 Sprachen: Startfenster und Spiel richten sich nach der Sprache des Rechners (Deutsch, Englisch, Französisch, Italienisch, Spanisch).
 

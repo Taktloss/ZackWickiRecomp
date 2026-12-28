@@ -32,11 +32,12 @@ Requisiti
   Processore a 64 bit con AVX2 (Intel dal 2013, AMD dal 2015), scheda grafica con Vulkan o Direct3D 12, 8 GB di memoria consigliati.
   Windows 10 o 11, oppure Linux con glibc 2.35 o più recente (per esempio Ubuntu 22.04, SteamOS 3.5).
 
-Dove si trova cosa?
+Dove si trova cosa? (cartella abituale, al primo avvio puoi sceglierne un'altra)
   Windows: %LOCALAPPDATA%\ZackWikiRecomp          Linux: ~/.local/share/ZackWikiRecomp
   UserData  impostazioni e salvataggio (nand)     mods  le tue mod, una cartella per mod
   spiel     il gioco costruito                    einrichtung.log  registro, in caso di problemi
   Per rimuovere il gioco elimina questa cartella. Prima copia UserData se vuoi conservare il salvataggio.
+  Per spostare il gioco sposta tutta la cartella, avvia il programma e scegli la nuova posizione.
 
 Lingue: la finestra di avvio e il gioco seguono la lingua del computer (italiano, tedesco, inglese, francese, spagnolo).
 
