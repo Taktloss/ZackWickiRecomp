@@ -8,15 +8,15 @@
 **Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
 **Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). Nachbesserung für krumme Bildraten `b9316a1` danach nicht erneut geprüft.
 **Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d55f930`). Mängel danach behoben, siehe unten.
-**Meilenstein M9:** umgesetzt, Abnahme durch den Prüfer steht aus. Steam Deck und echtes Windows sind offen.
+**Meilenstein M9:** vom Prüfer zuerst knapp abgelehnt (`8247cfb`), Mängel behoben (`31a8473`), Nachprüfung steht aus. Steam Deck und echtes Windows sind offen.
 
 ## M9, geprüft (selbst ausgeführt, 28.12.2026)
 Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope), stumm
 - **Pakete:** `ZackWiki-x86_64.AppImage` (107 MB) und `ZackWiki-Windows.zip` (117 MB), gebaut mit `tools/paket/linux.sh` und `windows.sh`.
   Beim ersten Start wird die eigene Disc gelesen, übersetzt, kompiliert und gebunden, danach startet das Spiel
 - **Kein Spielcode:** `tools/paket/pruefen.py` vergleicht jede Datei mit 150.028 Stücken aus `main.dol` in jeder Lage und 3962 Prüfsummen und sucht Namen
-  übersetzter Funktionen: Linux 1050 Dateien, Windows 1389 Dateien, beide ohne Fund. Gegenprobe am fertig gebauten Spiel: 13.512 Namen und 214.339 Stücke gefunden.
-  Dazu 8 feste Tests mit eingeschmuggelten Daten. Allgemeine Inhalte (zlib-Meldungen, Zeichentabellen u. a.) sind einzeln mit Herkunft ausgenommen
+  übersetzter Funktionen: Linux 1063 Dateien, Windows 1401 Dateien, beide ohne Fund. Gegenprobe am fertig gebauten Spiel: 13.512 Namen und 214.339 Stücke gefunden.
+  Dazu 9 feste Tests mit eingeschmuggelten Daten. Allgemeine Inhalte (zlib-Meldungen, Zeichentabellen u. a.) sind einzeln mit Herkunft ausgenommen
 - **Linux:** in einem nackten Ubuntu 22.04 ohne Netz und mit schreibgeschütztem Paket in 73 s gebaut (früherer Paketstand), Spiel lief bis zu den TV-Einstellungen.
   Mit dem jetzigen Stand: nach Abbruch neu gebaut in 70 s, bis zum Titel
 - **Windows, nur unter Wine:** aus dem entpackten ZIP in Ordnern mit Umlaut und Leerzeichen gebaut in 95 bis 112 s, bis zum Titel mit 60 Bildern je Sekunde.
@@ -30,7 +30,14 @@ Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope),
   Zeichentabelle gelesen wurde
 - **Icon** der Laufzeit war noch das von Mario Kart, jetzt ein eigenes
 
+- **Nach der Ablehnung behoben:** Benutzername und Ordner dieses Rechners standen in den Programmen (jetzt neutral, `pruefen.py` sucht danach, mit Gegentest);
+  Lizenztexte ergänzt (Tomlyn, zak-wiki-recomp, mingw-w64, Stammzertifikate, GPL/LGPL), Quelltext-Archiv `ZackWiki-Quellen.tar.xz`; Platzprüfung auch beim
+  Neubau; verständliche Meldung bei fehlenden Rechten; Fehlergrund steht in `einrichtung.log`; `work/disc.neu` bleibt nicht liegen
+- **Fünf Sprachen:** Startfenster, Meldungen und Anleitung. Dateiwahl, Ablehnung und Bauen in allen fünf Sprachen im Fenster angesehen, Texte passen.
+  Übersetzungen nicht von Muttersprachlern gelesen
+
 ### Offen in M9
+- `nodtool` enthält die öffentlich bekannten Wii-Schlüssel: Vor einer Weitergabe der Pakete entscheidet der Nutzer (`DECISIONS.md`)
 - **Steam Deck und echtes Windows ungetestet**, Direct3D 12 ebenso (Vulkan ist erste Wahl). Unter Windows muss die Visual-C++-Laufzeit vorhanden sein; die Meldung
   dazu wurde noch nicht ausgelöst
 - Die Pakete sind nicht signiert, Windows warnt beim ersten Start
