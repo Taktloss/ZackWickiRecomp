@@ -1,8 +1,14 @@
 Zack & Wiki für den PC
 ======================
 
-Du brauchst deine eigene Disc von "Zack & Wiki: Der Schatz von Barbaros" (Wii, Europa) als Datei:
-ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS oder NKit. In diesem Paket ist nichts aus dem Spiel enthalten.
+Du brauchst deine eigene Disc von "Zack & Wiki: Der Schatz von Barbaros" (Wii, Europa) als Datei oder entpackten Ordner:
+RVZ, WIA, NKit oder ein Ordner mit sys und files. In diesem Paket ist nichts aus dem Spiel enthalten.
+
+Verschlüsselte Discs (ISO, WBFS, CISO, GCZ, NFS)
+  Dieses Paket enthält keine Wii-Schlüssel. Zwei einfache Wege mit dem Emulator Dolphin:
+  - Rechtsklick auf das Spiel, "Datei konvertieren", Format RVZ.
+  - Rechtsklick auf das Spiel, Eigenschaften, Dateisystem, die ganze Disc entpacken. Dann den Ordner auswählen.
+  Oder lege die Schlüsseldatei deiner eigenen Wii (keys.bin oder common-key.bin) neben die Disc-Datei.
 
 Windows
   1. Das ZIP ganz entpacken.

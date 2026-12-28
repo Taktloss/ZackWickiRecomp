@@ -119,7 +119,7 @@ public static class Programm
         {
             if (disc is null) throw new Meldung("Es fehlt die Disc.");
             Say(1, "Disc lesen und prüfen");
-            Disc.Read(disc, At("work", "disc"), Path.Combine(paket, "werkzeug", "nodtool" + Exe), Path.Combine(paket, "quellen", "projects", "rtzp08", "dateien.sha1"), anyway);
+            Disc.Read(disc, At("work", "disc"), Path.Combine(paket, "werkzeug", "nodtool" + Exe), Path.Combine(paket, "quellen", "projects", "rtzp08", "dateien.sha1"), anyway, ziel);
         }
 
         if (onlyDisc) return;

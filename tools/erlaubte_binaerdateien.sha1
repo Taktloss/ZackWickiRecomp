@@ -17,9 +17,6 @@ caf8a96a36573d7e67f086f73fec675a5d1c4245  engine/wiicompiled/runtime/assets/wii/
 702761e3c7dd919e3786e152afa267ba41b0163e  engine/wiicompiled/runtime/resources/WiiCompiled.icns
 a2529b6440584e4cafacc3b7cb97b46b17c8eca0  engine/wiicompiled/runtime/resources/WiiCompiled.ico
 0d1aa663baeff5deb430200970410416caf6daca  engine/wiicompiled/runtime/resources/WiiCompiled.png
-3fae7db7012f73493137169345e415c613eb327e  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCED00.bin
-dc8ac35d03f42d7a0501009498e67ace71fee407  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCJD00.bin
-2bb2a81eca7de8df860771312b77f96002e0b72d  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCPD00.bin
 713cd5b88c61e964807528a797532c813cd479e3  engine/wiicompiled/runtime/assets/pipeline/rtzp08_pipeline_cache.tar.xz
 a1800022262d87856dd4876bd552df8f91400820  docs/images/controls-gamepad.png
 e2406a3553b9253f31394d50e31ac723f4c7d8af  docs/images/controls-mouse.png

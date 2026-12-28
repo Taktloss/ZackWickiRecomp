@@ -39,6 +39,9 @@ class Pruefung(unittest.TestCase):
     def test_funktionsname(self): self.assertIn("übersetzter Funktionen", self.finds(b"\0func_80123456\0"))
     def test_name(self): self.assertIn("verbotener Name", self.finds(b"abc", "bild.brres"))
     def test_schluessel(self): self.assertIn("Schlüssel", self.finds(b"-----BEGIN RSA " + b"PRIVATE KEY-----\n" + b"QUJD" * 40))
+    def test_wii_schluessel(self):
+        for key in pruefen.schluessel.keys():
+            for data in (b"ab" + key + b"c", key.hex().encode(), ", ".join(f"0x{b:02X}" for b in key).encode()): self.assertIn("Wii-Schlüssel", self.finds(data))
     def test_privater_pfad(self):
         for form in ("utf-8", "utf-16le"): self.assertIn("privater Pfad", self.finds(b"xy" + f"{Path.home()}/a.cpp".encode(form)))
 

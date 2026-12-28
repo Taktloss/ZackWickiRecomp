@@ -14,6 +14,9 @@ MAGIC = [(0, b"WBFS"), (0, b"RVZ\x01"), (0, b"WIA\x01"), (0, b"CISO"), (0, b"THP
          (0, b"U\xaa8-"), (0, b"\0\x20\xaf\x30"), (0x18, b"\x5d\x1c\x9e\xa3"), (0, b"DAT\0")]
 BIG = 2_000_000
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "paket"))
+import schluessel
+KEYS_KNOWN = schluessel.QUELLE.exists()    # die Schluessel stehen nur in ref/nod, ohne den Ordner entfaellt diese Pruefung
 def checksums(path): return {tuple(line.split("  ", 1)) for line in path.read_text(encoding="utf-8").splitlines()}
 BINARY_OK = checksums(HERE / "erlaubte_binaerdateien.sha1")              # von Upstream: genau dieser Inhalt unter genau diesem Namen
 GAME_FILES = {digest for digest, _ in checksums(HERE.parent / "projects/rtzp08/dateien.sha1")}
@@ -38,6 +41,7 @@ def problems(name, data):
     if len(data) > BIG and not binary_ok: yield f"zu gross ({len(data)} Byte)"
     if b"\0" in data[:8192] and not binary_ok and not screenshot(name, data): yield "unbekannte Binaerdatei"
     if SECRET.search(data): yield "privater Schluessel"
+    if KEYS_KNOWN and schluessel.contains(data): yield "Wii-Schluessel"
     if name not in TRANSLATED_OK and TRANSLATED.search(data): yield "uebersetzter Spielcode"
 
 

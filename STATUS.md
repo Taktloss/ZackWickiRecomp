@@ -17,6 +17,10 @@
 - **Pakete damit neu gebaut** (AppImage `795e4173…`, ZIP `1676403b…`), kein Spielcode. Erster Start gebaut und Spiel gestartet: Linux auf Italienisch bis ins
   Menü, Windows unter Wine. Bei stark ausgelastetem Rechner blieb es unter Wine über 45 s schwarz: Das Einlesen der 4376 Disc-Dateien dauert dort lange
   (auf freien Kernen gemessen etwa 15 s), kein Hänger. Auf echtem Windows nicht gemessen
+- **Pakete ohne Wii-Schlüssel** (v0.9.1, AppImage `db116973…`, ZIP `fdd8defe…`): RVZ, WIA, NKit und entpackte Ordner gehen ohne Schlüssel, ISO, WBFS, CISO und GCZ
+  mit einer Schlüsseldatei des Spielers. 37 von 37 Fällen in `test_disc.py`, voller Erststart Linux (entpackter Ordner) und Windows unter Wine (NKit).
+  NFS und eine echte `keys.bin` einer Wii nicht getestet
+- **Testdaten für Mario Kart Wii** aus der Vorlage samt dem einen Test dazu entfernt, auch aus dem Verlauf. Alle Commit-Nummern haben sich dadurch geändert
 - Kleine Punkte des Prüfers zu M9: „Spielcode umwandeln“ statt „Spiel übersetzen“, Platzangabe in zwei Anleitungen, Testdaten der Vorlage nicht im Quelltext-Archiv
 
 ## M9, geprüft (selbst ausgeführt, 28.12.2026)
@@ -46,7 +50,7 @@ Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope),
   Übersetzungen nicht von Muttersprachlern gelesen
 
 ### Offen in M9
-- `nodtool` enthält die öffentlich bekannten Wii-Schlüssel: Vor einer Weitergabe der Pakete entscheidet der Nutzer (`DECISIONS.md`)
+- Die Pakete enthalten seit 28.12.2026 keine Wii-Schlüssel mehr (`tools/paket/schluessel.py`)
 - **Steam Deck und echtes Windows ungetestet**, Direct3D 12 ebenso (Vulkan ist erste Wahl). Unter Windows muss die Visual-C++-Laufzeit vorhanden sein; die Meldung
   dazu wurde noch nicht ausgelöst
 - Die Pakete sind nicht signiert, Windows warnt beim ersten Start

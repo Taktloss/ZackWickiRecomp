@@ -8,13 +8,14 @@
    Fuer den Codeteil von main.dol gibt es keine Ausnahme.
 3. Kein uebersetzter Code: weder Quelltext noch Funktionsnamen func_8....... in Programmen und Bibliotheken, noch Dateien aus generated/.
 4. Kein Format der Disc (Regeln aus tools/check_repo.py) und kein privater Schluessel im PEM-Format.
-   nodtool enthaelt die oeffentlich bekannten Wii-Schluessel des Projekts nod, siehe DECISIONS.md vom 28.12.2026.
+   Kein Wii-Schluessel, weder als Bytes noch als Hexzahlen (schluessel.py nimmt sie aus nodtool).
 5. Kein Pfad aus dem persoenlichen Ordner dieses Rechners, also kein Benutzername.
 """
 import hashlib, multiprocessing, re, struct, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import check_repo
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_repo, schluessel
 
 WINDOW = 32
 CODE = 2        # die ersten Abschnitte von main.dol (.init, .text) sind Maschinencode
@@ -97,6 +98,7 @@ def inspect(path, name):
     if data and digest in inspect.made: problems.append("vom Übersetzer erzeugt")
     if re.search(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----\s*\n[A-Za-z0-9+/=\s]{100,}", data): problems.append("privater Schlüssel")
     if re.search(r"\.(wbfs|iso|rvz|wia|gcz|ciso|dol|rso|rel|brres|brsar|arc|thp|ssd)$|(^|/)func_8", name, re.I): problems.append("verbotener Name")
+    if schluessel.contains(data): problems.append("Wii-Schlüssel")
     for offset, magic in check_repo.MAGIC:
         if data[offset:offset + len(magic)] == magic: problems.append(f"Spielformat {magic!r}")
     found = {m.group().decode() for m in TRANSLATED.finditer(data)}

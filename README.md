@@ -19,7 +19,7 @@ Not an emulator: the code of the Wii game is translated into a real PC program.
 </div>
 
 > [!IMPORTANT]
-> **Nothing from the game is included**, neither game data nor translated game code. You need your own disc of
+> **Nothing from the game is included**, neither game data nor translated game code, and no Wii keys either. You need your own disc of
 > *Zack & Wiki: Quest for Barbaros' Treasure* for the Wii, **European version** (`RTZP08`, revision 0). Other versions are rejected.
 
 ## Features
@@ -39,7 +39,8 @@ Not an emulator: the code of the Wii game is translated into a real PC program.
 <img src="docs/images/setup.png" align="right" width="430" alt="Start window during the first setup">
 
 1. **Download** [the latest release](https://github.com/Taktloss/ZackWickiRecomp/releases/latest). Windows: extract the whole ZIP and start `ZackWiki.exe`. Linux: make the AppImage executable and start it.
-2. **Choose your disc file** or drop it onto the window: ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS or NKit.
+2. **Choose your disc** or drop it onto the window: RVZ, WIA, NKit or an extracted folder.
+   ISO, WBFS, CISO, GCZ and NFS are encrypted: convert them to RVZ in Dolphin, or put your own Wii key file next to them.
 3. **Wait a moment.** The game is built on your computer, without internet. After that it starts right away.
 
 Building takes roughly one to ten minutes and needs 6 GB of space.

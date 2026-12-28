@@ -1,8 +1,14 @@
 Zack & Wiki para PC
 ===================
 
-Necesitas tu propio disco de "Zack & Wiki: En busca del Tesoro de Barbaros" (Wii, Europa) como archivo:
-ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS o NKit. Este paquete no contiene nada del juego.
+Necesitas tu propio disco de "Zack & Wiki: En busca del Tesoro de Barbaros" (Wii, Europa) como archivo o carpeta extraída:
+RVZ, WIA, NKit o una carpeta con sys y files. Este paquete no contiene nada del juego.
+
+Discos cifrados (ISO, WBFS, CISO, GCZ, NFS)
+  Este paquete no contiene claves de Wii. Dos formas fáciles con el emulador Dolphin:
+  - Clic derecho en el juego, convertir archivo, formato RVZ.
+  - Clic derecho en el juego, Propiedades, sistema de archivos, extraer el disco entero. Luego elige la carpeta.
+  O pon el archivo de claves de tu propia Wii (keys.bin o common-key.bin) junto al archivo del disco.
 
 Windows
   1. Extrae todo el ZIP.

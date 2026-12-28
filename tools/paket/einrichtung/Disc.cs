@@ -247,6 +247,38 @@ public static class Disc
         }
     }
 
+    /// <summary>nodtool kommt ohne Wii-Schluessel. Steht einer in einer Datei des Spielers, wird er in eine Kopie eingesetzt.</summary>
+    private static string WithKey(string nodtool, string source, string format, string target, string data)
+    {
+        if (format is "RVZ" or "WIA") return nodtool; // darin liegen die Daten unverschluesselt
+        var program = File.ReadAllBytes(nodtool);
+        var at = program.AsSpan().IndexOf("ZackWiki-Platz-0"u8);
+        if (at < 0) return nodtool; // selbst gebaut, mit Schluesseln
+        var key = new[] { Path.GetDirectoryName(source)!, data }.Where(Directory.Exists)
+            .SelectMany(folder => new[] { "common-key.bin", "keys.bin", "otp.bin" }.Select(name => Path.Combine(folder, name)))
+            .Where(File.Exists).Select(FindKey).FirstOrDefault(found => found is not null)
+            ?? throw new Meldung("Diese Disc-Datei ({0}) ist verschlüsselt, und dieses Paket enthält keine Wii-Schlüssel. Am einfachsten: Wandle sie in Dolphin in RVZ um oder entpacke dort die ganze Disc und wähle den Ordner. Oder lege die Schlüsseldatei deiner Wii (keys.bin oder common-key.bin) daneben.", format);
+        key.CopyTo(program, at);
+        var copy = Path.Combine(target, Path.GetFileName(nodtool));
+        Directory.CreateDirectory(target);
+        File.WriteAllBytes(copy, program);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(copy, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        return copy;
+    }
+
+    /// <summary>Sucht den Schluessel an jeder Stelle der Datei, auch als Hexzahlen. Erkannt wird er an seiner Pruefsumme, er selbst steht nirgends.</summary>
+    private static byte[]? FindKey(string path)
+    {
+        const string sum = "de38aeab4fe0c36d828a47e6fd315100e7ce234d3b00aa25e6ad6f5ff2824af8";
+        if (new FileInfo(path).Length > 1 << 16) return null;
+        var data = File.ReadAllBytes(path);
+        var text = string.Concat(Encoding.ASCII.GetString(data).Where(c => !char.IsWhiteSpace(c)));
+        if (text.Length == 32 && text.All(char.IsAsciiHexDigit)) data = Convert.FromHexString(text);
+        for (var at = 0; at + 16 <= data.Length; at++)
+            if (Convert.ToHexStringLower(SHA256.HashData(data.AsSpan(at, 16))) == sum) return data[at..(at + 16)];
+        return null;
+    }
+
     private static void ReadNod(string nodtool, string source, string target)
     {
         // Ohne --validate: Das prueft auch unbenutzte Bloecke und lehnt dadurch gesunde, verkleinerte WBFS-Dateien ab.
@@ -266,15 +298,17 @@ public static class Disc
     }
 
     /// <summary>Entpackt nach target, das erst erscheint, wenn alles gelesen und geprueft ist.</summary>
-    public static void Read(string source, string target, string nodtool, string checksums, bool anyway)
+    public static void Read(string source, string target, string nodtool, string checksums, bool anyway, string data)
     {
         source = Path.GetFullPath(source);
         if (!File.Exists(source) && !Directory.Exists(source)) throw new Meldung("Nicht gefunden: {0}", source);
+        // Dolphin legt beim Entpacken der ganzen Disc alles in den Unterordner DATA
+        if (!Directory.Exists(Path.Combine(source, "sys")) && Directory.Exists(Path.Combine(source, "DATA", "sys"))) source = Path.Combine(source, "DATA");
         var format = Format(source);
         var work = target + ".neu";
         if (Directory.Exists(work)) Directory.Delete(work, true);
         Directory.CreateDirectory(Path.GetDirectoryName(work)!);
-        try { ReadAndCheck(source, format, work, nodtool, checksums, anyway); }
+        try { ReadAndCheck(source, format, work, nodtool, checksums, anyway, data); }
         catch
         {
             try { Directory.Delete(work, true); } catch (IOException) { /* die eigentliche Meldung zaehlt */ }
@@ -284,11 +318,20 @@ public static class Disc
         Directory.Move(work, target);
     }
 
-    private static void ReadAndCheck(string source, string format, string work, string nodtool, string checksums, bool anyway)
+    private static void ReadAndCheck(string source, string format, string work, string nodtool, string checksums, bool anyway, string data)
     {
         if (format == "Ordner") CopyFolder(source, work);
         else if (format == "NKit 1") ReadNkit(source, work);
-        else ReadNod(nodtool, source, work);
+        else
+        {
+            var tool = work + "-werkzeug";
+            try { ReadNod(WithKey(nodtool, source, format, tool, data), source, work); }
+            finally
+            {
+                try { if (Directory.Exists(tool)) Directory.Delete(tool, true); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { /* die eigentliche Meldung zaehlt */ }
+            }
+        }
 
         byte[] boot = File.ReadAllBytes(Path.Combine(work, "sys", "boot.bin")), dol = File.ReadAllBytes(Path.Combine(work, "sys", "main.dol"));
         if (boot.Length < 0x440) throw new Meldung("Der Disc-Kopf (sys/boot.bin) ist beschädigt.");

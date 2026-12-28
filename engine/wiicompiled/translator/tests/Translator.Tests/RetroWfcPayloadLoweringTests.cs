@@ -54,43 +54,6 @@ public class RetroWfcPayloadLoweringTests
         Assert.Equal("moduleFunction", pointer.TargetKind);
     }
 
-    [Theory]
-    [InlineData("RMCP01", "P", "RMCPD00")]
-    [InlineData("RMCE01", "E", "RMCED00")]
-    [InlineData("RMCJ01", "J", "RMCJD00")]
-    public void ProductionPayloadValidatesAndTranslatesEverySupportedPatch(
-        string gameId, string region, string payloadGame)
-    {
-        var payloadRoot = Path.Combine(
-            AppContext.BaseDirectory,
-            "TestAssets",
-            "RetroWfcPayload");
-        WiiCompiled.Setup.Common.RetroWfcPayload.ValidateStagedRetroWfcPayloadDirectory(payloadRoot, gameId: gameId);
-        var payloadPath = Path.Combine(
-            payloadRoot,
-            "binary",
-            $"payload.{payloadGame}.bin");
-        var payload = File.ReadAllBytes(payloadPath);
-
-        var result = RetroWfcPayload.Parse(
-            payload,
-            ProductionPayloadManifest() with { GameId = gameId, Region = region },
-            0x81800000u,
-            0x00200000u,
-            $"TestAssets/RetroWfcPayload/binary/payload.{payloadGame}.bin");
-
-        Assert.Equal(payloadGame, result.Summary.Game);
-        Assert.Equal(payload.Length, result.Summary.PayloadImageSize);
-        Assert.True(result.LoweringPlan.IsPlannable);
-        Assert.Empty(result.LoweringPlan.Issues);
-        Assert.NotEmpty(result.LoweringPlan.StaticBytePatches);
-        Assert.NotEmpty(result.LoweringPlan.ExecutableHooks);
-        Assert.NotEmpty(result.LoweringPlan.StaticPointers);
-        Assert.All(result.LoweringPlan.ExecutableHooks, hook => Assert.NotNull(hook.TargetAddress));
-        Assert.All(result.LoweringPlan.StaticPointers, pointer => Assert.NotNull(pointer.TargetAddress));
-        Assert.NotEmpty(result.Summary.InitializationCallbacks);
-    }
-
     private static BaseManifest TestManifest() =>
         new(
             "test",

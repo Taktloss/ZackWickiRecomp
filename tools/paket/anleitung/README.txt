@@ -1,8 +1,14 @@
 Zack & Wiki for PC
 ==================
 
-You need your own disc of "Zack & Wiki: Quest for Barbaros' Treasure" (Wii, Europe) as a file:
-ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS or NKit. This package contains nothing from the game.
+You need your own disc of "Zack & Wiki: Quest for Barbaros' Treasure" (Wii, Europe) as a file or extracted folder:
+RVZ, WIA, NKit or a folder with sys and files. This package contains nothing from the game.
+
+Encrypted discs (ISO, WBFS, CISO, GCZ, NFS)
+  This package contains no Wii keys. Two easy ways with the Dolphin emulator:
+  - Right click the game, "Convert File", format RVZ.
+  - Right click the game, Properties, Filesystem, extract the entire disc. Then choose the folder.
+  Or put the key file of your own Wii (keys.bin or common-key.bin) next to the disc file.
 
 Windows
   1. Extract the whole ZIP.

@@ -8,6 +8,8 @@ was aus der Disc entstanden ist. Den Rest baut tools/paket/einrichtung beim Spie
 """
 import hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import schluessel
 
 ROOT = Path.cwd()
 RUNTIME = "engine/wiicompiled/runtime"
@@ -156,7 +158,8 @@ def main(system, build, tools, nodtool, target, *llvm):
     shutil.copytree(f"{build}/wii_bootstrap", target / "beilagen/wii_bootstrap")
     shutil.copytree(tools, target / "werkzeug")
     copy("tools/paket/texte.tsv", target / "werkzeug/texte.tsv")
-    copy(nodtool, target / f"werkzeug/nodtool{exe}")
+    tool = target / f"werkzeug/nodtool{exe}"
+    tool.write_bytes(schluessel.strip(Path(nodtool).read_bytes())); tool.chmod(0o755)   # ohne die Wii-Schluessel
     if windows:
         # ohne dxcompiler.dll und dxil.dll: letztere gehoert Microsoft, und Dawn nimmt sonst den Compiler aus Windows
         for name in ("SDL3.dll", "webgpu_dawn.dll"): copy(f"{build}/{name}", target / "beilagen" / name)

@@ -1,8 +1,14 @@
 Zack & Wiki per PC
 ==================
 
-Ti serve il tuo disco di "Zack & Wiki: Il tesoro del pirata Barbaros" (Wii, Europa) come file:
-ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS o NKit. Questo pacchetto non contiene nulla del gioco.
+Ti serve il tuo disco di "Zack & Wiki: Il tesoro del pirata Barbaros" (Wii, Europa) come file o cartella estratta:
+RVZ, WIA, NKit o una cartella con sys e files. Questo pacchetto non contiene nulla del gioco.
+
+Dischi cifrati (ISO, WBFS, CISO, GCZ, NFS)
+  Questo pacchetto non contiene chiavi Wii. Due modi semplici con l'emulatore Dolphin:
+  - Clic destro sul gioco, converti il file, formato RVZ.
+  - Clic destro sul gioco, Proprietà, filesystem, estrai il disco intero. Poi scegli la cartella.
+  Oppure metti il file delle chiavi della tua Wii (keys.bin o common-key.bin) accanto al file del disco.
 
 Windows
   1. Estrai tutto lo ZIP.
