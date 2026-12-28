@@ -1,133 +1,133 @@
 <div align="center">
 
-<img src="tools/paket/symbol.svg" width="150" alt="Schatzkarte mit rotem Kreuz">
+<img src="tools/paket/symbol.svg" width="150" alt="Treasure map with a red cross">
 
 # Zack & Wiki Recomp
 
-**Der Schatz von Barbaros, nativ auf dem PC.**<br>
-Kein Emulator: Der Code des Wii-Spiels wird in ein echtes PC-Programm übersetzt.
+**Quest for Barbaros' Treasure, running natively on PC.**<br>
+Not an emulator: the code of the Wii game is translated into a real PC program.
 
 ![Windows](https://img.shields.io/badge/Windows-10_|_11-5a2f12)
 ![Linux](https://img.shields.io/badge/Linux-AppImage-5a2f12)
-![Steam Deck](https://img.shields.io/badge/Steam_Deck-geplant-a86a2c)
-![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-c4251a)
+![Steam Deck](https://img.shields.io/badge/Steam_Deck-planned-a86a2c)
+![License](https://img.shields.io/badge/License-GPL--3.0-c4251a)
 
-[Loslegen](#loslegen) · [Steuerung](#steuerung) · [Mods und HD](#mods-und-hd-texturen) · [Stand](#stand) · [Selbst bauen](#selbst-bauen)
+[Get started](#get-started) · [Controls](#controls) · [Mods and HD](#mods-and-hd-textures) · [Status](#status) · [Build it yourself](#build-it-yourself)
 
 </div>
 
 > [!IMPORTANT]
-> **Hier ist nichts aus dem Spiel enthalten**, weder Spieldaten noch übersetzter Spielcode. Du brauchst deine eigene Disc von
-> *Zack & Wiki: Quest for Barbaros' Treasure* für die Wii, **europäische Fassung** (`RTZP08`, Revision 0). Andere Fassungen werden abgelehnt.
+> **Nothing from the game is included**, neither game data nor translated game code. You need your own disc of
+> *Zack & Wiki: Quest for Barbaros' Treasure* for the Wii, **European version** (`RTZP08`, revision 0). Other versions are rejected.
 
-## Was es kann
+## Features
 
-| Funktion | Was du davon hast |
+| Feature | What you get |
 |---|---|
-| 🎯 **Zeigen statt Fuchteln** | Mit Maus und Tastatur oder Gamepad spielbar, alles frei belegbar |
-| 🖼️ **Scharfes Bild** | Höhere Auflösung, Kantenglättung (SMAA), FSR 1, 16:9, 21:9 und 4:3 |
-| ⚡ **Flüssig** | Zwischenbilder bis zur Bildschirmrate, das Spieltempo bleibt das Original |
-| 🧭 **Passende Hinweise** | Die Erklärbilder zeigen deine Tasten statt der Wii-Fernbedienung |
-| 🏴‍☠️ **Eigenes Menü** | Im Piratenlook oder schlicht, mit Maus, Tastatur oder Gamepad |
-| 🧩 **Mods** | An- und abschaltbar im Menü, dazu HD-Texturen aus der eigenen Disc |
-| 🌍 **Fünf Sprachen** | Deutsch, Englisch, Französisch, Italienisch, Spanisch |
+| 🎯 **Point, don't flail** | Play with mouse and keyboard or a gamepad, every key can be changed |
+| 🖼️ **Sharp picture** | Higher resolution, anti-aliasing (SMAA), FSR 1, 16:9, 21:9 and 4:3 |
+| ⚡ **Smooth** | In-between frames up to your screen's refresh rate, at the original game speed |
+| 🧭 **Matching hints** | The help pictures show your own keys instead of the Wii Remote |
+| 🏴‍☠️ **Its own menu** | Pirate look or plain, works with mouse, keyboard and gamepad |
+| 🧩 **Mods** | Switch them on and off in the menu, plus HD textures made from your own disc |
+| 🌍 **Five languages** | English, German, French, Italian, Spanish |
 
-## Loslegen
+## Get started
 
-<img src="docs/bilder/einrichten.png" align="right" width="430" alt="Startfenster beim ersten Einrichten">
+<img src="docs/images/setup.png" align="right" width="430" alt="Start window during the first setup">
 
-1. **Paket holen.** Windows: ZIP ganz entpacken und `ZackWiki.exe` starten. Linux: AppImage ausführbar machen und starten.
-2. **Disc-Datei auswählen** oder ins Fenster ziehen: ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS oder NKit.
-3. **Kurz warten.** Das Spiel wird auf deinem Rechner gebaut, ohne Internet. Danach startet es sofort.
+1. **Get the package.** Windows: extract the whole ZIP and start `ZackWiki.exe`. Linux: make the AppImage executable and start it.
+2. **Choose your disc file** or drop it onto the window: ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS or NKit.
+3. **Wait a moment.** The game is built on your computer, without internet. After that it starts right away.
 
-Der Bau dauert etwa eine bis zehn Minuten und braucht 6 GB Platz.
+Building takes roughly one to ten minutes and needs 6 GB of space.
 
-Voraussetzungen, Steam Deck und Ablageorte stehen in der [Anleitung für Spieler](tools/paket/LIESMICH.txt).
-Fertige Pakete gibt es noch nicht zum Herunterladen, bis dahin hilft [Selbst bauen](#selbst-bauen).
+Requirements, Steam Deck steps and folders are in the [player guide](tools/paket/LIESMICH.txt). The guide and the start window are in German for now.
+There are no packages to download yet; until then, [build it yourself](#build-it-yourself).
 
 <br clear="right">
 
 > [!WARNING]
-> Das fertig gebaute Spiel enthält Teile deiner Disc. Bitte nicht weitergeben.
+> The finished game contains parts of your disc. Please do not share it.
 
-## Steuerung
+## Controls
 
 <div align="center">
-<img src="docs/bilder/steuerung-maus.png" width="400" alt="Hinweistafel für die Maus"> <img src="docs/bilder/steuerung-pad.png" width="400" alt="Hinweistafel für das Gamepad">
+<img src="docs/images/controls-mouse.png" width="400" alt="Hint board for the mouse"> <img src="docs/images/controls-gamepad.png" width="400" alt="Hint board for the gamepad">
 </div>
 
-Das Menü öffnet sich mit **F10** oder durch Drücken beider Sticks. Dort gibt es zwei Vorlagen, und jede Taste lässt sich ändern.
+Open the menu with **F10** or by pressing both sticks. It offers two layouts, and every key can be changed.
 
-| | Vorlage „Ziehen mit A“ | Vorlage „Bewegungstaste“ | Gamepad (beide) |
+| | Layout “Pull with A” | Layout “Move key” | Gamepad (both) |
 |---|---|---|---|
-| **Zeigen, A, B** | Maus, links, rechts | Maus, links, rechts | linker Stick, A, RT |
-| **Schwingen** | links halten und ziehen | Mitte oder Strg halten, schnell ziehen | rechter Stick |
-| **Neigen** | Strg halten, Maus bewegen | Mitte oder Strg halten, langsam ziehen | L3 oder LT halten, Stick |
-| **Drehen** | Mausrad | Q und E, Mausrad | wie Neigen, seitlich |
-| **Schütteln** | E | Umschalt | B |
+| **Point, A, B** | mouse, left, right | mouse, left, right | left stick, A, RT |
+| **Swing** | hold left and pull | hold middle or Ctrl, pull fast | right stick |
+| **Tilt** | hold Ctrl, move the mouse | hold middle or Ctrl, pull slowly | hold L3 or LT, stick |
+| **Turn** | mouse wheel | Q and E, mouse wheel | like tilt, sideways |
+| **Shake** | E | Shift | B |
 
-Alle Gesten im Einzelnen: [GESTEN.md](GESTEN.md). Eine echte Wii-Fernbedienung ist vorgesehen, aber noch ungetestet.
+All gestures in detail: [GESTEN.md](GESTEN.md) (German). A real Wii Remote is supported in theory, but has not been tested yet.
 
-## Mods und HD-Texturen
+## Mods and HD textures
 
-Jeder Mod ist ein Ordner in `mods`, schaltbar unter F10 → MODS. Bei den Paketen liegt `mods` neben dem Spielstand, beim Bau aus dem Quelltext in `work/mods`.
+Every mod is a folder in `mods`, switched on and off under F10 → MODS. The packages keep `mods` next to the save data, a build from source uses `work/mods`.
 
-| Ordner | Inhalt | Wirkt |
+| Folder | Contents | Takes effect |
 |---|---|---|
-| `mods/NAME/textures/` | Ersatztexturen als DDS oder PNG, Namen wie bei Dolphin | sofort |
-| `mods/NAME/files/` | Dateien an derselben Stelle wie auf der Disc | ab dem nächsten Start |
-| `mods/NAME/riivolution/` | Riivolution-Pakete (`*.xml`) | ab dem nächsten Start |
+| `mods/NAME/textures/` | replacement textures as DDS or PNG, named as in Dolphin | immediately |
+| `mods/NAME/files/` | files in the same place as on the disc | at the next start |
+| `mods/NAME/riivolution/` | Riivolution packages (`*.xml`) | at the next start |
 
 <details>
-<summary><b>HD-Texturen aus der eigenen Disc erzeugen</b></summary>
+<summary><b>Make HD textures from your own disc</b></summary>
 
 <br>
 
-Vierfache Auflösung mit dem KI-Modell Real-ESRGAN, auf dem eigenen Rechner. Das dauert etwa 10 Minuten und braucht 5 GB.
-Nötig sind ein Bau aus dem Quelltext, die Flatpak-Anwendung [Upscaler](https://flathub.org/apps/io.gitlab.theevilskeleton.Upscaler),
-g++ und Python mit numpy, Pillow und xxhash:
+Four times the resolution with the AI model Real-ESRGAN, on your own computer. This takes about 10 minutes and 5 GB.
+You need a build from source, the Flatpak app [Upscaler](https://flathub.org/apps/io.gitlab.theevilskeleton.Upscaler),
+g++, and Python with numpy, Pillow and xxhash:
 
 ```bash
 python3 tools/hd_texturen.py
 ```
 
-Den vollen Gewinn zeigt das Paket ab Auflösung 2x (F10 → BILD). Das Ergebnis ist Spielinhalt und darf nicht weitergegeben werden.
+The pack looks best at a resolution of 2x or more (F10 → PICTURE). The result is game content and must not be shared.
 
 </details>
 
-## Stand
+## Status
 
-| Bereich | Stand |
+| Area | Status |
 |---|---|
-| ✅ Spielbar | Vom Titel durch die ersten Level. Durchgespielt: 1/1, 1/2, 2/0, 2/1, 2/2, 2/4, 2/5 und 3/0 (3/0 mit Testhilfe) |
-| 🟡 Angespielt | Die übrigen Level bis zum Abspann laden und laufen. Ob dort jedes Rätsel lösbar ist, ist noch nicht geprüft |
-| 🟡 Windows | Läuft unter Wine bis zum Titelbild, auf echtem Windows noch ungetestet |
-| ⬜ Steam Deck | Bedienung und Paket sind vorbereitet, auf dem Gerät noch ungetestet |
+| ✅ Playable | From the title through the first levels. Played to the end: 1/1, 1/2, 2/0, 2/1, 2/2, 2/4, 2/5 and 3/0 (3/0 with test commands) |
+| 🟡 Tried out | The other levels load and run, up to the credits. Whether every puzzle there can be solved has not been checked yet |
+| 🟡 Windows | Runs under Wine up to the title screen, not yet tested on real Windows |
+| ⬜ Steam Deck | Controls and package are prepared, not yet tested on the device |
 
-Ausführlich mit allen Messwerten: [STATUS.md](STATUS.md).
+Full details with all measurements: [STATUS.md](STATUS.md) (German).
 
-## Selbst bauen
+## Build it yourself
 
-Unter Linux mit der eigenen Disc:
+On Linux, with your own disc:
 
 ```bash
 ./einrichten.sh
 ```
 
-Das Skript nennt fehlende Programme samt Installationsbefehl, fragt nach der Disc und baut das Spiel. Im System installiert es nichts.
-Nötig sind Internet für die Quellen und etwa 8 GB Platz. Bricht es ab, macht der nächste Aufruf dort weiter. Danach spielen:
+The script lists missing programs with the command to install them, asks for your disc and builds the game. It installs nothing on your system.
+You need internet for the sources and about 8 GB of space. If it stops, running it again continues where it left off. Then play:
 
 ```bash
 tools/run_game.sh
 ```
 
 <details>
-<summary><b>AppImage und Windows-ZIP bauen</b></summary>
+<summary><b>Build the AppImage and the Windows ZIP</b></summary>
 
 <br>
 
-Beide Skripte laufen unter Linux und prüfen am Ende selbst, dass kein Spielcode im Paket steckt. Voraussetzungen stehen in den Dateiköpfen,
-das Ergebnis liegt in `work/paket`. Vorher einmal `tools/build_game.sh`.
+Both scripts run on Linux and check at the end that no game code is in the package. The requirements are listed at the top of each script,
+the result is in `work/paket`. Run `tools/build_game.sh` once before.
 
 ```bash
 tools/paket/linux.sh
@@ -140,29 +140,29 @@ tools/paket/windows.sh
 </details>
 
 <details>
-<summary><b>Wie funktioniert das?</b></summary>
+<summary><b>How does it work?</b></summary>
 
 <br>
 
 ```mermaid
 flowchart LR
-    A[Eigene Disc] --> B[Übersetzer]
-    B -->|PowerPC zu C++| C[Compiler]
-    L[Laufzeit: Grafik, Ton, Eingabe] --> C
-    C --> D[Natives PC-Programm]
+    A[Your own disc] --> B[Translator]
+    B -->|PowerPC to C++| C[Compiler]
+    L[Runtime: graphics, sound, input] --> C
+    C --> D[Native PC program]
 ```
 
-Der Übersetzer macht aus den 13.512 Funktionen des Spiels C++-Code. Die Laufzeit ersetzt die Teile der Wii: Grafik, Ton, Speicher und Fernbedienung.
+The translator turns the game's 13,512 functions into C++ code. The runtime replaces the parts of the Wii: graphics, sound, memory and the remote.
 
 </details>
 
-## Mehr
+## More
 
-[Plan](PLAN.md) · [Entscheidungen](DECISIONS.md) · [Platzhalter im Code](STUBS.md) · [Fremde Bestandteile](THIRD_PARTY.md)
+The project documents are in German: [Plan](PLAN.md) · [Decisions](DECISIONS.md) · [Stubs](STUBS.md) · [Third-party parts](THIRD_PARTY.md)
 
-## Lizenz und Dank
+## License and thanks
 
-[GPL-3.0](LICENSE). Grundlage ist [Wiicompiled](https://github.com/patchzyy/Wiicompiled), die Grafik läuft über Aurora und Dawn.
-Alle weiteren Projekte stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
+[GPL-3.0](LICENSE). Based on [Wiicompiled](https://github.com/patchzyy/Wiicompiled), with graphics through Aurora and Dawn.
+All other projects are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Ein Fanprojekt ohne Verbindung zu Capcom oder Nintendo. *Zack & Wiki* und alle Spielinhalte gehören ihren Rechteinhabern.
+A fan project, not affiliated with Capcom or Nintendo. *Zack & Wiki* and all game content belong to their respective owners.

@@ -21,6 +21,6 @@ a2529b6440584e4cafacc3b7cb97b46b17c8eca0  engine/wiicompiled/runtime/resources/W
 dc8ac35d03f42d7a0501009498e67ace71fee407  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCJD00.bin
 2bb2a81eca7de8df860771312b77f96002e0b72d  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCPD00.bin
 713cd5b88c61e964807528a797532c813cd479e3  engine/wiicompiled/runtime/assets/pipeline/rtzp08_pipeline_cache.tar.xz
-01d0641b172ad78deaa351b162c911fd6a5fbf87  docs/bilder/einrichten.png
-4d312cd4c96263a50d001212bf3ebca46be637e4  docs/bilder/steuerung-maus.png
-7e5cc26063339fd22c0f3863d61a1c4bb6a8e37e  docs/bilder/steuerung-pad.png
+a1800022262d87856dd4876bd552df8f91400820  docs/images/controls-gamepad.png
+e2406a3553b9253f31394d50e31ac723f4c7d8af  docs/images/controls-mouse.png
+01d0641b172ad78deaa351b162c911fd6a5fbf87  docs/images/setup.png
