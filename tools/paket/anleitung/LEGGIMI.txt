@@ -36,4 +36,7 @@ Lingue: la finestra di avvio e il gioco seguono la lingua del computer (italiano
 
 Il gioco costruito contiene parti del tuo disco. Non condividerlo.
 
+Codice sorgente: ZackWiki-Quellen.tar.xz, accanto al pacchetto.
+Linux: questa guida e le licenze sono dentro l'AppImage, per estrarle:  ./ZackWiki-x86_64.AppImage --appimage-extract
+
 Licenze: vedi la cartella "lizenzen" (runtime GPL-3.0). Non è un prodotto di Capcom o Nintendo.

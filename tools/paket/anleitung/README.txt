@@ -36,4 +36,7 @@ Languages: the start window and the game follow the language of your computer (E
 
 The built game contains parts of your disc. Do not share it.
 
+Source code: ZackWiki-Quellen.tar.xz, next to the package.
+Linux: this guide and the licenses are inside the AppImage, unpack them with  ./ZackWiki-x86_64.AppImage --appimage-extract
+
 Licenses: see the folder "lizenzen" (runtime GPL-3.0). Not a product of Capcom or Nintendo.

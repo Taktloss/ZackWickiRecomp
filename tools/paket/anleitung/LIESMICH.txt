@@ -36,4 +36,7 @@ Sprachen: Startfenster und Spiel richten sich nach der Sprache des Rechners (Deu
 
 Das gebaute Spiel enthält Teile deiner Disc. Gib es nicht weiter.
 
+Quelltext: ZackWiki-Quellen.tar.xz, liegt neben dem Paket.
+Linux: Diese Anleitung und die Lizenzen stecken im AppImage, auspacken mit  ./ZackWiki-x86_64.AppImage --appimage-extract
+
 Lizenzen: siehe Ordner "lizenzen" (Laufzeit GPL-3.0). Kein Produkt von Capcom oder Nintendo.

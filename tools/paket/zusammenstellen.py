@@ -111,7 +111,7 @@ def main(system, build, tools, nodtool, target, *llvm):
     for word in words[1:]:
         if skip: skip = False; continue
         if word == "-o": skip = True; continue
-        if word == "-Xlinker" or word.startswith(("--dependency-file", "-Wl,-rpath", "--pdb", "--rsp-quoting", "-Wl,--out-implib", "-I")): continue
+        if word == "-Xlinker" or word.startswith(("--dependency-file", "-Wl,-rpath", "--pdb", "--rsp-quoting", "-Wl,--out-implib", "-I", "-ffile-prefix-map")): continue
         if word.endswith((".o", ".a", ".obj", ".res", ".lib")) and not word.startswith("-"):
             group = next((g for g in GAME if g in word), None)
             if group == "mkw_base_shared": placeholder = "{G:base_common}"
@@ -134,7 +134,7 @@ def main(system, build, tools, nodtool, target, *llvm):
         words = iter(shlex.split(command["command"])[1:])
         for word in words:
             if word == "-mllvm": kept += [word, next(words)]
-            elif word.startswith(("-D", "-O", "-f", "-std", "-m", "-w", "-pipe")) and not word.startswith(("-DAURORA", "-DIMGUI", "-DCRYPTOPP")) and word not in ("-MD", "-MT", "-MF"):
+            elif word.startswith(("-D", "-O", "-f", "-std", "-m", "-w", "-pipe")) and not word.startswith(("-DAURORA", "-DIMGUI", "-DCRYPTOPP", "-ffile-prefix-map")) and word not in ("-MD", "-MT", "-MF"):
                 kept.append(word)
         return [*base, *kept, "-w", *(f"-I{RUNTIME}/{d}" for d in ("include", "src", ".."))]
     parts = flags("mkw_base_shared.dir")

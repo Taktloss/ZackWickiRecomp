@@ -14,7 +14,7 @@ BAUCONTAINER=${BAUCONTAINER:-localhost/rentahero-appimage-build:22.04}
 LLVM=${LLVM:-$HOME/.local/opt/llvm-mingw-20261006-ucrt-ubuntu-22.04-x86_64}
 LAUFZEIT=${LAUFZEIT:-$P/runtime-x86_64}
 G=$P/gcc13 L=usr/lib/gcc/x86_64-linux-gnu/13
-for f in "$LLVM/bin/clang++" "$G/$L/libstdc++.a" "$LAUFZEIT" work/rtzp08/MAP.txt work/rtzp08/generated/build_shards/shards.cmake ref/nod/target/release/nodtool; do
+for f in "$LLVM/bin/clang++" "$G/$L/libstdc++.a" "$LAUFZEIT" work/rtzp08/MAP.txt work/rtzp08/generated/build_shards/shards.cmake ref/nod/Cargo.toml; do
   [ -e "$f" ] || { echo "Es fehlt: $f (siehe Dateikopf)"; exit 1; }
 done
 echo "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  $LAUFZEIT" | sha256sum -c --quiet
@@ -29,14 +29,20 @@ for d in work/deps/*-src; do [ -d "$P/deps/$(basename "$d")" ] || cp -r --reflin
 
 echo "== Laufzeit und Startfenster"
 container bash tools/paket/im_container.sh "$KERNE" > "$P/bau.log" 2>&1 || { grep -E " error|FAILED|Error" "$P/bau.log" | head; echo "Protokoll: $P/bau.log"; exit 1; }
+echo "== nodtool ohne Pfade dieses Rechners"
+RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=cargo --remap-path-prefix=$ROOT=zackwiki" CFLAGS="-ffile-prefix-map=$HOME/.cargo=cargo -ffile-prefix-map=$ROOT=zackwiki" \
+  cargo build --release --locked --offline -p nodtool --manifest-path ref/nod/Cargo.toml --target-dir "$P/nod" -j "$KERNE" > "$P/nod.log" 2>&1 || { tail "$P/nod.log"; exit 1; }
 echo "== Einrichtung und Übersetzer"
 tools/paket/werkzeug.sh linux-x64
 echo "== Paket zusammenstellen"
-container python3 tools/paket/zusammenstellen.py linux work/paket/build work/paket/werkzeug-linux-x64 ref/nod/target/release/nodtool work/paket/linux
+container python3 tools/paket/zusammenstellen.py linux work/paket/build work/paket/werkzeug-linux-x64 work/paket/nod/release/nodtool work/paket/linux
 rm -rf "$P/systemlizenzen"
-container bash -c 'mkdir -p work/paket/systemlizenzen; cp /usr/share/doc/libc6-dev/copyright work/paket/systemlizenzen/glibc.txt; cp /usr/share/doc/libstdc++-12-dev/copyright work/paket/systemlizenzen/libstdcpp-libgcc.txt; cp /usr/share/doc/linux-libc-dev/copyright work/paket/systemlizenzen/linux-kopfdateien.txt'
+container bash -c 'mkdir -p work/paket/systemlizenzen; cp /usr/share/doc/libc6-dev/copyright work/paket/systemlizenzen/glibc.txt; cp /usr/share/doc/libstdc++-12-dev/copyright work/paket/systemlizenzen/libstdcpp-libgcc.txt; cp /usr/share/doc/linux-libc-dev/copyright work/paket/systemlizenzen/linux-kopfdateien.txt
+  for name in GPL-2 GPL-3 LGPL-2 LGPL-2.1 LGPL-3; do cp -L /usr/share/common-licenses/$name work/paket/systemlizenzen/$name.txt; done'
 python3 tools/paket/lizenzen.py linux work/paket/linux work/paket/systemlizenzen
 cp tools/paket/anleitung/*.txt work/paket/linux/
+mkdir -p "$P/Anleitung"; cp tools/paket/anleitung/*.txt "$P/Anleitung/"
+tools/paket/quellen.sh
 echo "== Prüfen, dass nichts aus dem Spiel darin ist"
 python3 tools/paket/pruefen.py work/paket/linux work/disc work/rtzp08/generated
 

@@ -7,7 +7,9 @@
    die auch ohne das Spiel in freier Software stehen: jeder solche Inhalt steht mit Herkunft in erlaubt().
    Fuer den Codeteil von main.dol gibt es keine Ausnahme.
 3. Kein uebersetzter Code: weder Quelltext noch Funktionsnamen func_8....... in Programmen und Bibliotheken, noch Dateien aus generated/.
-4. Kein Format der Disc und kein Schluessel (Regeln aus tools/check_repo.py).
+4. Kein Format der Disc (Regeln aus tools/check_repo.py) und kein privater Schluessel im PEM-Format.
+   nodtool enthaelt die oeffentlich bekannten Wii-Schluessel des Projekts nod, siehe DECISIONS.md vom 28.12.2026.
+5. Kein Pfad aus dem persoenlichen Ordner dieses Rechners, also kein Benutzername.
 """
 import hashlib, multiprocessing, re, struct, sys
 from pathlib import Path
@@ -99,6 +101,8 @@ def inspect(path, name):
         if data[offset:offset + len(magic)] == magic: problems.append(f"Spielformat {magic!r}")
     found = {m.group().decode() for m in TRANSLATED.finditer(data)}
     if found: problems.append(f"{len(found)} Namen übersetzter Funktionen, z. B. {', '.join(sorted(found)[:4])}")
+    for home in (str(Path.home()), Path.home().name):
+        if len(home) > 3 and any(home.encode(form) in data for form in ("utf-8", "utf-16le")): problems.append(f"privater Pfad oder Name {home}"); break
     code, other = [], []
     for at in scan(data, inspect.pieces):
         piece = data[at:at + WINDOW]

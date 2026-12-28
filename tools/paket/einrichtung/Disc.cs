@@ -274,6 +274,18 @@ public static class Disc
         var work = target + ".neu";
         if (Directory.Exists(work)) Directory.Delete(work, true);
         Directory.CreateDirectory(Path.GetDirectoryName(work)!);
+        try { ReadAndCheck(source, format, work, nodtool, checksums, anyway); }
+        catch
+        {
+            try { Directory.Delete(work, true); } catch (IOException) { /* die eigentliche Meldung zaehlt */ }
+            throw;
+        }
+        if (Directory.Exists(target)) Directory.Delete(target, true);
+        Directory.Move(work, target);
+    }
+
+    private static void ReadAndCheck(string source, string format, string work, string nodtool, string checksums, bool anyway)
+    {
         if (format == "Ordner") CopyFolder(source, work);
         else if (format == "NKit 1") ReadNkit(source, work);
         else ReadNod(nodtool, source, work);
@@ -301,7 +313,5 @@ public static class Disc
         }).Select(line => line[1]).Order(StringComparer.Ordinal).ToList();
         if (damaged.Count != 0 && !anyway)
             throw new Abweichung("Die Disc ist vermutlich beschädigt. Abweichende Dateien: {0} ({1}). Nimm am besten eine andere Kopie.", damaged.Count, string.Join(", ", damaged.Take(5)));
-        if (Directory.Exists(target)) Directory.Delete(target, true);
-        Directory.Move(work, target);
     }
 }

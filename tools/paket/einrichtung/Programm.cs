@@ -63,12 +63,18 @@ public static class Programm
             Directory.CreateDirectory(ziel);
             using var single = Lock(ziel);
             using (_log = new StreamWriter(Path.Combine(ziel, "einrichtung.log"), false) { AutoFlush = true })
-                Install(plan, paket, ziel, disc, haveDisc, kerne, anyway, onlyDisc, stamp);
+                try { Install(plan, paket, ziel, disc, haveDisc, kerne, anyway, onlyDisc, stamp); }
+                catch (Exception error) 
+                {
+                    try { lock (_log) _log.WriteLine(error is Meldung ? error.Message : error.ToString()); } catch (IOException) { /* Platte voll: die eigentliche Meldung zaehlt */ }
+                    throw;
+                }
             return 0;
         }
         catch (Exception error) when (error is Meldung or IOException or UnauthorizedAccessException)
         {
-            Console.WriteLine((error is Abweichung ? "ABWEICHUNG|" : "FEHLER|") + error.Message.ReplaceLineEndings(" "));
+            Console.WriteLine((error is Abweichung ? "ABWEICHUNG|" : "FEHLER|") + (error is Meldung ? error.Message
+                : Texte.T("Eine Datei lässt sich nicht lesen oder schreiben. Bitte Rechte und freien Platz prüfen. Meldung des Systems: {0}", error.Message)).ReplaceLineEndings(" "));
             return 1;
         }
     }
@@ -106,7 +112,8 @@ public static class Programm
         string At(params string[] parts) => Path.Combine([ziel, .. parts]);
         var drive = new DriveInfo(Path.GetPathRoot(ziel)!);
         try { drive = new DriveInfo(ziel); } catch (ArgumentException) { }
-        if (!haveDisc && drive.AvailableFreeSpace < 6L << 30) throw new Meldung("Zu wenig Platz in {0}: nötig sind 6 GB.", ziel);
+        var needed = haveDisc && disc is null ? 2L : 6L; // ohne neue Disc nur uebersetzter Code und Teile, zusammen unter 1 GB
+        if (drive.AvailableFreeSpace < needed << 30) throw new Meldung("Zu wenig Platz in {0}: nötig sind {1} GB.", ziel, needed);
 
         if (disc is not null || !haveDisc)
         {
@@ -166,7 +173,7 @@ public static class Programm
                 Say(16 + 80 * count / jobs.Count, "Spiel bauen ({0} von {1})", count, jobs.Count);
             });
         }
-        catch (AggregateException error) when (error.InnerException is Meldung first) { throw new Meldung(first.Message); }
+        catch (AggregateException error) when (error.InnerException is Meldung or IOException or UnauthorizedAccessException) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(error.InnerException); }
 
         Say(97, "Spiel zusammensetzen");
         string game = At("spiel"), fresh = At("spiel.neu");

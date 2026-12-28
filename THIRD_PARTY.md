@@ -26,6 +26,8 @@ Die Visual-C++-Laufzeit von Microsoft liegt nicht bei, das Startfenster meldet, 
 | YamlDotNet | siehe Übersetzer | MIT | in der Einrichtung |
 | glibc 2.35, libstdc++ 13, Linux-Kopfdateien | Ubuntu 22.04 | LGPL-2.1, GPL-3.0 mit Ausnahme, GPL-2.0 mit Ausnahme | nur zum Binden auf dem Rechner des Spielers, im Linux-Paket |
 | AppImage type2-runtime | sha256 `2fca8b44…` | MIT, darin squashfuse (BSD) und libfuse (LGPL-2.1) | Kopf des AppImage |
+| Tomlyn | `2.10.1` | BSD-2-Clause | liest TOML im Übersetzer, `Tomlyn.dll` liegt den Paketen bei |
+| Mozilla-Stammzertifikate (`cacert.pem` von curl.se) | Stand 13.08.2026 | MPL-2.0 | Laufzeit, liegt dem Linux-Paket bei |
 | encounter/decomp-toolkit | `3eb7314` | MIT/Apache-2.0 | Funktionsliste, nur lokal |
 | Upscaler (Flatpak `io.gitlab.theevilskeleton.Upscaler`) mit upscayl-ncnn und Modell realesrgan-x4plus-anime (Real-ESRGAN) | vom Nutzer installiert | GPL-3.0, AGPL-3.0, BSD-3-Clause laut Projekten | nur als fremdes Programm aufgerufen (`tools/hd_texturen.py`), nichts davon im Repo |
 

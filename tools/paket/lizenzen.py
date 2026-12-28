@@ -43,11 +43,14 @@ def main(system, package, extra=None):
         "imgui": deps / "imgui-src/LICENSE.txt", "mbedtls": deps / "mkw_mbedtls_upstream-src/LICENSE", "libpng": deps / "png-src/LICENSE", "SDL3": deps / "sdl-src/LICENSE.txt",
         "tracy": deps / "tracy-src/LICENSE", "xxhash": deps / "xxhash-src/LICENSE", "zlib-ng": deps / "zlib-src/LICENSE.md", "zstd": deps / "zstd-src/LICENSE",
     }
+    if system == "linux":
+        text = Path("tools/paket/lizenzen/mpl/MPL-2.0.txt").read_text(encoding="utf-8")
+        (target / "cacert.txt").write_text("cacert.pem: Stammzertifikate aus Mozilla Firefox, https://curl.se/docs/caextract.html, MPL-2.0. Die Datei ist selbst der Quelltext.\n\n" + text, encoding="utf-8")
     for name, source in texts.items(): shutil.copy(source, target / f"{name}.txt")
     for source in Path("tools/paket/lizenzen").glob("*.txt"):
         if system == "linux" or source.name != "appimage.txt": shutil.copy(source, target / source.name)
     if extra:
-        for source in Path(extra).iterdir(): shutil.copy(source, target / source.name)
+        for source in Path(extra).iterdir(): shutil.copy(source, target / (source.name if source.suffix == ".txt" else source.name + ".txt"))
     with open(target / "nodtool.txt", "w", encoding="utf-8") as out:
         for name, kind, files in crates():
             if not files and "MIT" not in kind and "Apache" not in kind: raise SystemExit(f"{name}: Lizenztext fehlt ({kind})")
