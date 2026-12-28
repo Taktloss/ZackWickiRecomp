@@ -5,10 +5,10 @@
 **Meilenstein M3:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M4:** angenommen (Prüfer, 27.12.2026).
 **Meilenstein M5:** angenommen (Prüfer, 27.12.2026, nach einer Ablehnung), auf Wunsch des Nutzers verkürzt (`DECISIONS.md`).
-**Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
-**Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). Nachbesserung für krumme Bildraten `b9316a1` danach nicht erneut geprüft.
-**Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d55f930`). Mängel danach behoben, siehe unten.
-**Meilenstein M9:** angenommen, soweit hier prüfbar (Prüfer, 28.12.2026, Commit `31a8473`, nach einer Ablehnung). Der Test auf dem Steam Deck aus dem Plan steht aus. Steam Deck und echtes Windows sind offen.
+**Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `ac3311f`, nach einer Ablehnung).
+**Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `b4dcd94`). Nachbesserung für krumme Bildraten `2c9cc94` danach nicht erneut geprüft.
+**Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d04ccbe`). Mängel danach behoben, siehe unten.
+**Meilenstein M9:** angenommen, soweit hier prüfbar (Prüfer, 28.12.2026, Commit `4fc31fb`, nach einer Ablehnung). Der Test auf dem Steam Deck aus dem Plan steht aus. Steam Deck und echtes Windows sind offen.
 
 ## Nach M9: Menü in fünf Sprachen (selbst geprüft, 28.12.2026), nicht vom Prüfer angesehen
 - **F10-Menü, Tastennamen und Hinweise im Spiel** jetzt auch auf Französisch, Italienisch und Spanisch (`engine/wiicompiled/runtime/src/menu_texts.inc`).
@@ -114,7 +114,7 @@ Alles im Testlauf ohne Fenster (gamescope, Radeon RX 9070 XT, 4 Kerne). **Nicht 
 - **Nach der Abnahme behoben**, selbst gemessen, nicht noch einmal vom Prüfer angesehen: Raten, die nicht durch 30 teilbar sind, wurden abgerundet
   (144 Hz → 119 Bilder). Jetzt wechselt die Zahl der Zwischenbilder von Spielbild zu Spielbild: 175 Hz → 171, 144 Hz → 141 Bilder je Sekunde,
   Spielbilder weiter 30,00. `tools/hinweise.py --help` zeigt die Hilfe, statt einen Ordner anzulegen
-- Der Nutzer hat die Fassung `78ea8ba` am eigenen Bildschirm (3440×1440, 175 Hz) gut 4 min ohne Absturz gespielt, eine Rückmeldung zum Bild fehlt noch
+- Der Nutzer hat die Fassung `b4dcd94` am eigenen Bildschirm (3440×1440, 175 Hz) gut 4 min ohne Absturz gespielt, eine Rückmeldung zum Bild fehlt noch
 - **Offen:** VRR, Steam Deck, echtes Windows, Gefühl der Maus, Rätsel mit engem Zeitfenster (Angel in 2/2, Endgegner) bei verschiedenen Bildraten
 
 ## M6, geprüft (selbst ausgeführt, 27.12.2026)
