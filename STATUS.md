@@ -10,6 +10,12 @@
 **Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d55f930`). Mängel danach behoben, siehe unten.
 **Meilenstein M9:** angenommen, soweit hier prüfbar (Prüfer, 28.12.2026, Commit `31a8473`, nach einer Ablehnung). Der Test auf dem Steam Deck aus dem Plan steht aus. Steam Deck und echtes Windows sind offen.
 
+## Nach M9: Menü in fünf Sprachen (selbst geprüft, 28.12.2026), nicht vom Prüfer angesehen
+- **F10-Menü, Tastennamen und Hinweise im Spiel** jetzt auch auf Französisch, Italienisch und Spanisch (`engine/wiicompiled/runtime/src/menu_texts.inc`).
+  Im echten Programm alle Seiten je Sprache angesehen, nichts abgeschnitten. `tools/tests/test_menuetexte.py` hält Quelltext und Tabelle gleich.
+  Nicht im Bild geprüft: Rückfragen und die Eingabe einer neuen Taste. Übersetzungen nicht von Muttersprachlern gelesen
+- Kleine Punkte des Prüfers zu M9: „Spielcode umwandeln“ statt „Spiel übersetzen“, Platzangabe in zwei Anleitungen, Testdaten der Vorlage nicht im Quelltext-Archiv
+
 ## M9, geprüft (selbst ausgeführt, 28.12.2026)
 Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope), stumm
 - **Pakete:** `ZackWiki-x86_64.AppImage` (107 MB) und `ZackWiki-Windows.zip` (117 MB), gebaut mit `tools/paket/linux.sh` und `windows.sh`.

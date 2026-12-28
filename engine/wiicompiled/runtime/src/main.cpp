@@ -76,6 +76,7 @@
 #include "gx_worker.h"
 #include "guest_wait.h"
 #include "hle_stubs.h"
+#include "setup_menu.h"
 #include "runtime_config.h"
 #include "runtime_log.h"
 #include "log_paths.h"
@@ -100,7 +101,7 @@ extern "C" int g_gxFrameCount;
 extern "C" const char* DVDResolveHostPathForTest(const char* dvdPath);
 bool OS_HLE_InterruptsEnabled() noexcept;
 
-extern "C" uint32_t SCGetLanguage_HLE(); // sc.cpp, 2 is German
+extern "C" uint32_t SCGetLanguage_HLE(); // sc.cpp
 
 namespace {
 
@@ -1672,11 +1673,11 @@ int RuntimeMain(int argc, char** argv) {
             const auto root = RuntimeConfigFile::ResolvedDvdRoot();
             std::error_code missing;
             if (root.empty() || !std::filesystem::is_directory(root / "files", missing) || !std::filesystem::is_regular_file(root / "sys" / "fst.bin", missing)) {
-                const bool german = SCGetLanguage_HLE() == 2;
-                const std::string text = std::string(german ? "Die entpackte Disc fehlt" : "The unpacked disc is missing") +
+                setup_menu::SetLanguage(SCGetLanguage_HLE());
+                const std::string text = std::string(setup_menu::L("The unpacked disc is missing", "Die entpackte Disc fehlt")) +
                     (root.empty() ? "." : ":\n" + RuntimeConfigFile::PathToUtf8(root)) +
-                    (german ? "\n\nBitte einrichten.sh noch einmal starten und die eigene Disc ausw\xC3\xA4hlen.\nWurde der Ordner nur verschoben, den neuen Ort in dieser Datei unter dvd_root eintragen:\n"
-                            : "\n\nPlease run einrichten.sh again and choose your own disc.\nIf the folder was only moved, enter its new place as dvd_root in this file:\n") +
+                    "\n\n" + setup_menu::L("Please run einrichten.sh again and choose your own disc.\nIf the folder was only moved, enter its new place as dvd_root in this file:",
+                                             "Bitte einrichten.sh noch einmal starten und die eigene Disc ausw\xC3\xA4hlen.\nWurde der Ordner nur verschoben, den neuen Ort in dieser Datei unter dvd_root eintragen:") + "\n" +
                     RuntimeConfigFile::PathToUtf8(RuntimeConfigFile::ResolveConfigPath());
                 std::cerr << "[runtime-config] " << text << std::endl;
                 if (!FatalPopupSuppressedByLauncher()) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zack & Wiki", text.c_str(), nullptr);

@@ -14,8 +14,9 @@ enum class Look { Pirate, Modern };
 void SetLook(Look look);
 Look CurrentLook();
 
-// The menu speaks German or English.
-void SetGerman(bool german);
+// The language of the menu by its number on the Wii: 2 German, 3 French, 4 Spanish, 5 Italian, anything else English.
+// French, Italian and Spanish come from menu_texts.inc.
+void SetLanguage(unsigned language);
 const char* L(const char* english, const char* german);
 
 struct Page {

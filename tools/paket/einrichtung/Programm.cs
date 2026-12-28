@@ -124,7 +124,7 @@ public static class Programm
 
         if (onlyDisc) return;
 
-        Say(8, "Spiel übersetzen");
+        Say(8, "Spielcode umwandeln");
         if (File.Exists(stamp)) File.Delete(stamp);
         // Der Uebersetzer liest auch die Quellen der Laufzeit und schreibt neben die Projektdatei, deshalb eine Kopie.
         foreach (var name in new[] { "engine", "projects", Path.Combine("work", "rtzp08") })
@@ -138,8 +138,8 @@ public static class Programm
         var translator = Environment.ProcessPath!;
         const string generated = "work/rtzp08/generated";
         Step(translator, ["--uebersetzer", "translate-recursive", "0x8000403C", "--project", "projects/rtzp08/recomp.yml", "--output-metadata", generated + "/base_translation_output.json",
-            "--emit-build-shards", generated + "/build_shards", "--native-source-dir", "engine/wiicompiled/runtime/src", "--production-source-bundle", "work/rtzp08/generated/base_translation_sources.bin", "--no-function-files"], ziel, "Das Übersetzen ist fehlgeschlagen.");
-        Step(translator, ["--uebersetzer", "generate-data-init", "--project", "projects/rtzp08/recomp.yml"], ziel, "Das Übersetzen der Daten ist fehlgeschlagen.");
+            "--emit-build-shards", generated + "/build_shards", "--native-source-dir", "engine/wiicompiled/runtime/src", "--production-source-bundle", "work/rtzp08/generated/base_translation_sources.bin", "--no-function-files"], ziel, "Das Umwandeln des Spielcodes ist fehlgeschlagen.");
+        Step(translator, ["--uebersetzer", "generate-data-init", "--project", "projects/rtzp08/recomp.yml"], ziel, "Das Umwandeln der Spieldaten ist fehlgeschlagen.");
 
         Say(15, "Spiel bauen");
         var objects = At("work", "teile");

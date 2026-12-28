@@ -19,7 +19,7 @@ Steam Deck
   2. Rends l'AppImage exécutable. Dans Steam : Jeux, « Ajouter un jeu non Steam », choisis l'AppImage.
   3. Reviens en mode jeu et lance-le. La fenêtre de choix s'utilise avec la croix directionnelle, A et B.
 
-Au premier lancement, le jeu est construit à partir de ton disque. Cela prend environ une à dix minutes selon l'ordinateur et demande 6 Go.
+Au premier lancement, le jeu est construit à partir de ton disque. Cela prend environ une à dix minutes selon l'ordinateur et demande 6 Go d'espace disque.
 Ensuite il démarre tout de suite et le fichier du disque n'est plus nécessaire. Après une mise à jour, il est reconstruit une fois, la sauvegarde reste.
 
 Configuration requise

@@ -25,7 +25,7 @@ Die Einrichtung lässt sich nicht starten: {0}	The setup cannot be started: {0}	
 Die Einrichtung wurde unerwartet beendet (Code {0}).	The setup ended unexpectedly (code {0}).	L'installation s'est arrêtée de façon inattendue (code {0}).	La preparazione si è interrotta in modo imprevisto (codice {0}).	La preparación terminó de forma inesperada (código {0}).
 Spielstand, Einstellungen und Mods von Zack & Wiki liegen in diesem Ordner.	Save data, settings and mods of Zack & Wiki are in this folder.	Les sauvegardes, réglages et mods de Zack & Wiki sont dans ce dossier.	Salvataggi, impostazioni e mod di Zack & Wiki sono in questa cartella.	Las partidas, los ajustes y los mods de Zack & Wiki están en esta carpeta.
 Disc lesen und prüfen	Reading and checking the disc	Lecture et vérification du disque	Lettura e controllo del disco	Leyendo y comprobando el disco
-Spiel übersetzen	Translating the game	Traduction du jeu	Traduzione del gioco	Traduciendo el juego
+Spielcode umwandeln	Converting the game code	Conversion du code du jeu	Conversione del codice del gioco	Convirtiendo el código del juego
 Spiel bauen	Building the game	Construction du jeu	Costruzione del gioco	Construyendo el juego
 Spiel bauen ({0} von {1})	Building the game ({0} of {1})	Construction du jeu ({0} sur {1})	Costruzione del gioco ({0} di {1})	Construyendo el juego ({0} de {1})
 Spiel zusammensetzen	Putting the game together	Assemblage du jeu	Assemblaggio del gioco	Ensamblando el juego
@@ -33,8 +33,8 @@ Fertig	Done	Terminé	Fatto	Listo
 Die Einrichtung läuft schon.	The setup is already running.	L'installation est déjà en cours.	La preparazione è già in corso.	La preparación ya está en marcha.
 Zu wenig Platz in {0}: nötig sind {1} GB.	Not enough space in {0}: {1} GB are needed.	Pas assez d'espace dans {0} : {1} Go sont nécessaires.	Spazio insufficiente in {0}: servono {1} GB.	No hay espacio suficiente en {0}: hacen falta {1} GB.
 Es fehlt die Disc.	The disc is missing.	Il manque le disque.	Manca il disco.	Falta el disco.
-Das Übersetzen ist fehlgeschlagen.	Translating the game failed.	La traduction du jeu a échoué.	La traduzione del gioco non è riuscita.	Falló la traducción del juego.
-Das Übersetzen der Daten ist fehlgeschlagen.	Translating the data failed.	La traduction des données a échoué.	La traduzione dei dati non è riuscita.	Falló la traducción de los datos.
+Das Umwandeln des Spielcodes ist fehlgeschlagen.	Converting the game code failed.	La conversion du code du jeu a échoué.	La conversione del codice del gioco non è riuscita.	Falló la conversión del código del juego.
+Das Umwandeln der Spieldaten ist fehlgeschlagen.	Converting the game data failed.	La conversion des données du jeu a échoué.	La conversione dei dati del gioco non è riuscita.	Falló la conversión de los datos del juego.
 Der Compiler ließ sich nicht starten.	The compiler could not be started.	Le compilateur n'a pas pu démarrer.	Impossibile avviare il compilatore.	No se pudo iniciar el compilador.
 Das Bauen ist fehlgeschlagen.	Building the game failed.	La construction du jeu a échoué.	La costruzione del gioco non è riuscita.	Falló la construcción del juego.
 Das Zusammensetzen ist fehlgeschlagen.	Putting the game together failed.	L'assemblage du jeu a échoué.	L'assemblaggio del gioco non è riuscito.	Falló el ensamblaje del juego.

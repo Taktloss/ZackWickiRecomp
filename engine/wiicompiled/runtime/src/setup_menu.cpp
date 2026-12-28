@@ -16,6 +16,7 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 #include "setup_menu_fonts.inc"
@@ -43,8 +44,8 @@ constexpr ImU32 kGold = IM_COL32(252, 196, 52, 255);
 constexpr float kTextSize = 16.0f;
 
 Look s_look = Look::Pirate;
-bool s_german = false;
-std::unordered_map<const char*, const char*> s_english; // for the German text on the left
+unsigned s_language = 1; // as on the Wii, 1 is English
+std::unordered_map<const char*, const char*> s_english; // for the translated text on the left
 bool Pirate() { return s_look == Look::Pirate; }
 const Colors& C() { return Pirate() ? kPirate : kModern; }
 
@@ -209,7 +210,7 @@ void RowLabel(const Row& row, const char* label, bool marked, ImU32 color) {
 
 // The name of a line in English, whatever is shown: the cursor stays on it when the language changes.
 const char* Id(const char* label) {
-    const auto it = s_german ? s_english.find(label) : s_english.end();
+    const auto it = s_language != 1 ? s_english.find(label) : s_english.end();
     return it != s_english.end() ? it->second : label;
 }
 
@@ -355,11 +356,25 @@ int Tabs(ImDrawList* list, std::span<const Page> pages, int page, float left, fl
 
 void SetLook(Look look) { s_look = look; }
 Look CurrentLook() { return s_look; }
-void SetGerman(bool german) { s_german = german; }
+void SetLanguage(unsigned language) { s_language = language >= 2 && language <= 5 ? language : 1; }
 const char* L(const char* english, const char* german) {
-    if (!s_german) return english;
-    s_english[german] = english;
-    return german;
+    if (s_language == 1) return english;
+    const char* text = german;
+    if (s_language != 2) {
+        struct Texts { const char *english, *french, *italian, *spanish; };
+        static constexpr Texts kTexts[] = {
+#include "menu_texts.inc"
+        };
+        static const auto s_texts = [] {
+            std::unordered_map<std::string_view, const Texts*> texts;
+            for (const auto& row : kTexts) texts.emplace(row.english, &row);
+            return texts;
+        }();
+        const auto it = s_texts.find(english);
+        text = it == s_texts.end() ? english : s_language == 3 ? it->second->french : s_language == 4 ? it->second->spanish : it->second->italian;
+    }
+    s_english[text] = english;
+    return text;
 }
 
 void Section(const char* title) {

@@ -72,7 +72,7 @@ namespace AxDspHle {
 void SetMixWorkerEnabled(bool enabled);
 }
 
-extern "C" uint32_t SCGetLanguage_HLE(); // sc.cpp, 2 is German
+extern "C" uint32_t SCGetLanguage_HLE(); // sc.cpp
 
 namespace settings_overlay {
 namespace {
@@ -388,8 +388,8 @@ std::string KeyLabel(std::string name) {
         {"PageUp", "Bild auf"}, {"PageDown", "Bild ab"}, {"Left Shift", "Umschalt links"}, {"Right Shift", "Umschalt rechts"},
         {"Left Ctrl", "Strg links"}, {"Right Ctrl", "Strg rechts"}, {"Left Alt", "Alt links"}, {"Right Alt", "Alt Gr"}, {"CapsLock", "Feststelltaste"},
         {"Up", "Pfeil hoch"}, {"Down", "Pfeil runter"}, {"Left", "Pfeil links"}, {"Right", "Pfeil rechts"},
-        {"D-pad up", "Kreuz hoch"}, {"D-pad down", "Kreuz runter"}, {"D-pad left", "Kreuz links"}, {"D-pad right", "Kreuz rechts"},
-        {"Left stick", "L3"}, {"Right stick", "R3"}};
+        {"D-pad up", "Kreuz hoch"}, {"D-pad down", "Kreuz runter"}, {"D-pad left", "Kreuz links"}, {"D-pad right", "Kreuz rechts"}};
+    if (SCGetLanguage_HLE() != 1 && (name == "Left stick" || name == "Right stick")) return name == "Left stick" ? "L3" : "R3"; // pressed in, not moved
     for (const auto& [english, german] : kGerman) {
         if (name == english) return L(english, german);
     }
@@ -1164,7 +1164,7 @@ void DrawControlHints() {
     const control_hint::State state = control_hint::Read();
     if (state.grip < 0) return;
     g_hintsShown = true;
-    setup_menu::SetGerman(SCGetLanguage_HLE() == 2);
+    setup_menu::SetLanguage(SCGetLanguage_HLE());
     const ImVec2 size = ImGui::GetIO().DisplaySize;
     ImVec2 picture = size;
     if (RuntimeConfigFile::ForceAspectEnabled()) { // black bars around the picture
@@ -1187,7 +1187,8 @@ void DrawRemoteBindingRows(bool nunchuk) {
             const auto which = static_cast<Wiimote::Bindings::Slot>(slot);
             names[static_cast<size_t>(slot)] = KeyLabel(Wiimote::Bindings::Label(which, Wiimote::Bindings::Get(a, which)));
         }
-        const char* label = L(action.label, action.german);
+        // A, 1 and HOME are printed on the remote and stay as they are.
+        const char* label = std::string_view(action.label) == action.german ? action.label : L(action.label, action.german);
         if (const int slot = setup_menu::Keys(label, names); slot >= 0) {
             BeginRebind(slot == Wiimote::Bindings::kPad ? RebindKind::RemotePad : RebindKind::RemoteKey,
                         static_cast<uint16_t>(a * 4 + slot), label);
@@ -1956,7 +1957,7 @@ void DrawStartupScreen() {
         return;
     }
 
-    setup_menu::SetGerman(SCGetLanguage_HLE() == 2); // the menu may never have been open
+    setup_menu::SetLanguage(SCGetLanguage_HLE()); // the menu may never have been open
     setup_menu::DrawStartScreen(ShaderProgress());
 }
 
@@ -2043,8 +2044,8 @@ void DrawGameSettings() {
                            std::array{L("Like the system", "Wie das System"), "Deutsch", "English", "Fran\xC3\xA7" "ais", "Italiano", "Espa\xC3\xB1ol"})) {
         RuntimeConfigFile::SetLanguage(kCodes[static_cast<size_t>(language)]);
     }
-    setup_menu::Help(L("The game itself changes with its next start. The menu speaks German and English.",
-                       "Das Spiel selbst wechselt beim n\xC3\xA4" "chsten Start. Das Men\xC3\xBC spricht Deutsch und Englisch."));
+    setup_menu::Help(L("The menu changes at once, the game itself with its next start.",
+                       "Das Men\xC3\xBC wechselt sofort, das Spiel selbst beim n\xC3\xA4" "chsten Start."));
     bool skipStrap = RuntimeConfigFile::SkipStrapScreen();
     if (setup_menu::Toggle(L("Skip the Wii Remote warning at the start", "Wii-Hinweis beim Start \xC3\xBC" "berspringen"), &skipStrap)) {
         RuntimeConfigFile::SetSkipStrapScreen(skipStrap);
@@ -2114,7 +2115,7 @@ std::array<setup_menu::Status, 3> MenuStatus() {
 void DrawSetupMenu() {
     if (!g_topBarVisible) return;
     if (g_startMenu.load(std::memory_order_acquire)) Wiimote::PollTestInput(); // later the remote does it
-    setup_menu::SetGerman(SCGetLanguage_HLE() == 2);
+    setup_menu::SetLanguage(SCGetLanguage_HLE());
     switch (setup_menu::Draw(kSetupPages, g_setupPage, std::exchange(g_setupOpened, false),
                              g_startMenu.load(std::memory_order_acquire), ShaderProgress(), MenuStatus())) {
     case setup_menu::Action::Close: SetTopBarVisible(false); break;

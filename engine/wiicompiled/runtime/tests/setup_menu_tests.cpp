@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 #include <aurora/imgui.h>
@@ -37,7 +38,7 @@ constexpr std::array<setup_menu::Page, 4> kPages{{
          setup_menu::Toggle("second", &g_second);
          setup_menu::Slider("level", &g_level, 0.0f, 1.0f, 0.1f, "%.1f");
          setup_menu::Choice(L("choice", "Auswahl"), &g_choice, std::array{"a", "b", "c"});
-         setup_menu::SetGerman(g_choice == 1);
+         setup_menu::SetLanguage(g_choice == 1 ? 2 : 1);
          setup_menu::Help("help");
          g_pressed += setup_menu::Button("button", "press");
      }},
@@ -213,7 +214,7 @@ void HintChecks() {
     std::printf("-- hints in the game\n");
     bool rows = true, noMouse = true, bound = true;
     const auto text = [](const control_hint::Row& row) { std::string all; for (const auto& chip : row.chips) all += chip + "|"; return all; };
-    setup_menu::SetGerman(true);
+    setup_menu::SetLanguage(2);
     for (int grip = 0; grip < control_hint::kGripCount; ++grip) {
         for (const auto& c : {Hands(false, true), Hands(false, false), Hands(true, true), control_hint::Controls{}, control_hint::Controls{.pad = true}}) {
             const auto all = control_hint::Rows(grip, c);
@@ -257,11 +258,32 @@ void HintChecks() {
         }
     }
     Check(within, "the hints stay inside the picture on 21:9");
+    // The other languages: a text of their own, and room for it in the small window.
+    const char* const back[] = {"Back", "Zur\xC3\xBC" "ck", "Retour", "Atr\xC3\xA1s", "Indietro"};
+    bool spoken = true, room = true, same = true;
+    for (unsigned language = 1; language <= 5; ++language) {
+        setup_menu::SetLanguage(language);
+        spoken &= std::string(L("Back", "Zur\xC3\xBC" "ck")) == back[language - 1];
+        same &= std::string(L("not in the table", "deutsch")) == (language == 2 ? "deutsch" : "not in the table");
+        for (int grip = 0; grip < control_hint::kGripCount; ++grip) {
+            for (const auto& c : {Hands(false, true), Hands(false, false), Hands(true, true)}) {
+                for (int step = 0; step < 12; ++step) {
+                    const ImVec4 box = extent({grip, step % 2 == 0}, c, {0, 0}, {640, 480}, step * 0.63);
+                    room &= box.x >= 0 && box.y >= 0 && box.z <= 640 && box.w <= 480;
+                }
+            }
+        }
+    }
+    setup_menu::SetLanguage(2);
+    Check(spoken, "five languages");
+    Check(same, "a text without a translation appears in English");
+    Check(room, "the hints fit into 4:3 in every language");
 }
 
 void Pictures(const std::string& folder) {
     auto& io = ImGui::GetIO();
-    setup_menu::SetGerman(true);
+    const char* language = std::getenv("MENU_LANGUAGE"); // number as on the Wii
+    setup_menu::SetLanguage(language != nullptr ? static_cast<unsigned>(std::atoi(language)) : 2);
     HintPictures(folder);
     g_beforeGame = true;
     for (const ImVec2 size : {ImVec2{1280, 720}, ImVec2{1720, 720}}) {

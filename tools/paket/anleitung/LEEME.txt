@@ -19,7 +19,7 @@ Steam Deck
   2. Haz ejecutable el AppImage. En Steam: Juegos, "Añadir un juego que no es de Steam", elige el AppImage.
   3. Vuelve al modo de juego e inícialo. La ventana de selección funciona con la cruceta, A y B.
 
-La primera vez, el juego se construye a partir de tu disco. Tarda más o menos de uno a diez minutos según el equipo y necesita 6 GB.
+La primera vez, el juego se construye a partir de tu disco. Tarda más o menos de uno a diez minutos según el equipo y necesita 6 GB de espacio en disco.
 Después arranca enseguida y ya no hace falta el archivo del disco. Tras una actualización se reconstruye una vez, la partida se conserva.
 
 Requisitos
