@@ -14,6 +14,9 @@
 - **F10-Menü, Tastennamen und Hinweise im Spiel** jetzt auch auf Französisch, Italienisch und Spanisch (`engine/wiicompiled/runtime/src/menu_texts.inc`).
   Im echten Programm alle Seiten je Sprache angesehen, nichts abgeschnitten. `tools/tests/test_menuetexte.py` hält Quelltext und Tabelle gleich.
   Nicht im Bild geprüft: Rückfragen und die Eingabe einer neuen Taste. Übersetzungen nicht von Muttersprachlern gelesen
+- **Pakete damit neu gebaut** (AppImage `795e4173…`, ZIP `1676403b…`), kein Spielcode. Erster Start gebaut und Spiel gestartet: Linux auf Italienisch bis ins
+  Menü, Windows unter Wine. Bei stark ausgelastetem Rechner blieb es unter Wine über 45 s schwarz: Das Einlesen der 4376 Disc-Dateien dauert dort lange
+  (auf freien Kernen gemessen etwa 15 s), kein Hänger. Auf echtem Windows nicht gemessen
 - Kleine Punkte des Prüfers zu M9: „Spielcode umwandeln“ statt „Spiel übersetzen“, Platzangabe in zwei Anleitungen, Testdaten der Vorlage nicht im Quelltext-Archiv
 
 ## M9, geprüft (selbst ausgeführt, 28.12.2026)
