@@ -48,3 +48,7 @@
 | 27.12.2026 | Speicher für Ersatztexturen in Aurora von 4 GB auf 1 GB gesenkt | 4 GB sprengen kleine Grafikkarten und das Steam Deck | gilt, auf dem Deck ungetestet |
 | 28.12.2026 | Handschlaufen-Hinweis wird ab Werk übersprungen (`[game] skip_strap_screen`) | Wunsch des Nutzers. Das Spiel lädt währenddessen die Töne des Titels, deshalb fordert die Laufzeit sie selbst an | gilt |
 | 28.12.2026 | 2D-Bilder im HD-Paket ohne Stufen unter der Originalgröße | sonst wird kleine Schrift bei 1x blass (Prüfer, M8) | gilt, gemessen |
+| 28.12.2026 | Pakete bauen das Spiel beim ersten Start auf dem Rechner des Spielers: Laufzeit fertig übersetzt, dazu verkleinertes Clang/LLD, Übersetzer und Startfenster | fertige Programme enthielten Spielcode; so bleibt das Paket sauber und braucht weder Internet noch installierte Werkzeuge | gilt, gemessen |
+| 28.12.2026 | Pakete ohne PGO-Profil (`MKW_TRANSLATED_PGO=OFF`) | das mitgelieferte Profil stammt von Mario Kart Wii, 136 von 29.072 Namen passen zufällig | gilt |
+| 28.12.2026 | Windows-Paket ohne `dxcompiler.dll`/`dxil.dll`, Vulkan als erste Wahl, sonst Automatik | `dxil.dll` ist geschlossen und eine Erlaubnis zur Weitergabe nicht belegt; Vulkan ist unter Wine getestet | gilt, auf echtem Windows ungetestet |
+| 28.12.2026 | Visual-C++-Laufzeit liegt nicht bei, das Startfenster prüft sie und öffnet Microsofts Seite | Dawn braucht sie, Weitergabe nur unter Microsofts Bedingungen | gilt |

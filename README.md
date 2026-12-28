@@ -3,7 +3,26 @@
 Native PC-Version von *Zack & Wiki: Quest for Barbaros' Treasure* (Wii, Europa, `RTZP08` Revision 0) per statischer Rekompilierung.
 Kein Emulator. **Dieses Repo enthält keine Spieldaten und keinen übersetzten Spielcode**, nötig ist die eigene Disc.
 
-## Einrichten (Linux)
+## Fertige Pakete (Windows, Linux, Steam Deck)
+
+AppImage und Windows-ZIP enthalten Laufzeit, Übersetzer und Compiler, aber nichts aus dem Spiel. Beim ersten Start die eigene Disc-Datei auswählen,
+dann baut das Paket das Spiel auf dem eigenen Rechner (etwa eine bis zehn Minuten, 6 GB Platz, kein Internet).
+Anleitung für Spieler samt Steam Deck, Voraussetzungen und Ablageort: [LIESMICH.txt](tools/paket/LIESMICH.txt).
+Unter Windows sind sie nur mit Wine geprüft, auf einem echten Steam Deck noch gar nicht.
+
+Selbst bauen, erst nach `tools/build_game.sh` (Voraussetzungen stehen in den Dateiköpfen, Ergebnis in `work/paket`):
+
+```bash
+tools/paket/linux.sh
+```
+
+```bash
+tools/paket/windows.sh
+```
+
+Das fertig gebaute Spiel enthält Teile der Disc und darf nicht weitergegeben werden.
+
+## Aus dem Quelltext einrichten (Linux)
 
 ```bash
 ./einrichten.sh
@@ -15,8 +34,6 @@ Nötig sind Internet für die Quellen, etwa 8 GB Platz und etwas Geduld. Bricht 
 `--menue` legt einen Eintrag im Startmenü des Rechners an, `--help` zeigt alles Weitere.
 
 Spielen: `tools/run_game.sh`. Spielstand und Einstellungen liegen in `work/run`.
-
-Windows: bisher nur unter Linux gebaut (`tools/build_windows.sh`), auf echtem Windows ungetestet. Fertige Pakete kommen mit M9.
 
 Das Bild mit der Handschlaufe beim Start wird übersprungen, abschaltbar unter F10 → SPIEL.
 

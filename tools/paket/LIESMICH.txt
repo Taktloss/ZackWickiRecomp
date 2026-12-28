@@ -1,0 +1,37 @@
+Zack & Wiki für den PC
+======================
+
+Du brauchst deine eigene Disc von "Zack & Wiki: Der Schatz von Barbaros" (Wii, Europa) als Datei:
+ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS oder NKit. In diesem Paket ist nichts aus dem Spiel enthalten.
+
+Windows
+  1. Das ZIP ganz entpacken.
+  2. ZackWiki.exe starten. Warnt Windows vor einem unbekannten Programm: "Weitere Informationen", dann "Trotzdem ausführen".
+  3. Die Disc-Datei auswählen oder ins Fenster ziehen.
+  Fehlt die Visual-C++-Laufzeit von Microsoft, sagt das Programm Bescheid und öffnet die Seite dazu.
+
+Linux
+  1. ZackWiki-x86_64.AppImage ausführbar machen (Rechtsklick, Eigenschaften, Berechtigungen) und starten.
+  2. Die Disc-Datei auswählen oder ins Fenster ziehen.
+
+Steam Deck
+  1. In den Desktop-Modus wechseln. Das AppImage und die Disc-Datei auf das Deck kopieren.
+  2. Das AppImage ausführbar machen. In Steam: Spiele, "Steam-fremdes Spiel hinzufügen", das AppImage auswählen.
+  3. Zurück in den Spielemodus und starten. Das Auswahlfenster geht mit Steuerkreuz, A und B.
+
+Beim ersten Start wird das Spiel aus deiner Disc gebaut. Das dauert je nach Rechner etwa eine bis zehn Minuten und braucht 6 GB Platz.
+Danach startet es sofort. Die Disc-Datei wird dann nicht mehr gebraucht. Nach einem Update wird einmal neu gebaut, der Spielstand bleibt.
+
+Voraussetzungen
+  64-Bit-Prozessor mit AVX2 (Intel ab 2013, AMD ab 2015), Grafikkarte mit Vulkan oder Direct3D 12, 8 GB Speicher empfohlen.
+  Windows 10 oder 11, oder Linux ab glibc 2.35 (zum Beispiel Ubuntu 22.04, SteamOS 3.5).
+
+Wo liegt was?
+  Windows: %LOCALAPPDATA%\ZackWikiRecomp          Linux: ~/.local/share/ZackWikiRecomp
+  UserData  Einstellungen und Spielstand (nand)   mods  eigene Mods, ein Ordner je Mod
+  spiel     das gebaute Spiel                     einrichtung.log  Protokoll, falls etwas nicht klappt
+  Zum Entfernen diesen Ordner löschen. Vorher UserData sichern, wenn der Spielstand bleiben soll.
+
+Das gebaute Spiel enthält Teile deiner Disc. Gib es nicht weiter.
+
+Lizenzen: siehe Ordner "lizenzen" (Laufzeit GPL-3.0). Kein Produkt von Capcom oder Nintendo.

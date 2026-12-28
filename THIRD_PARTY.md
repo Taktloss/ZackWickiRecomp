@@ -12,13 +12,20 @@ Schrift im Setup-Menü: Roboto 3.009 (The Roboto Project Authors, OFL-1.1), auf 
 Schriften im Piratenlook: Noto Serif 2.015, Condensed Black und SemiBold (The Noto Project Authors, OFL-1.1), ebenso verkleinert in derselben Datei,
 Lizenztext in `engine/wiicompiled/licenses/NotoSerif-OFL.txt`.
 
+Die Lizenztexte aller Teile sammelt `tools/paket/lizenzen.py` in den Ordner `lizenzen` jedes Pakets.
+Die Visual-C++-Laufzeit von Microsoft liegt nicht bei, das Startfenster meldet, wenn sie fehlt.
+
 | Projekt | Commit | Lizenz | Nutzung |
 |---|---|---|---|
 | patchzyy/Wiicompiled | `c097908` | GPL-3.0 | Basis, in `engine/wiicompiled/` |
 | darkuni/zak-wiki-recomp | `4a1fee9` | MIT, Copyright (c) 2026 darkuni | SDK-Namen in `projects/rtzp08/sdk_map.txt`, Notizen; `src/gen` nicht übernommen |
-| encounter/nod | `ebd80ca` | MIT/Apache-2.0 | `nodtool` liest die Standardformate, nur lokal |
-| mstorsjo/llvm-mingw | `20260616` | Apache-2.0 mit LLVM-Ausnahme u. a. | Compiler der Windows-Fassung, nur lokal; Lizenztexte für ein Paket in M9 noch prüfen |
-| encounter/dawn (Windows) | `v20260807.225922` | BSD-3-Clause | Grafikbibliothek der Windows-Fassung, nur lokal; mitgelieferte `dxcompiler.dll`/`dxil.dll` für M9 noch prüfen |
+| encounter/nod | `ebd80ca`, Windows: `v2.0.0-alpha.12` | MIT/Apache-2.0 | `nodtool` liest die Standardformate, liegt den Paketen bei |
+| mstorsjo/llvm-mingw | `20260616`, Pakete: `20261006` (LLVM 23.1.3) | Apache-2.0 mit LLVM-Ausnahme, mingw-w64: ZPL u. a. | Compiler; Clang, LLD, Kopfdateien und Bibliotheken verkleinert in den Paketen |
+| encounter/dawn (Windows) | `v20260807.225922` | BSD-3-Clause | Grafikbibliothek, `webgpu_dawn.dll` im Windows-Paket. Mitgelieferte `dxcompiler.dll` und `dxil.dll` (Microsoft) kommen **nicht** ins Paket |
+| .NET Laufzeit | 9.0.21 | MIT | Einrichtung und Übersetzer in den Paketen |
+| YamlDotNet | siehe Übersetzer | MIT | in der Einrichtung |
+| glibc 2.35, libstdc++ 13, Linux-Kopfdateien | Ubuntu 22.04 | LGPL-2.1, GPL-3.0 mit Ausnahme, GPL-2.0 mit Ausnahme | nur zum Binden auf dem Rechner des Spielers, im Linux-Paket |
+| AppImage type2-runtime | sha256 `2fca8b44…` | MIT, darin squashfuse (BSD) und libfuse (LGPL-2.1) | Kopf des AppImage |
 | encounter/decomp-toolkit | `3eb7314` | MIT/Apache-2.0 | Funktionsliste, nur lokal |
 | Upscaler (Flatpak `io.gitlab.theevilskeleton.Upscaler`) mit upscayl-ncnn und Modell realesrgan-x4plus-anime (Real-ESRGAN) | vom Nutzer installiert | GPL-3.0, AGPL-3.0, BSD-3-Clause laut Projekten | nur als fremdes Programm aufgerufen (`tools/hd_texturen.py`), nichts davon im Repo |
 

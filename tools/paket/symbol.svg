@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Eigene Zeichnung: Schatzkarte mit Weg und Kreuz -->
+  <defs>
+    <radialGradient id="p" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f7e2ae"/><stop offset=".7" stop-color="#e4c27c"/><stop offset="1" stop-color="#a86a2c"/></radialGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3622c"/><stop offset="1" stop-color="#5a2f12"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#w)" stroke="#2a1406" stroke-width="8"/>
+  <path d="M40 58 L70 46 L108 54 L150 42 L190 52 L218 44 L212 88 L220 130 L210 172 L218 210 L176 204 L138 214 L98 202 L62 212 L38 204 L46 164 L36 122 L46 90 Z" fill="url(#p)" stroke="#5e3310" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M66 180 C72 140 104 164 112 132 C118 106 92 98 106 78 C116 66 136 74 144 88" fill="none" stroke="#5e3310" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 18"/>
+  <path d="M140 116 L188 166 M190 114 L138 168" stroke="#2a1406" stroke-width="30" stroke-linecap="round"/>
+  <path d="M140 116 L188 166 M190 114 L138 168" stroke="#c4251a" stroke-width="19" stroke-linecap="round"/>
+  <circle cx="66" cy="182" r="10" fill="#c4251a" stroke="#2a1406" stroke-width="5"/>
+</svg>

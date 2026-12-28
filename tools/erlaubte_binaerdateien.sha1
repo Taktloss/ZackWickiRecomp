@@ -15,8 +15,8 @@ caf8a96a36573d7e67f086f73fec675a5d1c4245  engine/wiicompiled/runtime/assets/wii/
 3e4ad66480effb10d7a95727a52911cdbaaa8be3  engine/wiicompiled/runtime/resources/RetroRewind.ico
 4e1cdbfa2945fddde1b3fbe2ec41a1b97e2d35f1  engine/wiicompiled/runtime/resources/RetroRewind.png
 702761e3c7dd919e3786e152afa267ba41b0163e  engine/wiicompiled/runtime/resources/WiiCompiled.icns
-193c732b88ec20ddcb7d9d8a5dbb2d5d3ae3b196  engine/wiicompiled/runtime/resources/WiiCompiled.ico
-5d235bc499110a41086d2e869b9e04d528086b12  engine/wiicompiled/runtime/resources/WiiCompiled.png
+a2529b6440584e4cafacc3b7cb97b46b17c8eca0  engine/wiicompiled/runtime/resources/WiiCompiled.ico
+0d1aa663baeff5deb430200970410416caf6daca  engine/wiicompiled/runtime/resources/WiiCompiled.png
 3fae7db7012f73493137169345e415c613eb327e  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCED00.bin
 dc8ac35d03f42d7a0501009498e67ace71fee407  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCJD00.bin
 2bb2a81eca7de8df860771312b77f96002e0b72d  engine/wiicompiled/translator/tests/Translator.Tests/TestAssets/RetroWfcPayload/binary/payload.RMCPD00.bin

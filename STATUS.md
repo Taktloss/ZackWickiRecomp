@@ -8,7 +8,32 @@
 **Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
 **Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). Nachbesserung für krumme Bildraten `b9316a1` danach nicht erneut geprüft.
 **Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d55f930`). Mängel danach behoben, siehe unten.
-**Meilenstein M9:** begonnen (OK des Nutzers).
+**Meilenstein M9:** umgesetzt, Abnahme durch den Prüfer steht aus. Steam Deck und echtes Windows sind offen.
+
+## M9, geprüft (selbst ausgeführt, 28.12.2026)
+Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope), stumm
+- **Pakete:** `ZackWiki-x86_64.AppImage` (107 MB) und `ZackWiki-Windows.zip` (117 MB), gebaut mit `tools/paket/linux.sh` und `windows.sh`.
+  Beim ersten Start wird die eigene Disc gelesen, übersetzt, kompiliert und gebunden, danach startet das Spiel
+- **Kein Spielcode:** `tools/paket/pruefen.py` vergleicht jede Datei mit 150.028 Stücken aus `main.dol` in jeder Lage und 3962 Prüfsummen und sucht Namen
+  übersetzter Funktionen: Linux 1050 Dateien, Windows 1389 Dateien, beide ohne Fund. Gegenprobe am fertig gebauten Spiel: 13.512 Namen und 214.339 Stücke gefunden.
+  Dazu 8 feste Tests mit eingeschmuggelten Daten. Allgemeine Inhalte (zlib-Meldungen, Zeichentabellen u. a.) sind einzeln mit Herkunft ausgenommen
+- **Linux:** in einem nackten Ubuntu 22.04 ohne Netz und mit schreibgeschütztem Paket in 73 s gebaut (früherer Paketstand), Spiel lief bis zu den TV-Einstellungen.
+  Mit dem jetzigen Stand: nach Abbruch neu gebaut in 70 s, bis zum Titel
+- **Windows, nur unter Wine:** aus dem entpackten ZIP in Ordnern mit Umlaut und Leerzeichen gebaut in 95 bis 112 s, bis zum Titel mit 60 Bildern je Sekunde.
+  Der Übersetzer liefert dort bei allen 13.512 Funktionen denselben Inhalt wie unter Linux
+- **Startfenster:** mit Tastatur und (nachgebildetem) Gamepad bedient, falsche Datei wird mit Erklärung abgelehnt. Abbruch beim Lesen und beim Bauen: keine
+  Prozesse übrig, nächster Start baut weiter. Verschobener Datenordner startet ohne Neubau, Inhalt von `nand` bleibt
+- **Disc-Leser des Pakets:** 25 von 25 Fällen (alle Formate, falsche Endungen, abgeschnitten, verändert, falsche Fassung). „Trotzdem nehmen“ bei einem geänderten
+  Byte im Fenster geprüft
+- **Tests:** 107 Werkzeugtests, 1447 Übersetzertests, Menütest
+- **Dabei gefunden und behoben:** Unter Windows stürzte das Spiel bei Umlauten im Pfad ab (auch im Benutzernamen), weil `WIICOMPILED_MODS` in der alten
+  Zeichentabelle gelesen wurde
+- **Icon** der Laufzeit war noch das von Mario Kart, jetzt ein eigenes
+
+### Offen in M9
+- **Steam Deck und echtes Windows ungetestet**, Direct3D 12 ebenso (Vulkan ist erste Wahl). Unter Windows muss die Visual-C++-Laufzeit vorhanden sein; die Meldung
+  dazu wurde noch nicht ausgelöst
+- Die Pakete sind nicht signiert, Windows warnt beim ersten Start
 
 ## Nach M8 behoben, selbst geprüft (28.12.2026), nicht noch einmal vom Prüfer angesehen
 - **Hinweisbild mit der Handschlaufe** wird übersprungen (Wunsch des Nutzers), abschaltbar unter SPIEL, `[game] skip_strap_screen`. An: Titel nach

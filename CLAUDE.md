@@ -65,6 +65,10 @@ SPIELSTAND=nand_m3 STUFE=0102 tools/dolphin_lauf.sh work/test_dolphin 1500   # D
 python3 tools/disc_textures.py                        # alle Texturen der Disc als PNG nach work/texturen (--vergleich: gegen Dumps eines Laufs)
 python3 tools/hd_texturen.py                          # HD-Paket nach work/mods/HD-Texturen, etwa 10 min, macht nach Abbruch weiter
 MODS=work/mods tools/run_game.sh foto 60              # Testlauf mit Mods (sonst ohne), beim Spielen gilt immer work/mods
+tools/paket/linux.sh                                  # AppImage nach work/paket, baut im Container, Voraussetzungen im Dateikopf
+tools/paket/windows.sh                                # Windows-ZIP nach work/paket. Beide prüfen selbst, dass kein Spielcode darin ist
+tools/paket/test_windows.sh <Disc-Datei> 30           # Erststart des ZIP unter Wine, etwa 3 min, Bilder und lauf.log in work/test_winpaket
+python3 tools/paket/test_disc.py work/paket/linux work/formate work/disc work/disctest   # Disc-Leser des Pakets gegen alle Formate
 tools/build_windows.sh                                # Windows-Fassung nach work/build-windows, Voraussetzungen im Dateikopf
 WIICOMPILED_INPUT_SCRIPT="8:A" tools/run_windows_test.sh 10 25   # Windows-Fassung unter Wine, stumm, Bilder und lauf.log in work/test_win
 python3 tools/bildvergleich.py                        # Bild und Tempo gegen Dolphin, Ablauf im Dateikopf

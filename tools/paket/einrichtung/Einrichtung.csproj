@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- WinExe: unter Windows kein schwarzes Fenster neben dem Startfenster. Unter Linux dasselbe wie Exe -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>einrichtung</AssemblyName>
+    <RootNamespace>Einrichtung</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- "einrichtung uebersetzer ..." ruft den Uebersetzer auf: ein Programm, eine .NET-Laufzeit im Paket -->
+    <ProjectReference Include="../../../engine/wiicompiled/translator/src/Translator.Cli/Translator.Cli.csproj" />
+  </ItemGroup>
+</Project>

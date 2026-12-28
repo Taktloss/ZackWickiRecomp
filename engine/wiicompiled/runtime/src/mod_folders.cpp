@@ -66,7 +66,12 @@ void LoadTextures(size_t index) {
 using namespace ModFoldersDetail;
 
 fs::path Root() {
+#ifdef _WIN32
+    // getenv delivers the old code page there, a folder with an umlaut would not be valid UTF-8
+    if (const wchar_t* folder = _wgetenv(L"WIICOMPILED_MODS")) return folder;
+#else
     if (const char* folder = std::getenv("WIICOMPILED_MODS")) return RuntimeConfigFile::PathFromUtf8(folder);
+#endif
     return RuntimeConfigFile::ResolveConfigPath().parent_path() / "mods";
 }
 
