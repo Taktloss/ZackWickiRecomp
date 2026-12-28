@@ -8,7 +8,7 @@
 **Meilenstein M6:** angenommen (Prüfer, 27.12.2026, Commit `6f02523`, nach einer Ablehnung).
 **Meilenstein M7:** angenommen (Prüfer, 27.12.2026, Commit `78ea8ba`). Nachbesserung für krumme Bildraten `b9316a1` danach nicht erneut geprüft.
 **Meilenstein M8:** angenommen (Prüfer, 27.12.2026, Commit `d55f930`). Mängel danach behoben, siehe unten.
-**Meilenstein M9:** vom Prüfer zuerst knapp abgelehnt (`8247cfb`), Mängel behoben (`31a8473`), Nachprüfung steht aus. Steam Deck und echtes Windows sind offen.
+**Meilenstein M9:** angenommen, soweit hier prüfbar (Prüfer, 28.12.2026, Commit `31a8473`, nach einer Ablehnung). Der Test auf dem Steam Deck aus dem Plan steht aus. Steam Deck und echtes Windows sind offen.
 
 ## M9, geprüft (selbst ausgeführt, 28.12.2026)
 Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope), stumm
@@ -25,7 +25,7 @@ Alles auf dem Entwicklungsrechner mit 4 Kernen, ohne echtes Fenster (gamescope),
   Prozesse übrig, nächster Start baut weiter. Verschobener Datenordner startet ohne Neubau, Inhalt von `nand` bleibt
 - **Disc-Leser des Pakets:** 25 von 25 Fällen (alle Formate, falsche Endungen, abgeschnitten, verändert, falsche Fassung). „Trotzdem nehmen“ bei einem geänderten
   Byte im Fenster geprüft
-- **Tests:** 107 Werkzeugtests, 1447 Übersetzertests, Menütest
+- **Tests:** 112 Werkzeugtests, 1447 Übersetzertests, Menütest
 - **Dabei gefunden und behoben:** Unter Windows stürzte das Spiel bei Umlauten im Pfad ab (auch im Benutzernamen), weil `WIICOMPILED_MODS` in der alten
   Zeichentabelle gelesen wurde
 - **Icon** der Laufzeit war noch das von Mario Kart, jetzt ein eigenes
