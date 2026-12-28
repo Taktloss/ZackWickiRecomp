@@ -31,7 +31,7 @@ def folders(disc, work):
         if name == "veraendert":
             data = bytearray(victim.read_bytes()); data[5000] ^= 1; victim.write_bytes(data)
         if name == "fehlt": victim.unlink()
-        yield folder, {"heil": None, "abgeschnitten": ("unvollständig",), "veraendert": ("vermutlich beschädigt: 1 Dateien",), "fehlt": ("Datei fehlt",)}[name]
+        yield folder, {"heil": None, "abgeschnitten": ("unvollständig",), "veraendert": ("vermutlich beschädigt. Abweichende Dateien: 1 ",), "fehlt": ("Datei fehlt",)}[name]
 
 
 def same(a, b):
@@ -50,7 +50,7 @@ def run(package, formats, disc, work, name, expected):
     done = subprocess.run(command, capture_output=True, text=True)
     text = done.stdout.strip().splitlines()[-1]
     if expected is None: good = done.returncode == 0 and same(target / "work/disc", disc)
-    else: good = done.returncode == 1 and text.startswith("FEHLER|") and any(e in text for e in expected) and not (target / "work/disc").exists()
+    else: good = done.returncode == 1 and text.startswith(("FEHLER|", "ABWEICHUNG|")) and any(e in text for e in expected) and not (target / "work/disc").exists()
     shutil.rmtree(target)
     print("gut   " if good else "FALSCH", f"{name}: {text[:150]}", flush=True)
     return good

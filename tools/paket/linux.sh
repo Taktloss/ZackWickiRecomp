@@ -36,7 +36,7 @@ container python3 tools/paket/zusammenstellen.py linux work/paket/build work/pak
 rm -rf "$P/systemlizenzen"
 container bash -c 'mkdir -p work/paket/systemlizenzen; cp /usr/share/doc/libc6-dev/copyright work/paket/systemlizenzen/glibc.txt; cp /usr/share/doc/libstdc++-12-dev/copyright work/paket/systemlizenzen/libstdcpp-libgcc.txt; cp /usr/share/doc/linux-libc-dev/copyright work/paket/systemlizenzen/linux-kopfdateien.txt'
 python3 tools/paket/lizenzen.py linux work/paket/linux work/paket/systemlizenzen
-cp tools/paket/LIESMICH.txt work/paket/linux/
+cp tools/paket/anleitung/*.txt work/paket/linux/
 echo "== Prüfen, dass nichts aus dem Spiel darin ist"
 python3 tools/paket/pruefen.py work/paket/linux work/disc work/rtzp08/generated
 

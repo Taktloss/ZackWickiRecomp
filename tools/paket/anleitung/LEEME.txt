@@ -1,0 +1,39 @@
+Zack & Wiki para PC
+===================
+
+Necesitas tu propio disco de "Zack & Wiki: En busca del Tesoro de Barbaros" (Wii, Europa) como archivo:
+ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS o NKit. Este paquete no contiene nada del juego.
+
+Windows
+  1. Extrae todo el ZIP.
+  2. Inicia ZackWiki.exe. Si Windows avisa de un programa desconocido: "Más información" y luego "Ejecutar de todas formas".
+  3. Elige el archivo del disco o arrástralo a la ventana.
+  Si falta el runtime de Microsoft Visual C++, el programa te avisa y abre la página correspondiente.
+
+Linux
+  1. Haz ejecutable ZackWiki-x86_64.AppImage (clic derecho, Propiedades, Permisos) e inícialo.
+  2. Elige el archivo del disco o arrástralo a la ventana.
+
+Steam Deck
+  1. Cambia al modo de escritorio. Copia el AppImage y el archivo del disco al Deck.
+  2. Haz ejecutable el AppImage. En Steam: Juegos, "Añadir un juego que no es de Steam", elige el AppImage.
+  3. Vuelve al modo de juego e inícialo. La ventana de selección funciona con la cruceta, A y B.
+
+La primera vez, el juego se construye a partir de tu disco. Tarda más o menos de uno a diez minutos según el equipo y necesita 6 GB.
+Después arranca enseguida y ya no hace falta el archivo del disco. Tras una actualización se reconstruye una vez, la partida se conserva.
+
+Requisitos
+  Procesador de 64 bits con AVX2 (Intel desde 2013, AMD desde 2015), tarjeta gráfica con Vulkan o Direct3D 12, 8 GB de memoria recomendados.
+  Windows 10 u 11, o Linux con glibc 2.35 o posterior (por ejemplo Ubuntu 22.04, SteamOS 3.5).
+
+¿Dónde está cada cosa?
+  Windows: %LOCALAPPDATA%\ZackWikiRecomp          Linux: ~/.local/share/ZackWikiRecomp
+  UserData  ajustes y partida guardada (nand)     mods  tus mods, una carpeta por mod
+  spiel     el juego construido                   einrichtung.log  registro, por si algo falla
+  Para quitar el juego, borra esta carpeta. Copia antes UserData si quieres conservar la partida.
+
+Idiomas: la ventana de inicio y el juego usan el idioma del equipo (español, alemán, inglés, francés, italiano).
+
+El juego construido contiene partes de tu disco. No lo compartas.
+
+Licencias: consulta la carpeta "lizenzen" (runtime GPL-3.0). No es un producto de Capcom ni de Nintendo.

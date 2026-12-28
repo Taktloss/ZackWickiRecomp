@@ -155,6 +155,7 @@ def main(system, build, tools, nodtool, target, *llvm):
     for name in ("dsp_coef.bin", "initial_pipeline_cache.db", *([] if windows else ["cacert.pem"])): copy(f"{build}/{name}", target / "beilagen" / name)
     shutil.copytree(f"{build}/wii_bootstrap", target / "beilagen/wii_bootstrap")
     shutil.copytree(tools, target / "werkzeug")
+    copy("tools/paket/texte.tsv", target / "werkzeug/texte.tsv")
     copy(nodtool, target / f"werkzeug/nodtool{exe}")
     if windows:
         # ohne dxcompiler.dll und dxil.dll: letztere gehoert Microsoft, und Dawn nimmt sonst den Compiler aus Windows

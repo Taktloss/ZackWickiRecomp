@@ -16,6 +16,7 @@ public static class Programm
     private const string Hilfe =
         "einrichtung --paket ORDNER --ziel ORDNER [--disc DATEI] [--kerne N] [--trotzdem] [--pruefen]\n" +
         "  --begleitet: samt Compilern aufhören, sobald die Eingabe endet (für das Startfenster)\n" +
+        "  --sprache de|en|fr|it|es\n" +
         "  --nur-disc: nach dem Lesen der Disc aufhören (für Tests)\n" +
         "  --pruefen: 0, wenn das Spiel fertig und aktuell ist, sonst 3 (Disc nötig) oder 4 (nur neu bauen)";
 
@@ -46,6 +47,7 @@ public static class Programm
                     case "--disc": disc = Next(); break;
                     case "--kerne": if (!int.TryParse(Next(), out kerne) || kerne < 1) throw new Meldung("--kerne: Zahl ab 1"); break;
                     case "--trotzdem": anyway = true; break;
+                    case "--sprache": Texte.Load(Next()); break;
                     case "--begleitet": StopWithInput(); break;
                     case "--nur-disc": onlyDisc = true; break;
                     case "--pruefen": check = true; break;
@@ -66,7 +68,7 @@ public static class Programm
         }
         catch (Exception error) when (error is Meldung or IOException or UnauthorizedAccessException)
         {
-            Console.WriteLine("FEHLER|" + error.Message.ReplaceLineEndings(" "));
+            Console.WriteLine((error is Abweichung ? "ABWEICHUNG|" : "FEHLER|") + error.Message.ReplaceLineEndings(" "));
             return 1;
         }
     }
@@ -92,8 +94,9 @@ public static class Programm
         catch (IOException) { throw new Meldung("Die Einrichtung läuft schon."); }
     }
 
-    private static void Say(int percent, string text)
+    private static void Say(int percent, string text, params object[] values)
     {
+        text = Texte.T(text, values);
         Console.WriteLine($"{percent}|{text}");
         lock (_log!) _log.WriteLine($"=== {percent} % {text}");
     }
@@ -103,7 +106,7 @@ public static class Programm
         string At(params string[] parts) => Path.Combine([ziel, .. parts]);
         var drive = new DriveInfo(Path.GetPathRoot(ziel)!);
         try { drive = new DriveInfo(ziel); } catch (ArgumentException) { }
-        if (!haveDisc && drive.AvailableFreeSpace < 6L << 30) throw new Meldung($"Zu wenig Platz in {ziel}: nötig sind 6 GB.");
+        if (!haveDisc && drive.AvailableFreeSpace < 6L << 30) throw new Meldung("Zu wenig Platz in {0}: nötig sind 6 GB.", ziel);
 
         if (disc is not null || !haveDisc)
         {
@@ -160,7 +163,7 @@ public static class Programm
                 var language = job.Source.EndsWith(".S") ? job.Flags.Where(flag => !flag.StartsWith("-std")) : job.Flags;
                 Step(clang, [.. language.Select(Fill), "-c", source, "-o", "work/teile/" + job.Output], ziel, "Das Bauen ist fehlgeschlagen.");
                 var count = Interlocked.Increment(ref finished);
-                Say(16 + 80 * count / jobs.Count, $"Spiel bauen ({count} von {jobs.Count})");
+                Say(16 + 80 * count / jobs.Count, "Spiel bauen ({0} von {1})", count, jobs.Count);
             });
         }
         catch (AggregateException error) when (error.InnerException is Meldung first) { throw new Meldung(first.Message); }
@@ -206,7 +209,7 @@ public static class Programm
             _log.WriteLine($"> {Path.GetFileName(program)} {string.Join(' ', arguments)}");
             if (text.Length != 0) _log.WriteLine(text);
         }
-        if (code != 0) throw new Meldung($"{failure} Das Protokoll steht in {Path.Combine(folder, "einrichtung.log")}. {Tail(text, 2)}");
+        if (code != 0) throw new Meldung($"{Texte.T(failure)} {Texte.T("Das Protokoll steht in {0}.", Path.Combine(folder, "einrichtung.log"))} {Tail(text, 2)}");
     }
 
     public static string Tail(string text, int lines) =>
@@ -229,7 +232,7 @@ public static class Programm
                 Running.Add(process);
             }
         }
-        catch (System.ComponentModel.Win32Exception error) { throw new Meldung($"{Path.GetFileName(program)} lässt sich nicht starten: {error.Message}"); }
+        catch (System.ComponentModel.Win32Exception error) { throw new Meldung("{0} lässt sich nicht starten: {1}", Path.GetFileName(program), error.Message); }
         try { process.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (Exception) { /* schon fertig oder nicht erlaubt */ }
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();

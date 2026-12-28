@@ -52,3 +52,4 @@
 | 28.12.2026 | Pakete ohne PGO-Profil (`MKW_TRANSLATED_PGO=OFF`) | das mitgelieferte Profil stammt von Mario Kart Wii, 136 von 29.072 Namen passen zufällig | gilt |
 | 28.12.2026 | Windows-Paket ohne `dxcompiler.dll`/`dxil.dll`, Vulkan als erste Wahl, sonst Automatik | `dxil.dll` ist geschlossen und eine Erlaubnis zur Weitergabe nicht belegt; Vulkan ist unter Wine getestet | gilt, auf echtem Windows ungetestet |
 | 28.12.2026 | Visual-C++-Laufzeit liegt nicht bei, das Startfenster prüft sie und öffnet Microsofts Seite | Dawn braucht sie, Weitergabe nur unter Microsofts Bedingungen | gilt |
+| 28.12.2026 | Startfenster, Meldungen der Einrichtung und Anleitung in Deutsch, Englisch, Französisch, Italienisch und Spanisch, nach der Sprache des Rechners, sonst Englisch. Eine Tabelle (`tools/paket/texte.tsv`), der deutsche Text ist der Schlüssel | Wunsch des Nutzers; dieselben Sprachen wie im Spiel | gilt |

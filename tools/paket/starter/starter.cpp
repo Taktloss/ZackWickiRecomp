@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -59,6 +60,42 @@ fs::path DataFolder() {
     return fs::current_path() / "ZackWikiRecomp";
 }
 
+// ---- Sprache. Tabelle in texte.tsv, der deutsche Text ist der Schluessel
+
+std::string g_language = "en";
+std::map<std::string, std::string> g_texts;
+
+void LoadTexts(const fs::path& package) {
+    static constexpr std::array kLanguages{"de", "en", "fr", "it", "es"}; // Spalten der Tabelle, dieselben wie im Spiel
+    std::string wanted;
+    if (const char* forced = SDL_getenv("ZACKWIKI_SPRACHE")) wanted = forced;
+    int count = 0;
+    SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+    for (int i = 0; i < count && wanted.empty(); ++i)
+        if (std::find_if(kLanguages.begin(), kLanguages.end(), [&](const char* l) { return SDL_strcmp(l, locales[i]->language) == 0; }) != kLanguages.end()) wanted = locales[i]->language;
+    SDL_free(locales);
+    size_t column = 1;
+    for (size_t i = 0; i < kLanguages.size(); ++i) if (wanted == kLanguages[i]) column = i;
+    g_language = kLanguages[column];
+    std::ifstream in(package / "werkzeug" / "texte.tsv");
+    for (std::string line; std::getline(in, line);) {
+        std::vector<std::string> cells;
+        std::istringstream row(line);
+        for (std::string cell; std::getline(row, cell, '\t');) {
+            for (size_t at; (at = cell.find("\\n")) != std::string::npos;) cell.replace(at, 2, "\n");
+            cells.push_back(cell);
+        }
+        if (cells.size() == kLanguages.size()) g_texts[cells[0]] = cells[column];
+    }
+}
+
+std::string T(const std::string& text, const std::string& value = {}) {
+    const auto it = g_texts.find(text);
+    std::string out = it != g_texts.end() ? it->second : text;
+    if (const size_t at = out.find("{0}"); at != std::string::npos) out.replace(at, 3, value);
+    return out;
+}
+
 // ---- Dateien auswaehlen
 
 struct Item {
@@ -86,11 +123,11 @@ std::vector<Item> Places() {
         return path != nullptr ? (Path(path) / ".").lexically_normal().parent_path() : fs::path();
     };
     const fs::path home = known(SDL_FOLDER_HOME), downloads = known(SDL_FOLDER_DOWNLOADS);
-    add("Downloads", downloads.empty() ? home / "Downloads" : downloads);
-    add("Schreibtisch", known(SDL_FOLDER_DESKTOP));
-    add("Persönlicher Ordner", home);
+    add(T("Downloads"), downloads.empty() ? home / "Downloads" : downloads);
+    add(T("Schreibtisch"), known(SDL_FOLDER_DESKTOP));
+    add(T("Persönlicher Ordner"), home);
 #ifdef _WIN32
-    for (char letter = 'C'; letter <= 'Z'; ++letter) add(std::string("Laufwerk ") + letter, std::string(1, letter) + ":\\");
+    for (char letter = 'C'; letter <= 'Z'; ++letter) add(T("Laufwerk {0}", std::string(1, letter)), std::string(1, letter) + ":\\");
 #else
     // SD-Karten und USB-Laufwerke, auf dem Steam Deck unter /run/media
     const char* user = SDL_getenv("USER");
@@ -100,13 +137,13 @@ std::vector<Item> Places() {
             std::error_code inner;
             bool deeper = false;
             for (fs::directory_iterator sub(it->path(), inner), last; user != nullptr && it->path().filename() == user && !inner && sub != last; sub.increment(inner)) {
-                add("Laufwerk " + Utf8(sub->path().filename()), sub->path());
+                add(T("Laufwerk {0}", Utf8(sub->path().filename())), sub->path());
                 deeper = true;
             }
-            if (!deeper) add("Laufwerk " + Utf8(it->path().filename()), it->path());
+            if (!deeper) add(T("Laufwerk {0}", Utf8(it->path().filename())), it->path());
         }
     }
-    add("Ganzer Rechner", "/");
+    add(T("Ganzer Rechner"), "/");
 #endif
     return places;
 }
@@ -133,7 +170,7 @@ struct Browser {
                 else if (LooksLikeDisc(it->path())) found.push_back({name, it->path(), false});
             }
             if (error) {
-                note = "Dieser Ordner lässt sich nicht öffnen.";
+                note = T("Dieser Ordner lässt sich nicht öffnen.");
                 return;
             }
             std::sort(found.begin(), found.end(), [](const Item& a, const Item& b) {
@@ -163,6 +200,7 @@ struct Job {
     SDL_IOStream* output = nullptr;
     std::string line, text, error;
     int percent = 0;
+    bool differs = false; // nur Abweichungen vom Vorbild, der Spieler darf sie hinnehmen
 
     bool Start(const std::vector<std::string>& arguments) {
         std::vector<const char*> raw;
@@ -175,7 +213,7 @@ struct Job {
         SDL_SetNumberProperty(props, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER, SDL_PROCESS_STDIO_APP);
         process = SDL_CreateProcessWithProperties(props);
         SDL_DestroyProperties(props);
-        if (process == nullptr) error = std::string("Die Einrichtung lässt sich nicht starten: ") + SDL_GetError();
+        if (process == nullptr) error = T("Die Einrichtung lässt sich nicht starten: {0}", SDL_GetError());
         else output = SDL_GetProcessOutput(process);
         return process != nullptr;
     }
@@ -190,7 +228,8 @@ struct Job {
                     continue;
                 }
                 if (const size_t bar = line.find('|'); bar != std::string::npos) {
-                    if (line.compare(0, bar, "FEHLER") == 0) error = line.substr(bar + 1);
+                    if (line.compare(0, bar, "ABWEICHUNG") == 0) differs = true, error = line.substr(bar + 1);
+                    else if (line.compare(0, bar, "FEHLER") == 0) error = line.substr(bar + 1);
                     else percent = std::atoi(line.c_str()), text = line.substr(bar + 1);
                 }
                 line.clear();
@@ -204,7 +243,7 @@ struct Job {
         Read();
         SDL_DestroyProcess(process);
         process = nullptr;
-        if (code != 0 && error.empty()) error = "Die Einrichtung wurde unerwartet beendet (Code " + std::to_string(code) + ").";
+        if (code != 0 && error.empty()) error = T("Die Einrichtung wurde unerwartet beendet (Code {0}).", std::to_string(code));
         return true;
     }
 
@@ -238,7 +277,7 @@ void WriteConfig(const fs::path& data) {
     const fs::path file = data / "UserData" / "Config.toml";
     fs::create_directories(data / "UserData" / "nand");
     fs::create_directories(data / "mods");
-    std::ofstream(data / "portable.txt") << "Spielstand, Einstellungen und Mods von Zack & Wiki liegen in diesem Ordner.\n";
+    std::ofstream(data / "portable.txt") << T("Spielstand, Einstellungen und Mods von Zack & Wiki liegen in diesem Ordner.") << '\n';
     std::vector<std::string> lines;
     std::ifstream in(file);
     for (std::string line; std::getline(in, line);) lines.push_back(line);
@@ -338,7 +377,7 @@ private:
     enum class Page { Choose, Work, Error };
 
     std::vector<std::string> Command(std::initializer_list<std::string> more) const {
-        std::vector<std::string> command{Utf8(m_package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(m_package), "--ziel", Utf8(m_data), "--begleitet"};
+        std::vector<std::string> command{Utf8(m_package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(m_package), "--ziel", Utf8(m_data), "--sprache", g_language, "--begleitet"};
         command.insert(command.end(), more);
         return command;
     }
@@ -405,7 +444,7 @@ void Window::Choose(ImVec2 min, ImVec2 max) {
     const float in = m_unit * 3, size = m_unit * 3.4f, row = m_unit * 5.4f;
     float y = min.y + in;
     if (m_browser.folder.empty())
-        y += Write({min.x + in, y}, size, kInk, "Wo liegt deine Disc-Datei von Zack & Wiki (Europa)? Erlaubt sind ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS und NKit.", max.x - min.x - in * 2);
+        y += Write({min.x + in, y}, size, kInk, T("Wo liegt deine Disc-Datei von Zack & Wiki (Europa)? Erlaubt sind ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS und NKit."), max.x - min.x - in * 2);
     else
         y += Write({min.x + in, y}, size, kInk, Shorten(Utf8(m_browser.folder), size, max.x - min.x - in * 2));
     y += m_unit * 1.2f;
@@ -414,7 +453,7 @@ void Window::Choose(ImVec2 min, ImVec2 max) {
 
     auto& items = m_browser.items;
     const int count = static_cast<int>(items.size()), visible = std::max(1, static_cast<int>((max.y - in * 0.6f - y) / row));
-    if (count == 0) Write({min.x + in, y + m_unit}, size, kInkFaded, "Hier liegt keine Disc-Datei.");
+    if (count == 0) Write({min.x + in, y + m_unit}, size, kInkFaded, T("Hier liegt keine Disc-Datei."));
     const auto pressed = [](std::initializer_list<ImGuiKey> keys) { return std::any_of(keys.begin(), keys.end(), [](ImGuiKey key) { return ImGui::IsKeyPressed(key, true); }); };
     int& marked = m_browser.marked;
     const int before = marked;
@@ -480,14 +519,14 @@ void Window::Work(ImVec2 min, ImVec2 max) {
     }
     const float in = m_unit * 5, size = m_unit * 3.4f, width = max.x - min.x - in * 2;
     float y = min.y + in;
-    y += Write({min.x + in, y}, m_unit * 5, kInk, m_disc.empty() ? "Das Spiel wird neu gebaut" : "Das Spiel wird eingerichtet", 0, true) + m_unit * 2.5f;
-    y += Write({min.x + in, y}, size, kInk, "Aus deiner Disc entsteht jetzt das Spiel für diesen Rechner. Das ist nur beim ersten Start und nach einem Update nötig und dauert "
-               "je nach Rechner eine bis zehn Minuten.", width) + m_unit * 5;
+    y += Write({min.x + in, y}, m_unit * 5, kInk, m_disc.empty() ? T("Das Spiel wird neu gebaut") : T("Das Spiel wird eingerichtet"), 0, true) + m_unit * 2.5f;
+    y += Write({min.x + in, y}, size, kInk, T("Aus deiner Disc entsteht jetzt das Spiel für diesen Rechner. Das ist nur beim ersten Start und nach einem Update nötig und dauert "
+               "je nach Rechner eine bis zehn Minuten."), width) + m_unit * 5;
     const float high = m_unit * 1.8f, part = static_cast<float>(m_job.percent) / 100.0f;
     m_list->AddRectFilled({min.x + in, y}, {min.x + in + width, y + high}, IM_COL32(150, 108, 60, 110), high * 0.5f);
     m_list->AddRectFilled({min.x + in, y}, {min.x + in + std::max(high, width * part), y + high}, IM_COL32(176, 34, 16, 255), high * 0.5f);
     y += high + m_unit * 1.5f;
-    Write({min.x + in, y}, size, kInk, m_job.text.empty() ? "Vorbereitung" : m_job.text);
+    Write({min.x + in, y}, size, kInk, m_job.text.empty() ? T("Vorbereitung") : m_job.text);
     const std::string percent = std::to_string(m_job.percent) + " %";
     Write({min.x + in + width - Font(m_text, size)->CalcTextSizeA(size, FLT_MAX, 0, percent.c_str()).x, y}, size, kInk, percent);
     if (m_back) m_quit = true;
@@ -496,7 +535,7 @@ void Window::Work(ImVec2 min, ImVec2 max) {
 void Window::Failed(ImVec2 min, ImVec2 max) {
     const float in = m_unit * 5, size = m_unit * 3.4f;
     float y = min.y + in;
-    y += Write({min.x + in, y}, m_unit * 5, kRed, "Das hat nicht geklappt", 0, true) + m_unit * 2.5f;
+    y += Write({min.x + in, y}, m_unit * 5, kRed, T("Das hat nicht geklappt"), 0, true) + m_unit * 2.5f;
     m_list->PushClipRect(min, {max.x, max.y - in * 0.5f}, true);
     Write({min.x + in, y}, size, kInk, m_job.error, max.x - min.x - in * 2);
     m_list->PopClipRect();
@@ -521,17 +560,17 @@ void Window::Frame(float w, float h) {
     const float y = h - m_unit * 6;
     const char *yes = m_gamepad ? "A" : "Enter", *no = m_gamepad ? "B" : "Esc";
     if (page == Page::Choose) {
-        m_back |= Hint(end, y, no, m_browser.folder.empty() ? "Beenden" : "Zurück");
-        m_accept |= Hint(end, y, yes, "Öffnen");
+        m_back |= Hint(end, y, no, T(m_browser.folder.empty() ? "Beenden" : "Zurück").c_str());
+        m_accept |= Hint(end, y, yes, T("Öffnen").c_str());
         Choose(min, max);
     } else if (page == Page::Work) {
-        m_back |= Hint(end, y, no, "Abbrechen");
+        m_back |= Hint(end, y, no, T("Abbrechen").c_str());
         Work(min, max);
     } else {
-        m_back |= Hint(end, y, no, "Beenden");
-        m_accept |= Hint(end, y, yes, m_disc.empty() ? "Noch einmal" : "Andere Datei");
+        m_back |= Hint(end, y, no, T("Beenden").c_str());
+        m_accept |= Hint(end, y, yes, T(m_disc.empty() ? "Noch einmal" : "Andere Datei").c_str());
         // Die Pruefsummen stammen von einer einzigen Disc, deshalb darf der Spieler sich darueber hinwegsetzen
-        if (m_job.error.find("vermutlich beschädigt") != std::string::npos && (Hint(end, y, m_gamepad ? "X" : "T", "Trotzdem nehmen") || m_anyway)) return Install(m_disc, true);
+        if (m_job.differs && (Hint(end, y, m_gamepad ? "X" : "T", T("Trotzdem nehmen").c_str()) || m_anyway)) return Install(m_disc, true);
         Failed(min, max);
     }
 }
@@ -644,9 +683,10 @@ bool HaveVisualCpp() {
     for (const char* name : {"MSVCP140.dll", "MSVCP140_ATOMIC_WAIT.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"}) {
         SDL_SharedObject* library = SDL_LoadObject(name);
         if (library != nullptr) { SDL_UnloadObject(library); continue; }
-        const SDL_MessageBoxButtonData buttons[] = {{SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Beenden"}, {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Seite öffnen"}};
+        const std::string quit = T("Beenden"), open = T("Seite öffnen"), text = T("Auf diesem Rechner fehlt die Visual-C++-Laufzeit von Microsoft (x64).\n\nBitte von der Microsoft-Seite laden, installieren und Zack & Wiki danach noch einmal starten.");
+        const SDL_MessageBoxButtonData buttons[] = {{SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, quit.c_str()}, {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, open.c_str()}};
         const SDL_MessageBoxData box = {SDL_MESSAGEBOX_WARNING, nullptr, "Zack & Wiki",
-            "Auf diesem Rechner fehlt die Visual-C++-Laufzeit von Microsoft (x64).\n\nBitte von der Microsoft-Seite laden, installieren und Zack & Wiki danach noch einmal starten.",
+            text.c_str(),
             2, buttons, nullptr};
         int pressed = 0;
         if (SDL_ShowMessageBox(&box, &pressed) && pressed == 1) SDL_OpenURL("https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist");
@@ -660,13 +700,14 @@ int main(int count, char** arguments) {
     const fs::path data = DataFolder(), package = Path(SDL_GetBasePath());
     const std::string argument = count > 1 ? arguments[1] : "";
     if (argument == "--ordner") return std::printf("%s\n", Utf8(data).c_str()), 0;
+    LoadTexts(package);
 #ifdef _WIN32
     if (!HaveVisualCpp()) return 1;
 #endif
     // Die Pruefung ist schnell und braucht kein Fenster
     Job check;
     int state = 1;
-    if (check.Start({Utf8(package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(package), "--ziel", Utf8(data), "--pruefen"}))
+    if (check.Start({Utf8(package / "werkzeug" / (std::string("einrichtung") + kExe)), "--paket", Utf8(package), "--ziel", Utf8(data), "--sprache", g_language, "--pruefen"}))
         while (!check.Finished(state)) SDL_Delay(5);
     if (state != 0 && state != 3 && state != 4) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zack & Wiki", check.error.c_str(), nullptr);

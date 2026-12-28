@@ -1,0 +1,39 @@
+Zack & Wiki per PC
+==================
+
+Ti serve il tuo disco di "Zack & Wiki: Il tesoro del pirata Barbaros" (Wii, Europa) come file:
+ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS o NKit. Questo pacchetto non contiene nulla del gioco.
+
+Windows
+  1. Estrai tutto lo ZIP.
+  2. Avvia ZackWiki.exe. Se Windows segnala un programma sconosciuto: "Ulteriori informazioni", poi "Esegui comunque".
+  3. Scegli il file del disco o trascinalo nella finestra.
+  Se manca il runtime Microsoft Visual C++, il programma te lo dice e apre la pagina giusta.
+
+Linux
+  1. Rendi eseguibile ZackWiki-x86_64.AppImage (clic destro, Proprietà, Permessi) e avvialo.
+  2. Scegli il file del disco o trascinalo nella finestra.
+
+Steam Deck
+  1. Passa alla modalità desktop. Copia l'AppImage e il file del disco sul Deck.
+  2. Rendi eseguibile l'AppImage. In Steam: Giochi, "Aggiungi un gioco non di Steam", scegli l'AppImage.
+  3. Torna alla modalità di gioco e avvialo. La finestra di scelta si usa con la croce direzionale, A e B.
+
+Al primo avvio il gioco viene costruito dal tuo disco. Richiede da uno a dieci minuti circa a seconda del computer e 6 GB di spazio.
+Dopo parte subito e il file del disco non serve più. Dopo un aggiornamento viene ricostruito una volta, il salvataggio resta.
+
+Requisiti
+  Processore a 64 bit con AVX2 (Intel dal 2013, AMD dal 2015), scheda grafica con Vulkan o Direct3D 12, 8 GB di memoria consigliati.
+  Windows 10 o 11, oppure Linux con glibc 2.35 o più recente (per esempio Ubuntu 22.04, SteamOS 3.5).
+
+Dove si trova cosa?
+  Windows: %LOCALAPPDATA%\ZackWikiRecomp          Linux: ~/.local/share/ZackWikiRecomp
+  UserData  impostazioni e salvataggio (nand)     mods  le tue mod, una cartella per mod
+  spiel     il gioco costruito                    einrichtung.log  registro, in caso di problemi
+  Per rimuovere il gioco elimina questa cartella. Prima copia UserData se vuoi conservare il salvataggio.
+
+Lingue: la finestra di avvio e il gioco seguono la lingua del computer (italiano, tedesco, inglese, francese, spagnolo).
+
+Il gioco costruito contiene parti del tuo disco. Non condividerlo.
+
+Licenze: vedi la cartella "lizenzen" (runtime GPL-3.0). Non è un prodotto di Capcom o Nintendo.

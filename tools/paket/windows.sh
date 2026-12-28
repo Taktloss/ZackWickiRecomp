@@ -28,7 +28,7 @@ tools/paket/werkzeug.sh win-x64
 echo "== Paket zusammenstellen"
 python3 tools/paket/zusammenstellen.py windows work/paket/build-win work/paket/werkzeug-win-x64 work/win/laden/nodtool.exe work/paket/ZackWiki "$LLVM" $HOST
 python3 tools/paket/lizenzen.py windows work/paket/ZackWiki
-cp tools/paket/LIESMICH.txt work/paket/ZackWiki/; sed -i 's/$/\r/' work/paket/ZackWiki/LIESMICH.txt
+cp tools/paket/anleitung/*.txt work/paket/ZackWiki/; sed -i 's/$/\r/; 1s/^/\xEF\xBB\xBF/' work/paket/ZackWiki/*.txt  # Editor in Windows: Zeilenenden, UTF-8
 echo "== Prüfen, dass nichts aus dem Spiel darin ist"
 python3 tools/paket/pruefen.py work/paket/ZackWiki work/disc work/rtzp08/generated
 echo "== ZIP"

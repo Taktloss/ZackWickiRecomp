@@ -32,6 +32,8 @@ Wo liegt was?
   spiel     das gebaute Spiel                     einrichtung.log  Protokoll, falls etwas nicht klappt
   Zum Entfernen diesen Ordner löschen. Vorher UserData sichern, wenn der Spielstand bleiben soll.
 
+Sprachen: Startfenster und Spiel richten sich nach der Sprache des Rechners (Deutsch, Englisch, Französisch, Italienisch, Spanisch).
+
 Das gebaute Spiel enthält Teile deiner Disc. Gib es nicht weiter.
 
 Lizenzen: siehe Ordner "lizenzen" (Laufzeit GPL-3.0). Kein Produkt von Capcom oder Nintendo.

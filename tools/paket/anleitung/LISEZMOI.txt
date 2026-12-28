@@ -1,0 +1,39 @@
+Zack & Wiki pour PC
+===================
+
+Il te faut ton propre disque de « Zack & Wiki : Le Trésor de Barbaros » (Wii, Europe) sous forme de fichier :
+ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS ou NKit. Ce paquet ne contient rien du jeu.
+
+Windows
+  1. Extrais tout le ZIP.
+  2. Lance ZackWiki.exe. Si Windows signale un programme inconnu : « Informations complémentaires », puis « Exécuter quand même ».
+  3. Choisis le fichier du disque ou dépose-le sur la fenêtre.
+  Si le runtime Microsoft Visual C++ est absent, le programme le signale et ouvre la page correspondante.
+
+Linux
+  1. Rends ZackWiki-x86_64.AppImage exécutable (clic droit, Propriétés, Permissions) et lance-le.
+  2. Choisis le fichier du disque ou dépose-le sur la fenêtre.
+
+Steam Deck
+  1. Passe en mode bureau. Copie l'AppImage et le fichier du disque sur le Deck.
+  2. Rends l'AppImage exécutable. Dans Steam : Jeux, « Ajouter un jeu non Steam », choisis l'AppImage.
+  3. Reviens en mode jeu et lance-le. La fenêtre de choix s'utilise avec la croix directionnelle, A et B.
+
+Au premier lancement, le jeu est construit à partir de ton disque. Cela prend environ une à dix minutes selon l'ordinateur et demande 6 Go.
+Ensuite il démarre tout de suite et le fichier du disque n'est plus nécessaire. Après une mise à jour, il est reconstruit une fois, la sauvegarde reste.
+
+Configuration requise
+  Processeur 64 bits avec AVX2 (Intel dès 2013, AMD dès 2015), carte graphique avec Vulkan ou Direct3D 12, 8 Go de mémoire conseillés.
+  Windows 10 ou 11, ou Linux avec glibc 2.35 ou plus récent (par exemple Ubuntu 22.04, SteamOS 3.5).
+
+Où se trouve quoi ?
+  Windows : %LOCALAPPDATA%\ZackWikiRecomp         Linux : ~/.local/share/ZackWikiRecomp
+  UserData  réglages et sauvegarde (nand)         mods  tes mods, un dossier par mod
+  spiel     le jeu construit                      einrichtung.log  journal, en cas de problème
+  Pour désinstaller, supprime ce dossier. Copie d'abord UserData si tu veux garder ta sauvegarde.
+
+Langues : la fenêtre de lancement et le jeu suivent la langue de l'ordinateur (français, allemand, anglais, italien, espagnol).
+
+Le jeu construit contient des parties de ton disque. Ne le partage pas.
+
+Licences : voir le dossier « lizenzen » (runtime GPL-3.0). Ce n'est pas un produit de Capcom ou de Nintendo.

@@ -42,7 +42,8 @@ Not an emulator: the code of the Wii game is translated into a real PC program.
 
 Building takes roughly one to ten minutes and needs 6 GB of space.
 
-Requirements, Steam Deck steps and folders are in the [player guide](tools/paket/LIESMICH.txt). The guide and the start window are in German for now.
+Requirements, Steam Deck steps and folders are in the [player guide](tools/paket/anleitung/README.txt).
+The guide, the start window and the game come in English, German, French, Italian and Spanish.
 There are no packages to download yet; until then, [build it yourself](#build-it-yourself).
 
 <br clear="right">

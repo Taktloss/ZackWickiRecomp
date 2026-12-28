@@ -7,7 +7,30 @@ using System.Text;
 namespace Einrichtung;
 
 /// <summary>Fehler mit einer Meldung, die der Spieler lesen soll.</summary>
-public sealed class Meldung(string text) : Exception(text);
+/// <summary>Meldung an den Spieler. text ist der deutsche Eintrag aus texte.tsv</summary>
+public class Meldung(string text, params object[] values) : Exception(Texte.T(text, values));
+
+/// <summary>Die Disc weicht nur vom Vorbild ab, der Spieler darf sie trotzdem nehmen</summary>
+public sealed class Abweichung(string text, params object[] values) : Meldung(text, values);
+
+public static class Texte
+{
+    private static readonly string[] Languages = ["de", "en", "fr", "it", "es"];
+    private static Dictionary<string, string> _texts = [];
+
+    public static void Load(string language)
+    {
+        var column = Math.Max(0, Array.IndexOf(Languages, language));
+        _texts = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "texte.tsv")).Select(line => line.Split('\t')).ToDictionary(parts => parts[0], parts => parts[column]);
+    }
+
+    public static string T(string text, params object[] values)
+    {
+        text = _texts.GetValueOrDefault(text, text);
+        for (var i = 0; i < values.Length; i++) text = text.Replace($"{{{i}}}", values[i].ToString()); // kein Format: Pfade duerfen Klammern enthalten
+        return text;
+    }
+}
 
 /// <summary>Liest eine eigene Disc in jedem gaengigen Format. Wie tools/disc.py und tools/nkit.py, die Tests vergleichen beide.</summary>
 public static class Disc
@@ -23,7 +46,7 @@ public static class Disc
         public long Size { get; } = stream.Length;
         public byte[] Read(long at, int size)
         {
-            if (at < 0 || size < 0 || at + size > Size) throw new Meldung($"Das Image ist unvollständig: Ab 0x{at:x} fehlen Daten.");
+            if (at < 0 || size < 0 || at + size > Size) throw new Meldung("Das Image ist unvollständig: Ab 0x{0} fehlen Daten.", at.ToString("x"));
             var data = new byte[size];
             stream.Position = at;
             stream.ReadExactly(data);
@@ -73,7 +96,7 @@ public static class Disc
             if (_cachedIndex == index) return _cached;
             const ulong flag = 1UL << 63;
             long at = (long)(_pointers[index] & ~flag), end = (long)(_pointers[index + 1] & ~flag);
-            var damaged = new Meldung($"Die GCZ-Datei ist beschädigt (Block {index}).");
+            var damaged = new Meldung("Die GCZ-Datei ist beschädigt (Block {0}).", index);
             if (end < at || end - at > 2L * _block) throw damaged;
             var data = _raw.Read(_start + at, (int)(end - at));
             uint a = 1, b = 0;
@@ -97,7 +120,7 @@ public static class Disc
 
         public byte[] Read(long at, int size)
         {
-            if (at < 0 || size < 0 || at + size > Size) throw new Meldung($"Das Image ist unvollständig: Ab 0x{at:x} fehlen Daten.");
+            if (at < 0 || size < 0 || at + size > Size) throw new Meldung("Das Image ist unvollständig: Ab 0x{0} fehlen Daten.", at.ToString("x"));
             var result = new byte[size];
             for (var done = 0; done < size;)
             {
@@ -160,7 +183,7 @@ public static class Disc
             if (end < 0) throw damaged;
             var name = encoding.GetString(table, (int)begin, end - (int)begin);
             if (name is "" or "." or ".." || name.IndexOfAny(['/', '\\', ':']) >= 0)
-                throw new Meldung($"Unzulässiger Dateiname in der Dateitabelle: {name}");
+                throw new Meldung("Unzulässiger Dateiname in der Dateitabelle: {0}", name);
             if (word >> 24 != 0)
             {
                 if (size <= index || size > folders.Peek().End) throw damaged;
@@ -229,8 +252,7 @@ public static class Disc
         // Ohne --validate: Das prueft auch unbenutzte Bloecke und lehnt dadurch gesunde, verkleinerte WBFS-Dateien ab.
         var (code, text) = Programm.Run(nodtool, ["extract", "-q", source, target], Path.GetTempPath());
         if (code != 0 || !File.Exists(Path.Combine(target, "sys", "main.dol")))
-            throw new Meldung("Die Disc lässt sich nicht vollständig lesen, sie ist beschädigt oder unvollständig. " +
-                              "Bei geteilten Dateien müssen alle Teile (.wbf1, …) daneben liegen.\n" + Programm.Tail(text, 3));
+            throw new Meldung(Texte.T("Die Disc lässt sich nicht vollständig lesen, sie ist beschädigt oder unvollständig. Bei geteilten Dateien müssen alle Teile (.wbf1, …) daneben liegen.") + "\n" + Programm.Tail(text, 3));
     }
 
     private static void CopyFolder(string source, string target)
@@ -247,7 +269,7 @@ public static class Disc
     public static void Read(string source, string target, string nodtool, string checksums, bool anyway)
     {
         source = Path.GetFullPath(source);
-        if (!File.Exists(source) && !Directory.Exists(source)) throw new Meldung($"Nicht gefunden: {source}");
+        if (!File.Exists(source) && !Directory.Exists(source)) throw new Meldung("Nicht gefunden: {0}", source);
         var format = Format(source);
         var work = target + ".neu";
         if (Directory.Exists(work)) Directory.Delete(work, true);
@@ -261,13 +283,14 @@ public static class Disc
         if (Convert.ToHexStringLower(SHA256.HashData(dol)) != MainDol)
         {
             var found = $"{Encoding.ASCII.GetString(boot, 0, 6)} Revision {boot[7]}";
-            throw new Meldung("Diese Fassung wird nicht unterstützt, nur Zack & Wiki für Europa (RTZP08 Revision 0). " +
-                              (found == "RTZP08 Revision 0" ? "Die main.dol ist verändert." : $"Gefunden: {found}."));
+            throw found == "RTZP08 Revision 0"
+                ? new Meldung("Diese Fassung wird nicht unterstützt, nur Zack & Wiki für Europa (RTZP08 Revision 0). Die main.dol ist verändert.")
+                : new Meldung("Diese Fassung wird nicht unterstützt, nur Zack & Wiki für Europa (RTZP08 Revision 0). Gefunden: {0}.", found);
         }
         foreach (var (name, _, size) in Files(File.ReadAllBytes(Path.Combine(work, "sys", "fst.bin"))))
         {
             var file = new FileInfo(Path.Combine(work, "files", name));
-            if (!file.Exists || file.Length != size) throw new Meldung($"Datei fehlt oder ist unvollständig: {name}");
+            if (!file.Exists || file.Length != size) throw new Meldung("Datei fehlt oder ist unvollständig: {0}", name);
         }
         var damaged = File.ReadLines(checksums).Select(line => line.Split("  ", 2)).AsParallel().Where(line =>
         {
@@ -277,8 +300,7 @@ public static class Disc
             return Convert.ToHexStringLower(SHA1.HashData(stream)) != line[0];
         }).Select(line => line[1]).Order(StringComparer.Ordinal).ToList();
         if (damaged.Count != 0 && !anyway)
-            throw new Meldung($"Die Disc ist vermutlich beschädigt: {damaged.Count} Dateien weichen ab ({string.Join(", ", damaged.Take(5))}). " +
-                              "Nimm am besten eine andere Kopie.");
+            throw new Abweichung("Die Disc ist vermutlich beschädigt. Abweichende Dateien: {0} ({1}). Nimm am besten eine andere Kopie.", damaged.Count, string.Join(", ", damaged.Take(5)));
         if (Directory.Exists(target)) Directory.Delete(target, true);
         Directory.Move(work, target);
     }
