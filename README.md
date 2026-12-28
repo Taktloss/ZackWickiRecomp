@@ -12,7 +12,9 @@ Not an emulator: the code of the Wii game is translated into a real PC program.
 ![Steam Deck](https://img.shields.io/badge/Steam_Deck-planned-a86a2c)
 ![License](https://img.shields.io/badge/License-GPL--3.0-c4251a)
 
-[Get started](#get-started) · [Controls](#controls) · [Mods and HD](#mods-and-hd-textures) · [Status](#status) · [Build it yourself](#build-it-yourself)
+### ⬇️ [Windows (ZIP)](https://github.com/Taktloss/ZackWickiRecomp/releases/latest/download/ZackWiki-Windows.zip) · [Linux and Steam Deck (AppImage)](https://github.com/Taktloss/ZackWickiRecomp/releases/latest/download/ZackWiki-x86_64.AppImage)
+
+[All releases](https://github.com/Taktloss/ZackWickiRecomp/releases) · [Get started](#get-started) · [Controls](#controls) · [Mods and HD](#mods-and-hd-textures) · [Status](#status) · [Build it yourself](#build-it-yourself)
 
 </div>
 
@@ -36,7 +38,7 @@ Not an emulator: the code of the Wii game is translated into a real PC program.
 
 <img src="docs/images/setup.png" align="right" width="430" alt="Start window during the first setup">
 
-1. **Get the package.** Windows: extract the whole ZIP and start `ZackWiki.exe`. Linux: make the AppImage executable and start it.
+1. **Download** [the latest release](https://github.com/Taktloss/ZackWickiRecomp/releases/latest). Windows: extract the whole ZIP and start `ZackWiki.exe`. Linux: make the AppImage executable and start it.
 2. **Choose your disc file** or drop it onto the window: ISO, WBFS, RVZ, WIA, CISO, GCZ, NFS or NKit.
 3. **Wait a moment.** The game is built on your computer, without internet. After that it starts right away.
 
@@ -44,7 +46,7 @@ Building takes roughly one to ten minutes and needs 6 GB of space.
 
 Requirements, Steam Deck steps and folders are in the [player guide](tools/paket/anleitung/README.txt).
 The guide, the start window and the game come in English, German, French, Italian and Spanish.
-There are no packages to download yet; until then, [build it yourself](#build-it-yourself).
+You can also [build it yourself](#build-it-yourself).
 
 <br clear="right">
 
